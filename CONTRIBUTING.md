@@ -17,8 +17,9 @@ This document outlines the standards and workflows we follow to ensure our code 
 
 ## 🌳 Git Workflow & Branching Strategy
 
-We use the **Feature Branch Workflow**.
-> 🛑 **CRITICAL:** Never push directly to the `main` branch.
+We use the **Feature Branch Workflow** with a `development` branch.
+> 🛑 **CRITICAL:** Never push directly to the `main` or `development` branch.
+> 🚀 **Deployments:** The `main` branch is reserved for production deployments.
 
 ### 1. Branch Naming Convention
 Always name your branch based on the type of work:
@@ -30,14 +31,15 @@ Always name your branch based on the type of work:
 
 ### 2. Development Cycle (Step-by-Step)
 
-**Step 1: Sync with Main**
-Before writing a single line of code, ensure you have the latest updates.
+**Step 1: Sync with Development**
+Before writing a single line of code, ensure you have the latest updates from `development`.
 ```bash
-git checkout main
-git pull origin main
+git checkout development
+git pull origin development
 ```
 
 **Step 2: Create Your Branch**
+Create your feature branch off `development`.
 ```bash
 git checkout -b feat/your-feature-name
 ```
@@ -50,7 +52,7 @@ git commit -m "feat: add validation logic to login form"
 ```
 
 **Step 4: Push & PR**
-Push your branch to GitHub and open a Pull Request (PR) against `main`.
+Push your branch to GitHub and open a Pull Request (PR) against `development`.
 ```bash
 git push -u origin feat/your-feature-name
 ```
