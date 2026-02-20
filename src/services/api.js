@@ -1,0 +1,64 @@
+// src/services/api.js
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+// Helper to get headers with Token
+const getHeaders = () => {
+    const token = localStorage.getItem('sasnaka_token');
+    return {
+        'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` })
+    };
+};
+
+// Helper to handle API errors globally
+const handleResponse = async (response) => {
+    if (!response.ok) {
+        // Try to parse the error JSON body
+        const errorData = await response.json().catch(() => ({}));
+
+        // Throw the server's message, or a fallback with the status code
+        throw new Error(errorData.message || errorData.error || `Request failed with status ${response.status}`);
+    }
+    return response.json();
+};
+
+export const api = {
+    // 1. LOGIN
+    login: async (email, password) => {
+        const response = await fetch(`${BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+        });
+        return handleResponse(response);
+    },
+
+    // 2. GET QUIZZES (Dashboard)
+    getQuizzes: async (page = 1, limit = 10) => {
+        const response = await fetch(`${BASE_URL}/quizzes?page=${page}&limit=${limit}`, {
+            method: 'GET',
+            headers: getHeaders(),
+        });
+        return handleResponse(response);
+    },
+
+    // 3. START QUIZ (Get Questions)
+    startQuiz: async (quizId) => {
+        const response = await fetch(`${BASE_URL}/quizzes/${quizId}/start`, {
+            method: 'GET',
+            headers: getHeaders(),
+        });
+        return handleResponse(response);
+    },
+
+    // 4. SUBMIT QUIZ
+    submitQuiz: async (submissionData) => {
+        const response = await fetch(`${BASE_URL}/submissions`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(submissionData),
+        });
+        return handleResponse(response);
+    }
+};
