@@ -1,7 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+    plugins: [react()],
+    server: {
+        proxy: {
+            '/api': {
+                // The backend URL from the curl command
+                target: 'https://ss-quiz-platform-backend-8f9b2c83591e.herokuapp.com',
+                changeOrigin: true,
+                secure: false,
+            }
+        }
+    }
 })
