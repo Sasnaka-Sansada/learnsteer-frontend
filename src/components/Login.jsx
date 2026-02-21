@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // 1. Added useEffect
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 
 const Login = () => {
-    // 1. Initialize with empty strings to stop pre-filling
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-
     const [error, setError] = useState('');
     const navigate = useNavigate();
+
+    // --- 2. THE TRAFFIC COP (Route Guard) ---
+    useEffect(() => {
+        // If the user clicks 'Back' to get here, but they already have a token,
+        // instantly bounce them forward to the dashboard.
+        if (localStorage.getItem('sasnaka_token')) {
+            navigate('/dashboard');
+        }
+    }, [navigate]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -16,7 +23,6 @@ const Login = () => {
 
         try {
             const data = await api.login(email, password);
-            // Check for token in data.access_token OR data.token
             const token = data.access_token || data.token;
 
             if (!token) throw new Error("No token received from server");
@@ -34,9 +40,9 @@ const Login = () => {
             <form
                 onSubmit={handleLogin}
                 className="bg-white p-8 rounded-xl shadow-lg w-96 border border-slate-100"
-                autoComplete="off" // Helps prevent browser auto-fill
+                autoComplete="off"
             >
-                <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">SasnakaLMS Login</h2>
+                <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">SMEQuizPlatform Login</h2>
 
                 {error && (
                     <div className="bg-red-50 text-red-500 p-3 text-sm rounded-lg mb-4 border border-red-100">
@@ -52,7 +58,7 @@ const Login = () => {
                         onChange={(e) => setEmail(e.target.value)}
                         className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none transition-all"
                         placeholder="Enter your email"
-                        autoComplete="new-password" // Trick to disable auto-fill in some browsers
+                        autoComplete="new-password"
                     />
                 </div>
 
@@ -70,7 +76,7 @@ const Login = () => {
 
                 <button
                     type="submit"
-                    disabled={!email || !password} // Disable button if empty
+                    disabled={!email || !password}
                     className="w-full bg-sky-600 text-white py-2 rounded-lg font-bold hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                     Login
