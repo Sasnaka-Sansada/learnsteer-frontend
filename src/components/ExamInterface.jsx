@@ -204,7 +204,7 @@ const ExamInterface = () => {
                     <div onClick={() => !isSubmitting && navigate('/dashboard')} className="flex items-center gap-3 cursor-pointer group">
                         <div className="w-8 h-8 bg-sasnaka-primary rounded-lg flex items-center justify-center text-white font-bold shadow-sm group-hover:bg-sasnaka-dark transition-colors">S</div>
                         <h1 className="font-bold text-lg tracking-tight text-slate-800 group-hover:text-sasnaka-primary transition-colors">
-                            Sasnaka<span className="text-sasnaka-primary group-hover:text-sasnaka-dark"> Quiz Platform</span>
+                            SME<span className="text-sasnaka-primary group-hover:text-sasnaka-dark"> Quiz Platform</span>
                         </h1>
                     </div>
 
