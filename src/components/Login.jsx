@@ -42,7 +42,7 @@ const Login = () => {
                 className="bg-white p-8 rounded-xl shadow-lg w-96 border border-slate-100"
                 autoComplete="off"
             >
-                <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">SMEQuizPlatform Login</h2>
+                <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">SME Quiz Platform Login</h2>
 
                 {error && (
                     <div className="bg-red-50 text-red-500 p-3 text-sm rounded-lg mb-4 border border-red-100">

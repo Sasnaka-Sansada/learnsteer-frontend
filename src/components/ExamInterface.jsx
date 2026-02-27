@@ -3,13 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Clock, Loader, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
 
-// ... (Keep your LatexText component here) ...
 // --- KATEX IMPORTS ---
 import 'katex/dist/katex.min.css';
 import { InlineMath, BlockMath } from 'react-katex';
 
 const LatexText = ({ text, className }) => {
-    // ... (Keep existing LatexText code) ...
     if (!text) return null;
     const parts = text.split(/(\$\$[^\$]+\$\$|\$[^\$]+\$)/g);
     return (
@@ -33,12 +31,12 @@ const ExamInterface = () => {
     const [questions, setQuestions] = useState([]);
 
     const [currentQIndex, setCurrentQIndex] = useState(0);
-    const [answers, setAnswers] = useState({}); // { questionIndex: optionId }
+    const [answers, setAnswers] = useState({});
     const [rangeStart, setRangeStart] = useState(0);
     const [timeLeft, setTimeLeft] = useState(0);
 
-    // NEW: Track when the exam started for the payload
     const [startedAt, setStartedAt] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false); // NEW: Submission Lock
 
     const scrollContainerRef = useRef(null);
 
@@ -49,7 +47,6 @@ const ExamInterface = () => {
                 setLoading(true);
                 const data = await api.startQuiz(examId);
 
-                // 1. Capture Start Time immediately
                 setStartedAt(new Date().toISOString());
 
                 setQuizMeta({
@@ -63,19 +60,19 @@ const ExamInterface = () => {
                 const adaptedQuestions = (data.questions || []).map((q, index) => {
                     const qContent = q.text_markdown || q.text || "";
                     return {
-                        id: q.id, // KEEP THE REAL BACKEND ID (e.g., 101)
-                        localIndex: index, // Internal index for UI
+                        id: q.id,
+                        localIndex: index,
                         number: index + 1,
                         type: q.type,
                         points: q.points,
                         content: qContent,
-                        contentType: qContent.trim().startsWith('http') ? 'image' : 'text',
+                        imageUrl: q.image_url || null,
                         options: (q.options || []).map((opt) => {
                             const optContent = opt.text_markdown || opt.text || "";
                             return {
-                                id: opt.id, // "a", "b", "101", etc.
+                                id: opt.id,
                                 text: optContent,
-                                type: optContent.trim().startsWith('http') ? 'image' : 'text'
+                                imageUrl: opt.image_url || null
                             };
                         })
                     };
@@ -93,7 +90,7 @@ const ExamInterface = () => {
         if (examId) loadQuiz();
     }, [examId]);
 
-    // ... (Keep Timer Logic) ...
+    // --- TIMER LOGIC ---
     useEffect(() => {
         if (loading || timeLeft <= 0) return;
         const timer = setInterval(() => {
@@ -102,6 +99,13 @@ const ExamInterface = () => {
         return () => clearInterval(timer);
     }, [loading, timeLeft]);
 
+    // --- NEW: AUTO-SUBMIT TRIGGER ---
+    useEffect(() => {
+        if (!loading && questions.length > 0 && timeLeft === 0 && !isSubmitting) {
+            handleSubmitExam(true); // Pass true to indicate an automatic submission
+        }
+    }, [timeLeft, loading, questions.length, isSubmitting]);
+
     const formatTime = (seconds) => {
         const m = Math.floor(seconds / 60);
         const s = seconds % 60;
@@ -109,16 +113,23 @@ const ExamInterface = () => {
     };
 
     const handleOptionSelect = (qIndex, optionId) => {
+        if (isSubmitting) return; // Prevent changing answers while submitting
         setAnswers(prev => ({ ...prev, [qIndex]: optionId }));
     };
 
-    // --- NEW SUBMIT LOGIC ---
-// --- FINAL FIX: STRINGIFIED NUMBERS ("1", "2") ---
-    const handleSubmitExam = async () => {
-        if (!window.confirm("Are you sure you want to submit? This cannot be undone.")) return;
+    // --- UPDATED SUBMIT LOGIC ---
+    const handleSubmitExam = async (isAutoSubmit = false) => {
+        if (isSubmitting) return; // Prevent duplicate clicks
+
+        if (isAutoSubmit !== true) {
+            if (!window.confirm("Are you sure you want to submit? This cannot be undone.")) return;
+        } else {
+            alert("⏰ Time's up! Your exam is being automatically submitted.");
+        }
+
+        setIsSubmitting(true); // Lock the UI
 
         try {
-            // Map letters to NUMBERS, but keep them as STRINGS
             const letterToNumberMap = {
                 "a": "1", "b": "2", "c": "3", "d": "4", "e": "5",
                 "A": "1", "B": "2", "C": "3", "D": "4", "E": "5"
@@ -130,33 +141,31 @@ const ExamInterface = () => {
                 completed_at: new Date().toISOString(),
                 answers: Object.entries(answers).map(([qIndex, selectedOptionId]) => {
                     const question = questions[parseInt(qIndex)];
-
                     let finalOptionId = selectedOptionId;
 
-                    // 1. Convert "a" -> "1" (String)
                     if (letterToNumberMap[selectedOptionId]) {
                         finalOptionId = letterToNumberMap[selectedOptionId];
                     }
 
-                    // 2. Ensure it is ALWAYS a String (e.g. 1 -> "1")
                     finalOptionId = String(finalOptionId);
 
                     return {
                         question_id: question.id,
-                        selected_option: finalOptionId // Sends "1", "2" (String)
+                        selected_option: finalOptionId
                     };
                 })
             };
 
-            console.log("🚀 Payload (String Numbers):", payload);
+            console.log("🚀 Payload:", payload);
 
             const result = await api.submitQuiz(payload);
+            console.log("Submission Result:", result);
 
-            if (result && result.score !== undefined) {
-                const message = result.score >= 50 ? "Great job!" : "Keep practicing!";
-                alert(`Quiz Submitted!\n\nScore: ${result.score}%\n${message}`);
+            if (result && result.success && result.data && result.data.score !== undefined) {
+                const finalScore = result.data.score;
+                alert(`Quiz Submitted Successfully!\n\n🏆 Your Score: ${finalScore}`);
             } else {
-                alert("Quiz Submitted Successfully!");
+                alert(result.message || "Quiz Submitted Successfully!");
             }
 
             navigate('/dashboard');
@@ -164,10 +173,11 @@ const ExamInterface = () => {
         } catch (err) {
             console.error("Submission Error:", err);
             alert("Failed to submit exam. Please check your connection.");
+            setIsSubmitting(false); // Unlock so they can try again if it was a network error
         }
     };
 
-    // ... (Keep Range Logic) ...
+    // --- RANGE TABS LOGIC ---
     useEffect(() => {
         const newRangeStart = Math.floor(currentQIndex / 10) * 10;
         if (newRangeStart !== rangeStart) setRangeStart(newRangeStart);
@@ -191,10 +201,10 @@ const ExamInterface = () => {
             {/* HEADER */}
             <header className="flex-none h-16 bg-white border-b border-slate-200 shadow-sm z-20">
                 <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
-                    <div onClick={() => navigate('/dashboard')} className="flex items-center gap-3 cursor-pointer group">
+                    <div onClick={() => !isSubmitting && navigate('/dashboard')} className="flex items-center gap-3 cursor-pointer group">
                         <div className="w-8 h-8 bg-sasnaka-primary rounded-lg flex items-center justify-center text-white font-bold shadow-sm group-hover:bg-sasnaka-dark transition-colors">S</div>
                         <h1 className="font-bold text-lg tracking-tight text-slate-800 group-hover:text-sasnaka-primary transition-colors">
-                            Sasnaka<span className="text-sasnaka-primary group-hover:text-sasnaka-dark">LMS</span>
+                            Sasnaka<span className="text-sasnaka-primary group-hover:text-sasnaka-dark"> Quiz Platform</span>
                         </h1>
                     </div>
 
@@ -207,11 +217,25 @@ const ExamInterface = () => {
                             <Clock size={16} />
                             <span>{formatTime(timeLeft)}</span>
                         </div>
+
                         <button
-                            onClick={handleSubmitExam}
-                            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm"
+                            onClick={() => {
+                                if(window.confirm("Are you sure you want to exit? Your progress will not be saved.")) {
+                                    navigate('/dashboard');
+                                }
+                            }}
+                            disabled={isSubmitting}
+                            className="text-slate-400 hover:text-red-500 font-bold text-sm px-2 transition-colors disabled:opacity-50"
                         >
-                            Submit
+                            Exit
+                        </button>
+
+                        <button
+                            onClick={() => handleSubmitExam(false)}
+                            disabled={isSubmitting}
+                            className={`px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm ${isSubmitting ? 'bg-slate-400 text-white cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 text-white'}`}
+                        >
+                            {isSubmitting ? 'Submitting...' : 'Submit'}
                         </button>
                     </div>
                 </div>
@@ -221,7 +245,7 @@ const ExamInterface = () => {
             <main className="flex-1 relative flex items-center justify-center p-2 md:p-6 overflow-hidden bg-slate-100">
                 <button
                     onClick={() => currentQIndex > 0 && setCurrentQIndex(i => i - 1)}
-                    disabled={currentQIndex === 0}
+                    disabled={currentQIndex === 0 || isSubmitting}
                     className="absolute left-2 md:left-8 p-3 bg-white rounded-full shadow-lg border border-slate-100 text-slate-400 hover:text-sasnaka-primary disabled:opacity-0 transition-all z-10"
                 >
                     <ChevronLeft size={28} />
@@ -239,40 +263,46 @@ const ExamInterface = () => {
                     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
                         <div className="max-w-3xl mx-auto flex flex-col items-center">
 
-                            {/* QUESTION CONTENT */}
+                            {/* --- QUESTION CONTENT --- */}
                             <div className="w-full mb-8">
-                                {question.contentType === 'image' ? (
-                                    <div className="bg-white rounded-lg border border-slate-100 p-2 shadow-sm">
-                                        <img src={question.content} alt="Question" className="w-full h-auto object-contain mix-blend-multiply"/>
-                                    </div>
-                                ) : (
-                                    <div className="bg-slate-50 rounded-xl p-6 border border-slate-100 text-center">
-                                        <h2 className="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed">
+                                <div className="bg-slate-50 rounded-xl p-6 border border-slate-100 text-center">
+                                    {question.content && (
+                                        <h2 className="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed font-sinhala">
                                             <LatexText text={question.content} />
                                         </h2>
-                                    </div>
-                                )}
+                                    )}
+
+                                    {question.imageUrl && (
+                                        <div className="mt-6 flex justify-center">
+                                            <img
+                                                src={question.imageUrl}
+                                                alt="Question Illustration"
+                                                className="max-w-full max-h-80 object-contain rounded-lg shadow-sm border border-slate-200 bg-white p-2"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
                             </div>
 
-                            {/* OPTIONS */}
+                            {/* --- OPTIONS --- */}
                             <div className="w-full space-y-3">
                                 <div className="text-center mb-4">
                                     <span className="text-xs font-bold text-slate-300 uppercase tracking-[0.2em]">— Select Answer —</span>
                                 </div>
 
                                 {question.options.map((option) => {
-                                    const isSelected = answers[question.id] === option.id || answers[currentQIndex] === option.id; // Support both index or ID keying if needed
+                                    const isSelected = answers[currentQIndex] === option.id;
 
                                     return (
                                         <div
                                             key={option.id}
-                                            // Store answer keyed by Question INDEX (UI State)
                                             onClick={() => handleOptionSelect(currentQIndex, option.id)}
                                             className={`
                                                 group flex items-center p-3 md:p-4 rounded-xl border-2 cursor-pointer transition-all duration-150
                                                 ${isSelected
                                                 ? 'bg-sky-50 border-sasnaka-primary shadow-md transform scale-[1.01]'
                                                 : 'bg-white border-slate-100 hover:border-slate-300 hover:bg-slate-50'}
+                                                ${isSubmitting ? 'opacity-70 pointer-events-none' : ''}
                                             `}
                                         >
                                             <div className={`
@@ -282,13 +312,21 @@ const ExamInterface = () => {
                                                 {isSelected && <div className="w-3 h-3 bg-sasnaka-primary rounded-full" />}
                                             </div>
 
-                                            <div className="flex-1">
-                                                {option.type === 'image' ? (
-                                                    <img src={option.text} alt="Option" className="h-10 object-contain mix-blend-multiply" />
-                                                ) : (
-                                                    <span className={`font-medium text-lg ${isSelected ? 'text-sasnaka-dark' : 'text-slate-700'}`}>
+                                            <div className="flex-1 flex flex-col text-left">
+                                                {option.text && (
+                                                    <span className={`font-medium text-lg font-sinhala ${isSelected ? 'text-sasnaka-dark' : 'text-slate-700'}`}>
                                                         <LatexText text={option.text} />
                                                     </span>
+                                                )}
+
+                                                {option.imageUrl && (
+                                                    <div className="mt-3">
+                                                        <img
+                                                            src={option.imageUrl}
+                                                            alt="Option Illustration"
+                                                            className="max-h-32 object-contain rounded border border-slate-200 bg-white p-1"
+                                                        />
+                                                    </div>
                                                 )}
                                             </div>
                                         </div>
@@ -302,7 +340,7 @@ const ExamInterface = () => {
 
                 <button
                     onClick={() => currentQIndex < totalQuestions - 1 && setCurrentQIndex(i => i + 1)}
-                    disabled={currentQIndex === totalQuestions - 1}
+                    disabled={currentQIndex === totalQuestions - 1 || isSubmitting}
                     className="absolute right-2 md:right-8 p-3 bg-white rounded-full shadow-lg border border-slate-100 text-slate-400 hover:text-sasnaka-primary disabled:opacity-0 transition-all z-10"
                 >
                     <ChevronRight size={28} />
@@ -317,7 +355,8 @@ const ExamInterface = () => {
                             <button
                                 key={tab.start}
                                 onClick={() => setRangeStart(tab.start)}
-                                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${rangeStart === tab.start ? 'bg-slate-800 text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                disabled={isSubmitting}
+                                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${rangeStart === tab.start ? 'bg-slate-800 text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} disabled:opacity-50`}
                             >
                                 {tab.label}
                             </button>
@@ -333,7 +372,8 @@ const ExamInterface = () => {
                                 <button
                                     key={q.id}
                                     onClick={() => setCurrentQIndex(actualIndex)}
-                                    className={`w-9 h-9 rounded-lg text-sm font-bold transition-all flex items-center justify-center ${isCurrent ? 'bg-sasnaka-primary text-white ring-2 ring-sasnaka-primary ring-offset-2 scale-110 shadow-lg' : isAnswered ? 'bg-sky-100 text-sasnaka-dark border border-sky-200' : 'bg-white text-slate-400 border border-slate-200 hover:border-slate-400 hover:text-slate-600'}`}
+                                    disabled={isSubmitting}
+                                    className={`w-9 h-9 rounded-lg text-sm font-bold transition-all flex items-center justify-center ${isCurrent ? 'bg-sasnaka-primary text-white ring-2 ring-sasnaka-primary ring-offset-2 scale-110 shadow-lg' : isAnswered ? 'bg-sky-100 text-sasnaka-dark border border-sky-200' : 'bg-white text-slate-400 border border-slate-200 hover:border-slate-400 hover:text-slate-600'} disabled:opacity-50`}
                                 >
                                     {q.number}
                                 </button>
