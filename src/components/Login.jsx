@@ -11,6 +11,7 @@ const Login = () => {
     // --- 2. THE TRAFFIC COP (Route Guard) ---
     useEffect(() => {
         // If the user clicks 'Back' to get here, but they already have a token,
+        api.wakeup();
         // instantly bounce them forward to the dashboard.
         if (localStorage.getItem('sasnaka_token')) {
             navigate('/dashboard');
