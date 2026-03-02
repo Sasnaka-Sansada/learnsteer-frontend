@@ -60,5 +60,13 @@ export const api = {
             body: JSON.stringify(submissionData),
         });
         return handleResponse(response);
+    },
+
+    // 5. WAKEUP SERVER (Fire & Forget)
+    wakeup: () => {
+        // Bypassing handleResponse entirely.
+        // No await, no returned promise, empty catch block to fail silently.
+        fetch(`${BASE_URL}/wakeup`).catch(() => {});
+        console.log("Sending wakeup ping to server...");
     }
 };
