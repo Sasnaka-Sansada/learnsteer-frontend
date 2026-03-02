@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'; // 1. Added useEffect
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 
@@ -8,11 +8,12 @@ const Login = () => {
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
-    // --- 2. THE TRAFFIC COP (Route Guard) ---
+    // --- THE TRAFFIC COP (Route Guard) ---
     useEffect(() => {
-        // If the user clicks 'Back' to get here, but they already have a token,
+        // Fire the wakeup ping in the background
         api.wakeup();
-        // instantly bounce them forward to the dashboard.
+
+        // If the user already has a token, instantly bounce them to the dashboard
         if (localStorage.getItem('sasnaka_token')) {
             navigate('/dashboard');
         }
@@ -43,7 +44,7 @@ const Login = () => {
                 className="bg-white p-8 rounded-xl shadow-lg w-96 border border-slate-100"
                 autoComplete="off"
             >
-                <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">SME Quiz Platform Login</h2>
+                <h2 className="text-2xl font-bold text-slate-800 mb-6 text-center">SME Quiz Platform</h2>
 
                 {error && (
                     <div className="bg-red-50 text-red-500 p-3 text-sm rounded-lg mb-4 border border-red-100">
@@ -75,6 +76,7 @@ const Login = () => {
                     />
                 </div>
 
+                {/* PRIMARY: LOGIN BUTTON */}
                 <button
                     type="submit"
                     disabled={!email || !password}
@@ -82,6 +84,16 @@ const Login = () => {
                 >
                     Login
                 </button>
+
+                {/* SECONDARY: REGISTER BUTTON */}
+                <a
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSfV0DfAa1u-NV3XMFPTOYjC-ILvABJRgKS2L9z3MWWRsh9FXQ/viewform"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full mt-3 block text-center bg-slate-100 text-slate-600 py-2 rounded-lg font-bold hover:bg-slate-200 transition-all border border-slate-200"
+                >
+                    Register
+                </a>
             </form>
         </div>
     );
