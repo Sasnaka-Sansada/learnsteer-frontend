@@ -60,5 +60,13 @@ export const api = {
             body: JSON.stringify(submissionData),
         });
         return handleResponse(response);
+    },
+
+    // 5. WAKEUP SERVER (Debugging Version)
+    wakeup: () => {
+        console.log("⏰ Sending wakeup ping to server...");
+        fetch(`${BASE_URL}/wakeup`)
+            .then(response => console.log("✅ Wakeup ping reached server. Status:", response.status))
+            .catch(error => console.error("❌ Wakeup ping failed (Likely CORS or Network):", error));
     }
 };
