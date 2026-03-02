@@ -116,18 +116,17 @@ const StudentDashboard = () => {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {exams.map((exam) => (
-                            <div key={exam.id} className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group">
+                            <div key={exam.id} className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="p-3 rounded-xl bg-purple-50 text-purple-600">
                                         <Atom size={24} />
                                     </div>
-                                    {/* Render Subject if available, else generic text */}
                                     <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-50 text-slate-400">
-                        {exam.subject || 'Exam'}
-                    </span>
+                                        {exam.subject || 'Exam'}
+                                    </span>
                                 </div>
 
-                                <h3 className="font-bold text-lg text-slate-800 mb-2 group-hover:text-sasnaka-primary transition-colors">
+                                <h3 className="font-bold text-lg text-slate-800 mb-2 group-hover:text-sasnaka-primary transition-colors flex-1">
                                     {exam.title || exam.name || 'Untitled Quiz'}
                                 </h3>
 
@@ -138,13 +137,24 @@ const StudentDashboard = () => {
                                     </div>
                                 </div>
 
-                                <button
-                                    onClick={() => handleStartExam(exam.id)}
-                                    className="w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all bg-slate-50 text-slate-600 hover:bg-sasnaka-primary hover:text-white"
-                                >
-                                    Start Exam
-                                    <ChevronRight size={18} />
-                                </button>
+                                {/* BUTTONS CONTAINER */}
+                                <div className="mt-auto">
+                                    <button
+                                        onClick={() => handleStartExam(exam.id)}
+                                        className="w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all bg-slate-50 text-slate-600 hover:bg-sasnaka-primary hover:text-white"
+                                    >
+                                        Start Exam
+                                        <ChevronRight size={18} />
+                                    </button>
+
+                                    {/* 2. NEW: AWAIT WIWARANA BUTTON (Currently Disabled with mt-3 for spacing) */}
+                                    <button
+                                        disabled
+                                        className="mt-3 w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 shadow-sm opacity-70"
+                                    >
+                                        Await Wiwarana
+                                    </button>
+                                </div>
                             </div>
                         ))}
                     </div>
