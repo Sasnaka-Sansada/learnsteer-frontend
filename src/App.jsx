@@ -1,21 +1,34 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React from 'react';
+
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+
+import { Analytics } from "@vercel/analytics/react";
+
 import Login from './components/Login';
 import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 
+
+import FloatingWhatsApp from './components/FloatingWhatsapp';
+
 function App() {
+
+    const location = useLocation();
+
+    const isTakingExam = location.pathname.includes('/exam');
+
     return (
-        <Routes>
-            {/* 1. Tell React to load the Login component on /login */}
-            <Route path="/login" element={<Login />} />
+        <>
+            <Analytics />
+            {!isTakingExam && <FloatingWhatsApp />}
 
-            {/* 2. Optional: Automatically redirect the base URL (/) to /login */}
-            <Route path="/" element={<Navigate to="/login" replace />} />
-
-            {/* Your other routes */}
-            <Route path="/dashboard" element={<StudentDashboard />} />
-            <Route path="/exam/:examId" element={<ExamInterface />} />
-        </Routes>
+            <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/dashboard" element={<StudentDashboard />} />
+                <Route path="/exam/:examId" element={<ExamInterface />} />
+            </Routes>
+        </>
     );
 }
 
