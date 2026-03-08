@@ -9,7 +9,7 @@ import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 
 
-import FloatingWhatsApp from './components/FloatingWhatsApp';
+import FloatingWhatsApp from './components/FloatingWhatsapp';
 
 function App() {
 

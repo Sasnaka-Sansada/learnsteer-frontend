@@ -1,5 +1,5 @@
 import React from "react";
-import "./FloatingWhatsApp.css";
+import "./FloatingWhatsapp.css";
 
 const FloatingWhatsApp = ({
                               phoneNumber = "94703445342",
