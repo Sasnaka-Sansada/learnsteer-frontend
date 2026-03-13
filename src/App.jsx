@@ -2,13 +2,14 @@ import React from 'react';
 
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
+//Importing Vercel Insights
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react"
 
+//Importing Components
 import Login from './components/Login';
 import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
-
-
 import FloatingWhatsApp from './components/FloatingWhatsapp';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
     return (
         <>
             <Analytics />
+            <SpeedInsights />
             {!isTakingExam && <FloatingWhatsApp />}
 
             <Routes>
