@@ -30,7 +30,7 @@ const StudentDashboard = () => {
             } catch (err) {
                 console.error("Dashboard Error:", err);
                 setError(err.message);
-
+                
                 // Automatically logout on error
                 localStorage.removeItem('sasnaka_token');
                 navigate('/');
