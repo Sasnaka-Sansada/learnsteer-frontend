@@ -1,4 +1,5 @@
 import { faCirclePlay } from "@fortawesome/free-regular-svg-icons";
+import biologyImg from '../../assets/biology-img.png';
 import {
   faMicroscope,
   faScroll,
@@ -9,7 +10,8 @@ const Subject ={
     name:"Biology",
     label:"Bio science stream",
     desc: `Master the complexity of living organisms with our comprehensive learning
-ecosystem designed specifically for the A/L curriculum.`
+ecosystem designed specifically for the A/L curriculum.`,
+    img: biologyImg
 
 }
 const modules = [

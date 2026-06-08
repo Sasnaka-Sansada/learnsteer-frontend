@@ -10,8 +10,9 @@ import { modules } from "./dummyData";
 function SubjectHub(props) {
   return (
     <>
-      <div className="main-content-area p-12 flex flex-col gap-12">
-        <div className="subject-header w-full rounded-xl">
+    {/* Container of Subject Hub */}
+      <div className="main-content-area p-12 flex flex-col gap-12 w-5/6">
+        <div className="subject-header w-full rounded-xl" style={{backgroundImage: `url(${props.Himg})`}}>
           <HeaderCard
             name={props.Hname}
             label={props.Hlabel}
