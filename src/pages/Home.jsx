@@ -152,11 +152,11 @@ const Home = () => {
           </div>
         </div>
       </div>
-      <div className='container mx-auto'>
-        <div className='bg-[#2563EB] flex flex-col items-center justify-center rounded-[28px] px-10 py-8'>
+      <div className='container flex flex-col justify-normal items-center mx-auto mb-10'>
+        <div className='bg-[#2563EB] text-center flex flex-col w-[800px] items-center justify-center rounded-[28px] px-6 py-8'>
           <h2 className='text-white text-[48px] font-semibold'>Ready to Ace Your Exams?</h2>
           <p className='text-white'>Join thousands of Sri Lankan students who are transforming their study habits with Learn Steer.</p>
-          <div className='flex gap-4 mt-6'>
+          <div className='flex gap-4 mt-10'>
             <button className='rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#004AC6] transition hover:bg-[#004AC6] hover:text-white'>
               Create Free Account
             </button>
