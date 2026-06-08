@@ -157,11 +157,11 @@ const Home = () => {
           <h2 className='text-white text-[48px] font-semibold'>Ready to Ace Your Exams?</h2>
           <p className='text-white'>Join thousands of Sri Lankan students who are transforming their study habits with Learn Steer.</p>
           <div className='flex gap-4 mt-6'>
-            <button className='rounded-xl bg-[#004AC6] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#003A9E]'>
-              Get Started
-            </button>
             <button className='rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#004AC6] transition hover:bg-[#004AC6] hover:text-white'>
-              Learn More
+              Create Free Account
+            </button>
+            <button className='rounded-xl border border-white px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#004AC6] hover:text-white'>
+              Explore Subjects
             </button>
           </div>
         </div>
