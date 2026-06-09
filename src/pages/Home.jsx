@@ -1,5 +1,6 @@
 import React from 'react'
 import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
 import img1 from '../assets/images/home-img1.png'
 import { FaArrowRight, FaRegPlayCircle } from "react-icons/fa";
 import { Clapperboard, FileText, Notebook, FileQuestion, ArrowUpRight } from 'lucide-react';
@@ -166,6 +167,7 @@ const Home = () => {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   )
 }
