@@ -2,7 +2,9 @@ import React from 'react'
 
 const UserRegister = () => {
   return (
-    <div>UserRegister</div>
+    <div>
+      <h1>User Registration</h1>
+    </div>
   )
 }
 
