@@ -1,0 +1,34 @@
+import React from "react";
+import LessonCard from "./LessonCard";
+
+function UnitCard({ uniNum, uniName, uniProgress,lessons }) {
+  return (
+    <div>
+      <details className="unit-card-container rounded-xl border-l-4 border-green-500">
+        <summary className="unit-card p-6 flex gap-4 list-none cursor-pointer justify-between items-center align-middle ">
+          <div className="content flex"><div className="unit-number w-12 h-12">{uniNum}</div>
+          <div className="content">
+            <h2 className="unit-name"> {uniName} </h2>
+            <p className="unit-progres">{uniProgress} Lessons Completed</p>
+          </div></div>
+          <div className="expand-btn"></div>
+        </summary>
+        <div className="lesson-card-container p-6 pt-2 bg-[#F3F3FE] ">
+            <div className="lesson-cards flex gap-3 flex-col">
+                      {lessons.map((lesson) => (
+            <LessonCard
+              lesNumber={lesson.number}
+              lesName={lesson.name}
+              lesDuration={lesson.duration}
+              lesType={lesson.type}
+              lesStatus = {lesson.status}
+            />
+          ))}
+            </div>
+        </div>
+      </details>
+    </div>
+  );
+}
+
+export default UnitCard;
