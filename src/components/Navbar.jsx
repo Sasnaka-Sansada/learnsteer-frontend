@@ -71,6 +71,7 @@ const Navbar = () => {
             {/* Login Button */}
             <Link
               to="/login"
+              className="text-sm font-semibold text-[#0B56D2] hover:text-[#094bc3] px-4 py-2 rounded-full border border-[#0B56D2] hover:bg-blue-50 transition-all duration-300"
             >
               Login
             </Link>
