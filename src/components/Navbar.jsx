@@ -32,10 +32,9 @@ const Navbar = () => {
                 key={link.name}
                 to={link.path}
                 className={({ isActive }) =>
-                  `text-sm font-medium transition-all duration-300 relative py-1 hover:text-[#0B56D2] ${
-                    isActive
-                      ? 'text-[#0B56D2] border-b-2 border-[#0B56D2] pb-1'
-                      : 'text-[#4A5568]'
+                  `text-sm font-medium transition-all duration-300 relative py-1 hover:text-[#0B56D2] ${isActive
+                    ? 'text-[#0B56D2] border-b-2 border-[#0B56D2] pb-1'
+                    : 'text-[#4A5568]'
                   }`
                 }
               >
@@ -49,9 +48,8 @@ const Navbar = () => {
             {/* Search Bar / Icon */}
             <div className="relative flex items-center">
               <div
-                className={`flex items-center overflow-hidden transition-all duration-300 ease-in-out ${
-                  searchOpen ? 'w-48 pr-2 opacity-100' : 'w-0 opacity-0 pointer-events-none'
-                }`}
+                className={`flex items-center overflow-hidden transition-all duration-300 ease-in-out ${searchOpen ? 'w-48 pr-2 opacity-100' : 'w-0 opacity-0 pointer-events-none'
+                  }`}
               >
                 <input
                   type="text"
@@ -73,9 +71,16 @@ const Navbar = () => {
             {/* Login Button */}
             <Link
               to="/login"
-              className="bg-[#0B56D2] hover:bg-[#094bc3] text-white px-7 py-2.5 rounded-full text-sm font-semibold shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 transform hover:-translate-y-[1px] active:translate-y-[0px] transition-all duration-300"
             >
               Login
+            </Link>
+
+            {/* Signup Button */}
+            <Link
+              to="/register"
+              className="bg-[#0B56D2] hover:bg-[#094bc3] text-white px-7 py-2.5 rounded-full text-sm font-semibold shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 transform hover:-translate-y-[1px] active:translate-y-[0px] transition-all duration-300"
+            >
+              Sign Up
             </Link>
           </div>
 
@@ -126,9 +131,8 @@ const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-slate-100 bg-white ${
-          isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
-        }`}
+        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-slate-100 bg-white ${isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
+          }`}
       >
         <div className="px-4 pt-2 pb-4 space-y-2">
           {navLinks.map((link) => (
@@ -137,10 +141,9 @@ const Navbar = () => {
               to={link.path}
               onClick={() => setIsOpen(false)}
               className={({ isActive }) =>
-                `block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-                  isActive
-                    ? 'text-[#0B56D2] bg-blue-50 font-semibold'
-                    : 'text-slate-600 hover:text-[#0B56D2] hover:bg-slate-50'
+                `block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive
+                  ? 'text-[#0B56D2] bg-blue-50 font-semibold'
+                  : 'text-slate-600 hover:text-[#0B56D2] hover:bg-slate-50'
                 }`
               }
             >
