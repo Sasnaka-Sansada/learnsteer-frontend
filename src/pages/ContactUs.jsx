@@ -2,7 +2,7 @@ import React from 'react'
 
 const ContactUs = () => {
   return (
-    <div>ContactUs</div>
+    <div className="flex items-center justify-center h-screen text-2xl font-bold">ContactUs</div>
   )
 }
 
