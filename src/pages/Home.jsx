@@ -3,7 +3,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import img1 from '../assets/images/home-img1.png'
 import { FaArrowRight, FaRegPlayCircle } from "react-icons/fa";
-import { Clapperboard, FileText, Notebook, FileQuestion, ArrowUpRight } from 'lucide-react';
+import { Clapperboard, FileText, Notebook, FileQuestion, ArrowUpRight, Sparkles } from 'lucide-react';
 
 const Home = () => {
   return (
@@ -11,6 +11,10 @@ const Home = () => {
       <Navbar />
       <div className='flex flex-row items-center gap-10 px-8 py-12'>
         <div className='flex-1 flex flex-col'>
+          <div className='inline-flex items-center gap-2 bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-3 rounded-full mb-4 border border-blue-200 shadow-sm w-fit'>
+            <Sparkles size={18} className='text-[#004AC6] flex-shrink-0' />
+            <h5 className='text-sm font-semibold text-blue-900'>Official Platform For Sri Lankan Students</h5>
+          </div>
           <h1 className='text-6xl font-bold leading-tight'>Free A/L Students</h1>
           <h1 className='text-6xl font-bold leading-tight'>Sri Lanka - <span className='text-[#004AC6]'>Learn</span></h1>
           <h1 className='text-6xl font-bold leading-tight'> <span className='text-[#004AC6]'>Smarter.</span>Score</h1>
