@@ -11,6 +11,9 @@ const Home = () => {
       <Navbar />
       <div className='flex flex-row items-center gap-10 px-8 py-12'>
         <div className='flex-1 flex flex-col'>
+          <div className='bg-[#F1F3FE] w-[410px] px-4 py-1 rounded-lg'>
+            <h5 className=''>Official Platform For Sri Lankan Students</h5>
+          </div>
           <h1 className='text-6xl font-bold leading-tight'>Free A/L Students</h1>
           <h1 className='text-6xl font-bold leading-tight'>Sri Lanka - <span className='text-[#004AC6]'>Learn</span></h1>
           <h1 className='text-6xl font-bold leading-tight'> <span className='text-[#004AC6]'>Smarter.</span>Score</h1>
