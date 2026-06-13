@@ -17,7 +17,7 @@ function LessonCard({ lesNumber, lesName,lesDuration,lesType,link,lesStatus }) {
         </div>
       </div>
       <div className="button align-middle text-right flex min-w-20 w-44  ">
-        <a href={{link}} className="w-full text-sm font-medium  leading-5    text-[#004AC6]"><span>{lesStatus}</span></a>
+        <a href={{link}} className="w-full text-sm font-medium  leading-5    text-[#004AC6]"><span>{lesStatus == "Locked"? "Start": lesStatus}</span></a>
       </div>
     </div>
   );
