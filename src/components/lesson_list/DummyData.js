@@ -11,35 +11,40 @@ const units = [
         name: "Introduction to Cells",
         duration: "18 min",
         type: "Video & Summary",
-        status: "Review"
+        status:"Review" ,
+        lesStatText :"Review",
       },
       {
         number: 2,
         name: "Cell Membrane Structure",
         duration: "29 min",
         type: "Detailed Diagramming",
-        status: "Watch Again"
+        status: "Watch Again",
+        lesStatText :"Watch Again",
       },
       {
         number: 3,
         name: "Cell Division: Mitosis",
         duration: "32 min",
         type: "Animation Pack",
-        status: "65% Done"
+        status: 65,
+        lesStatText :"65% Done",
       },
       {
         number: 4,
         name: "Cytoplasmic Organelles",
         duration: "45 min",
         type: "Interactive Tour",
-        status: "Locked" // Shown with lock icon in screenshot
+        status: "Locked" ,// Shown with lock icon in screenshot
+        lesStatText: "Start" 
       },
       {
         number: 5,
         name: "Cell Metabolism",
         duration: "55 min",
         type: "Concept Map",
-        status: "Locked"
+         status: "Locked" ,// Shown with lock icon in screenshot
+        lesStatText: "Start" 
       }
     ]
   },
@@ -53,7 +58,8 @@ const units = [
         name: "DNA Structure and Replication",
         duration: "40 min",
         type: "3D Model Explorer",
-        status: "Locked"
+         status: "Locked" ,// Shown with lock icon in screenshot
+        lesStatText: "Start" 
       },
       {
         number: 2,
