@@ -4,7 +4,7 @@ const units = [
     id: 1,
     name: "Cell Biology",
     uniProgress: "3/5",
-    color: "#48A111",
+    color: "#059669",
     lessons: [
       {
         number: 1,
@@ -52,6 +52,7 @@ const units = [
     id: 2,
     name: "Genetics",
     uniProgress: "0/8",
+    color: "#EDEDF9",
     lessons: [
       {
         number: 1,
@@ -81,6 +82,7 @@ const units = [
     id: 3,
     name: "Evolution",
     uniProgress: "0/4",
+     color: "#EDEDF9",
     lessons: [
       {
         number: 1,

@@ -5,8 +5,9 @@ function UnitCard({ uniNum, uniName, uniProgress,lessons,uniColor }) {
   return (
     <div>
       <details className="unit-card-container rounded-xl border-l-[6px]  shadow-md" style={{borderLeftColor:`${uniColor}`}}>
-        <summary className="unit-card p-6 flex gap-4 list-none cursor-pointer justify-between items-center align-middle ">
-          <div className="content flex"><div className="unit-number w-12 h-12">{uniNum}</div>
+        <summary className="unit-card p-6 flex  list-none cursor-pointer justify-between items-center align-middle ">
+          <div className="content flex gap-6">
+            <div className="unit-number w-12 h-12 rounded-full align-middle text-center justify-center flex  gap-5 items-center " style={{backgroundColor:uniColor+'9f'}}>{uniNum}</div>
           <div className="content">
             <h2 className="unit-name"> {uniName} </h2>
             <p className="unit-progres">{uniProgress} Lessons Completed</p>
