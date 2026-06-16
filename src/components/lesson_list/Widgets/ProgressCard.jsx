@@ -1,6 +1,7 @@
 import React from "react";
+import CircularProgress from "./CircularProgress";
 
-function ProgressCard({precentage,lesTotal,lesComplete,lesTime}) {
+function ProgressCard({ lesTotal, lesComplete, lesTime }) {
   return (
     <div
       className="progress-card rounded-xl p-6 gap-4 border-[#C3C6D7] flex flex-col"
@@ -11,41 +12,49 @@ function ProgressCard({precentage,lesTotal,lesComplete,lesTime}) {
       </h4>
       <div className="progress-container flex flex-col items-center">
         <div className="progress-round w-32 h-32">
-          <div className="progress-bar w-32 h-32 rounded-full border-8 border-green-700 flex flex-col justify-center align-middle items-center text-2xl font-bold-">
-            {precentage}%
-          </div>
+          <CircularProgress
+            progress={Math.round((lesComplete / lesTotal) * 100)}
+            size={150}
+            strokeWidth={14}
+            color="#059669"
+          />
         </div>
       </div>
       <div className="progress-items flex flex-col pt-2 pb-2 gap-4 w-full">
         <ProgressItem name="Total Lessons" value={lesTotal} />
-        <ProgressItem name="Completed" value={lesComplete} color="green"  />
-        <ProgressItem name="Study Time" value={lesTime}  />
+        <ProgressItem name="Completed" value={lesComplete} color="green" />
+        <ProgressItem name="Study Time" value={lesTime} />
       </div>
-      <div >
-         <DetailedStatViewButton text="View Detailed Stats"/>
+      <div>
+        <DetailedStatViewButton text="View Detailed Stats" />
       </div>
-     
     </div>
   );
 }
 function ProgressItem({ name, value }) {
-  
   return (
     <>
       <div className="item flex justify-between ">
-        <span>{name}</span>  { name === 'Completed' ?<span style={{color:"green"}} className="font-bold" >{value}</span> : <span >{value}</span>}
+        <span>{name}</span>{" "}
+        {name === "Completed" ? (
+          <span style={{ color: "green" }} className="font-bold">
+            {value}
+          </span>
+        ) : (
+          <span>{value}</span>
+        )}
       </div>
     </>
   );
 }
 function DetailedStatViewButton({ text, link }) {
- return(
-  <a
-    href={{ link }}
-    className="block rounded-lg border-2 pt-2 pb-2 text-center text-black border-[#004AC6]"
-  >
-    {text}
-  </a>
- )
+  return (
+    <a
+      href={{ link }}
+      className="block rounded-lg border-2 pt-2 pb-2 text-center text-black border-[#004AC6]"
+    >
+      {text}
+    </a>
+  );
 }
 export default ProgressCard;
