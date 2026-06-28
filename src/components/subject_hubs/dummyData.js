@@ -1,0 +1,61 @@
+import { faCirclePlay } from "@fortawesome/free-regular-svg-icons";
+import biologyImg from '../../assets/biology-img.png';
+import {
+  faMicroscope,
+  faScroll,
+  faBookOpen,
+} from "@fortawesome/free-solid-svg-icons";
+
+const Subject ={
+    name:"Biology",
+    label:"Bio science stream",
+    desc: `Master the complexity of living organisms with our comprehensive learning
+ecosystem designed specifically for the A/L curriculum.`,
+    img: biologyImg
+
+}
+const modules = [
+  {
+    id: 1,
+    icon: faCirclePlay,
+    title: "Video Module",
+    desc: "Annotated lesson videos & quizzes covering all 11 units of the Biology syllabus.",
+    btntxt: "Explore Module",
+    color: "#004AC6",
+  },
+  {
+    id: 2,
+    icon: faMicroscope,
+    title: "Practical Module",
+    desc: "Video demonstrations & step- by-step model answers for all laboratory practicals.",
+    btntxt: "Start Learning",
+    color: "#059669",
+  },
+  {
+    id: 3,
+    icon: faScroll,
+    title: "Past Papers",
+    desc: `Timed exam practice (MCQ &
+    structured) with real-time Z-
+    score estimation.`,
+    btntxt: "Go to Examss",
+    color: "#EA580C",
+  },
+  {
+    id: 4,
+    icon: faBookOpen,
+    title: "Revision Module",
+    desc: "Short notes, essay structure guides, and curated daily study plans.",
+    btntxt: "Open Library",
+    color: "#7C3AED",
+  },
+  {
+    id: 5,
+    icon: "⚙️",
+    title: "Settings",
+    desc: "Configure application preferences.",
+    btntxt: "Open Settings",
+    color: "#004AC6",
+  },
+];
+export  {Subject,modules};

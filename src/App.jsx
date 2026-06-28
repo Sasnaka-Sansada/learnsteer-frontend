@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard';
 import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 import FloatingWhatsApp from './components/FloatingWhatsapp';
+import SubjectBiology from './components/subject_hubs/SubjectBiology';
 
 import LessonListPage from './components/lesson_list/LessonListPage';
 import SideBarLayout from './components/SideBarLayout';
@@ -44,12 +45,15 @@ function App() {
                 <Route path="/dashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
 
+                <Route path="/subjecthub" element={<SubjectBiology />} />
+
                 <Route path="/lessonlist" element={<LessonListPage />} />
                 
 
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
+
 
             </Routes>
         </>
