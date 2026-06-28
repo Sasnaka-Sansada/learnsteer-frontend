@@ -1,6 +1,6 @@
 import React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
+import { Link } from 'react-router-dom';
 
 
 function ModuleCard({icon,title,desc,btntxt,color}) {
@@ -20,8 +20,9 @@ function ModuleCard({icon,title,desc,btntxt,color}) {
         </div>
 
         {/* Button that can enter to each modules */}
-        <button style ={{backgroundColor: color}}  className="module-action w-full text-white  rounded-lg pt-3 pb-3 gap-2 font-bold text-sm leading-4 align-middle "> {btntxt} <i></i> </button>
-        
+        <Link to="/lessonlist" className="module-action-link">
+          <button style ={{backgroundColor: color}}  className="module-action w-full text-white  rounded-lg pt-3 pb-3 gap-2 font-bold text-sm leading-4 align-middle "> {btntxt} <i></i> </button>
+        </Link>
     </div>
   )
 }

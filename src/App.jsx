@@ -22,6 +22,7 @@ import Sample from './pages/Sample';
 import SubjectBiology from './pages/SubjectBiology';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';
+import LessonView from './pages/LessonView';
 
 
 function App() {
@@ -48,6 +49,7 @@ function App() {
                 <Route path="/subjecthub" element={<SubjectBiology />} />
                 <Route path="/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
+                <Route path="/lessonview" element={<LessonView />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
