@@ -11,7 +11,7 @@ assessment modules.`
 }
 function LessonListPage() {
   return (
-    <main className='main-content p-10 flex flex-col gap-6 max-w-screen-xl ml-[25vw] mt-[10vh] '>
+    <main className='main-content text-[16px] p-10 flex flex-col gap-6 max-w-screen-xl ml-[25vw] mt-[10vh] '>
       <div className="nav-breadcrubmbs">
        <p className='text-sm'>{`Dashboard > My Subjects > Biology Lessons`}</p>
       </div>
