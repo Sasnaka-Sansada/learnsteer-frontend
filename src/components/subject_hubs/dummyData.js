@@ -5,7 +5,6 @@ import {
   faScroll,
   faBookOpen,
 } from "@fortawesome/free-solid-svg-icons";
-
 const Subject ={
     name:"Biology",
     label:"Bio science stream",
@@ -21,6 +20,7 @@ const modules = [
     title: "Video Module",
     desc: "Annotated lesson videos & quizzes covering all 11 units of the Biology syllabus.",
     btntxt: "Explore Module",
+    url: "/lessonlist",
     color: "#004AC6",
   },
   {
@@ -29,6 +29,7 @@ const modules = [
     title: "Practical Module",
     desc: "Video demonstrations & step- by-step model answers for all laboratory practicals.",
     btntxt: "Start Learning",
+    url: "#",
     color: "#059669",
   },
   {
@@ -39,6 +40,7 @@ const modules = [
     structured) with real-time Z-
     score estimation.`,
     btntxt: "Go to Examss",
+    url: "#",
     color: "#EA580C",
   },
   {
@@ -47,6 +49,7 @@ const modules = [
     title: "Revision Module",
     desc: "Short notes, essay structure guides, and curated daily study plans.",
     btntxt: "Open Library",
+    url: "/revision",
     color: "#7C3AED",
   },
   {
@@ -55,6 +58,7 @@ const modules = [
     title: "Settings",
     desc: "Configure application preferences.",
     btntxt: "Open Settings",
+    url: "#",
     color: "#004AC6",
   },
 ];

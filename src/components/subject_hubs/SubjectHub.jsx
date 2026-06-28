@@ -27,6 +27,7 @@ function SubjectHub(props) {
                 title={module.title}
                 desc={module.desc}
                 btntxt={module.btntxt}
+                url={module.url}
                 color={module.color}
               />
             );

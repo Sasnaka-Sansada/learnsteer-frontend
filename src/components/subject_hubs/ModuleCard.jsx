@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
 
 
-function ModuleCard({icon,title,desc,btntxt,color}) {
+function ModuleCard({icon,title,desc,btntxt,url,color}) {
   console.log(color)
   return (
     <div style= {{borderTopColor : color}} className="module-card rounded-xl p-6 pt-4  border-t-4 flex flex-col justify-between ">
@@ -20,7 +20,7 @@ function ModuleCard({icon,title,desc,btntxt,color}) {
         </div>
 
         {/* Button that can enter to each modules */}
-        <Link to="/lessonlist" className="module-action-link">
+        <Link to={url} className="module-action-link">
           <button style ={{backgroundColor: color}}  className="module-action w-full text-white  rounded-lg pt-3 pb-3 gap-2 font-bold text-sm leading-4 align-middle "> {btntxt} <i></i> </button>
         </Link>
     </div>
