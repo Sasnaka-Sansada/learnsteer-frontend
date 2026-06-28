@@ -1,8 +1,8 @@
 import React from 'react'
-import SubjectHub from './SubjectHub'
+import SubjectHub from '../components/subject_hubs/SubjectHub'
 // Biology Subject Hub Page
-import { Subject } from './dummyData'
-import SideBarLayout from '../SideBarLayout'
+import { Subject } from '../components/subject_hubs/dummyData'
+import SideBarLayout from '../components/SideBarLayout'
 
 function SubjectBiology() {
   return (

@@ -6,6 +6,7 @@ import {
   FaChartBar 
 } from "react-icons/fa6";
 import Navbar_2 from "../components/Navbar_2";
+import SideBarLayout from "../components/SideBarLayout";
 
 // ─── Circular Progress ────────────────────────────────────────────────────────
 const CircularProgress = ({ pct, color = "#10b981", trackColor = "#e5e7eb", size = 88 }) => {
@@ -273,7 +274,8 @@ const Footer = () => {
 // ─── Root Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
   return (
-    <div className="min-h-screen bg-[#f5f6f8] font-sans flex flex-col justify-between">
+    <SideBarLayout>
+      <div className="min-h-screen bg-[#f5f6f8] font-sans flex flex-col justify-between">
       <div>
         <Navbar_2></Navbar_2>
 
@@ -306,5 +308,6 @@ export default function Dashboard() {
       </div>
       <Footer />
     </div>
+    </SideBarLayout>
   );
 }

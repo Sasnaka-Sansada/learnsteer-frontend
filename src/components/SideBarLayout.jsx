@@ -4,7 +4,7 @@ import { LayoutDashboard, BookOpen, ClipboardList, CalendarDays, BarChart3, Sett
 import Navbar from './Navbar'
 
 const navItems = [
-  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+  { label: 'Dashboard', path: '/dash', icon: LayoutDashboard },
   { label: 'My Subjects', path: '/subjecthub', icon: ClipboardList },
   { label: 'Sample', path: '/sample', icon: BookOpen },
   { label: 'Study Planner', path: '/planner', icon: CalendarDays },

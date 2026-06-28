@@ -1,8 +1,8 @@
 import React from 'react'
-import SidebarWidgets from './SidebarWidgets'
-import LessonContent from './LessonContent'
-import './LessonListPage.css'
-import {units} from './DummyData'
+import SidebarWidgets from '../components/lesson_list/SidebarWidgets'
+import LessonContent from '../components/lesson_list/LessonContent'
+import '../components/lesson_list/LessonListPage.css'
+import {units} from '../components/lesson_list/DummyData'
 const lesonPage = {
   title: "Biology",
   details: `Comprehensive lesson list for the G.C.E. A/L Biology syllabus. Master

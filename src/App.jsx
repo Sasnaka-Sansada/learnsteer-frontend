@@ -12,15 +12,15 @@ import Dashboard from './pages/Dashboard';
 import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 import FloatingWhatsApp from './components/FloatingWhatsapp';
-import SubjectBiology from './components/subject_hubs/SubjectBiology';
 
-import LessonListPage from './components/lesson_list/LessonListPage';
 import SideBarLayout from './components/SideBarLayout';
 import Home from './pages/Home';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
 import Sample from './pages/Sample';
+import SubjectBiology from './pages/SubjectBiology';
+import LessonListPage from './pages/LessonListPage';
 
 
 function App() {
