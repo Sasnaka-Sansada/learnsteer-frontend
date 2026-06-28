@@ -8,6 +8,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react"
 
 //Importing Components
 import Login from './components/Login';
+import Dashboard from './pages/Dashboard';
 import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 import FloatingWhatsApp from './components/FloatingWhatsapp';
@@ -30,10 +31,12 @@ function App() {
             <SpeedInsights />
             {!isTakingExam && <FloatingWhatsApp />}
 
-            <Routes>
+            <Routes>``
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/dash" element={<Dashboard />} />
                 <Route path="/register" element={<UserRegister />} />
+
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
                 <Route path="/dashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
