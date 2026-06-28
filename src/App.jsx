@@ -11,10 +11,12 @@ import Login from './components/Login';
 import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 import FloatingWhatsApp from './components/FloatingWhatsapp';
+import SideBarLayout from './components/SideBarLayout';
 import Home from './pages/Home';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
+import Sample from './pages/Sample';
 
 function App() {
 
@@ -33,10 +35,11 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<UserRegister />} />
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
-                <Route path="/dashboard" element={<StudentDashboard />} />
+                <Route path="/dashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
+                <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
             </Routes>
         </>
     );
