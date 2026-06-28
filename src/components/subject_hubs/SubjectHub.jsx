@@ -11,7 +11,7 @@ function SubjectHub(props) {
   return (
     <>
     {/* Container of Subject Hub */}
-      <div className="main-content-area text-[16px] p-12 flex flex-col gap-12 w-5/6">
+      <div className="main-content-area w-full text-[16px] p-12 flex flex-col gap-12">
         <div className="subject-header w-full rounded-xl" style={{backgroundImage: `url(${props.Himg})`}}>
           <HeaderCard
             name={props.Hname}

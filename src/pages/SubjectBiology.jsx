@@ -6,9 +6,11 @@ import SideBarLayout from '../components/SideBarLayout'
 
 function SubjectBiology() {
   return (
-    <SideBarLayout>
-      <SubjectHub Hname={Subject.name} Hlabel={Subject.label} Hdesc={Subject.desc} Himg={Subject.img} />
-    </SideBarLayout>
+    <div className="w-full">
+      <SideBarLayout>
+        <SubjectHub Hname={Subject.name} Hlabel={Subject.label} Hdesc={Subject.desc} Himg={Subject.img} />
+      </SideBarLayout>
+    </div>
   )
 }
 

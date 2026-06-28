@@ -277,8 +277,6 @@ export default function Dashboard() {
     <SideBarLayout>
       <div className="min-h-screen bg-[#f5f6f8] font-sans flex flex-col justify-between">
       <div>
-        <Navbar_2></Navbar_2>
-
         {/* Sub-header: student info */}
         <div className="px-8 pt-5 pb-1 max-w-[1200px] mx-auto w-full">
           <p className="text-xs text-gray-400 font-semibold tracking-wide uppercase">
