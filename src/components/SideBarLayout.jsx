@@ -4,7 +4,7 @@ import { LayoutDashboard, BookOpen, ClipboardList, CalendarDays, BarChart3, Sett
 import Navbar from './Navbar'
 
 const navItems = [
-  { label: 'Dashboard', path: '/dash', icon: LayoutDashboard },
+  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'My Subjects', path: '/subjecthub', icon: ClipboardList },
   { label: 'Sample', path: '/sample', icon: BookOpen },
   { label: 'Study Planner', path: '/planner', icon: CalendarDays },
@@ -40,10 +40,9 @@ const SideBarLayout = ({ children }) => {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${
-                      isActive
-                        ? 'bg-[#0B56D2] text-white shadow-md shadow-blue-500/20'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${isActive
+                      ? 'bg-[#0B56D2] text-white shadow-md shadow-blue-500/20'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`
                   }
                 >

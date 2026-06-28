@@ -38,11 +38,11 @@ function App() {
             <Routes>``
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/dash" element={<Dashboard />} />
+                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/register" element={<UserRegister />} />
 
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
-                <Route path="/dashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
+                <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
                 <Route path="/subjecthub" element={<SubjectBiology />} />
                 <Route path="/lessonlist" element={<LessonListPage />} />
