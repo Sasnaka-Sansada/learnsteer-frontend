@@ -23,6 +23,7 @@ import SubjectBiology from './pages/SubjectBiology';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';
 import LessonView from './pages/LessonView';
+import RevisionPage from './pages/RevisionPage';
 
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
             <SpeedInsights />
             {!isTakingExam && <FloatingWhatsApp />}
 
-            <Routes>``
+            <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/dashboard" element={<Dashboard />} />
@@ -50,6 +51,7 @@ function App() {
                 <Route path="/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
                 <Route path="/lessonview" element={<LessonView />} />
+                <Route path="/revision" element={<RevisionPage />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
