@@ -39,8 +39,8 @@ const modules = [
     desc: `Timed exam practice (MCQ &
     structured) with real-time Z-
     score estimation.`,
-    btntxt: "Go to Examss",
-    url: "#",
+    btntxt: "Go to Exams",
+    url: "/pastpapers",
     color: "#EA580C",
   },
   {
