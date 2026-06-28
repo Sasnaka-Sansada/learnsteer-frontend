@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { 
-  FaTrophy, 
-  FaFire, 
-  FaBell, 
-  FaChartBar, 
   FaFilter, 
   FaArrowRight, 
-  FaGraduationCap 
+  FaGraduationCap,
+  FaChartBar 
 } from "react-icons/fa6";
+import Navbar_2 from "../components/Navbar_2";
 
 // ─── Circular Progress ────────────────────────────────────────────────────────
 const CircularProgress = ({ pct, color = "#10b981", trackColor = "#e5e7eb", size = 88 }) => {
@@ -36,44 +34,44 @@ const Avatar = ({ name, size = "w-8 h-8", textSize = "text-xs", bg = "bg-indigo-
   );
 };
 
-// ─── Top Header ───────────────────────────────────────────────────────────────
-const TopHeader = () => {
-  const navItems = ["Dashboard", "Subjects", "Exams", "Resources"];
-  const [active, setActive] = useState("Dashboard");
-  return (
-    <header className="bg-white border-b border-gray-100 px-6 py-0 flex items-center justify-between sticky top-0 z-20">
-      <div className="flex items-center gap-8">
-        <span className="text-blue-600 font-extrabold text-lg tracking-tight">Learn Steer</span>
-        <nav className="flex items-center gap-1">
-          {navItems.map(item => (
-            <button key={item} onClick={() => setActive(item)}
-              className={`px-4 py-4 text-sm font-medium transition-all relative ${active === item ? "text-blue-600" : "text-gray-500 hover:text-gray-800"}`}>
-              {item}
-              {active === item && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
-              )}
-            </button>
-          ))}
-        </nav>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1.5 rounded-full text-xs font-semibold">
-          <FaTrophy className="w-3.5 h-3.5" /> Island Rank #24
-        </div>
-        <div className="flex items-center gap-1.5 bg-orange-50 text-orange-600 px-3 py-1.5 rounded-full text-xs font-semibold">
-          <FaFire className="w-3.5 h-3.5" /> 12-day Streak
-        </div>
-        <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors">
-          <FaBell className="w-4 h-4" />
-        </button>
-        <div className="flex items-center gap-2 pl-1">
-          <Avatar name="Kasun Perera" size="w-8 h-8" textSize="text-xs" bg="bg-indigo-500" />
-          <span className="text-sm font-semibold text-gray-700">Kasun Perera</span>
-        </div>
-      </div>
-    </header>
-  );
-};
+// // ─── Top Header ───────────────────────────────────────────────────────────────
+// const TopHeader = () => {
+//   const navItems = ["Dashboard", "Subjects", "Exams", "Resources"];
+//   const [active, setActive] = useState("Dashboard");
+//   return (
+//     <header className="bg-white border-b border-gray-100 px-6 py-0 flex items-center justify-between sticky top-0 z-20">
+//       <div className="flex items-center gap-8">
+//         <span className="text-blue-600 font-extrabold text-lg tracking-tight">Learn Steer</span>
+//         <nav className="flex items-center gap-1">
+//           {navItems.map(item => (
+//             <button key={item} onClick={() => setActive(item)}
+//               className={`px-4 py-4 text-sm font-medium transition-all relative ${active === item ? "text-blue-600" : "text-gray-500 hover:text-gray-800"}`}>
+//               {item}
+//               {active === item && (
+//                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+//               )}
+//             </button>
+//           ))}
+//         </nav>
+//       </div>
+//       <div className="flex items-center gap-3">
+//         <div className="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+//           <FaTrophy className="w-3.5 h-3.5" /> Island Rank #24
+//         </div>
+//         <div className="flex items-center gap-1.5 bg-orange-50 text-orange-600 px-3 py-1.5 rounded-full text-xs font-semibold">
+//           <FaFire className="w-3.5 h-3.5" /> 12-day Streak
+//         </div>
+//         <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors">
+//           <FaBell className="w-4 h-4" />
+//         </button>
+//         <div className="flex items-center gap-2 pl-1">
+//           <Avatar name="Kasun Perera" size="w-8 h-8" textSize="text-xs" bg="bg-indigo-500" />
+//           <span className="text-sm font-semibold text-gray-700">Kasun Perera</span>
+//         </div>
+//       </div>
+//     </header>
+//   );
+// };
 
 // ─── Quote Card ───────────────────────────────────────────────────────────────
 const QuoteCard = () => (
@@ -277,7 +275,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-[#f5f6f8] font-sans flex flex-col justify-between">
       <div>
-        <TopHeader />
+        <Navbar_2></Navbar_2>
 
         {/* Sub-header: student info */}
         <div className="px-8 pt-5 pb-1 max-w-[1200px] mx-auto w-full">
