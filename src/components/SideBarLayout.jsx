@@ -5,7 +5,7 @@ import Navbar from './Navbar'
 
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'My Subjects', path: '/subjects', icon: ClipboardList },
+  { label: 'My Subjects', path: '/subjecthub', icon: ClipboardList },
   { label: 'Sample', path: '/sample', icon: BookOpen },
   { label: 'Study Planner', path: '/planner', icon: CalendarDays },
   { label: 'Rankings', path: '/rankings', icon: BarChart3 },
