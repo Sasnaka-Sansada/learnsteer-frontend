@@ -21,6 +21,7 @@ import ContactUs from './pages/ContactUs';
 import Sample from './pages/Sample';
 import SubjectBiology from './pages/SubjectBiology';
 import LessonListPage from './pages/LessonListPage';
+import SubjectList from './pages/SubjectList';
 
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
                 <Route path="/exam/:examId" element={<ExamInterface />} />
                 <Route path="/subjecthub" element={<SubjectBiology />} />
                 <Route path="/lessonlist" element={<LessonListPage />} />
+                <Route path="/subjectlist" element={<SubjectList />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
