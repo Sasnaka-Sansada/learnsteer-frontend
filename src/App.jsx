@@ -44,12 +44,8 @@ function App() {
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
                 <Route path="/dashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
-
                 <Route path="/subjecthub" element={<SubjectBiology />} />
-
                 <Route path="/lessonlist" element={<LessonListPage />} />
-                
-
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
