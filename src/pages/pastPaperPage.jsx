@@ -355,13 +355,13 @@ export default function PastPaperPage() {
                         {card.attempted ? (
                           card.id === 1 ? (
                             <>
-                              <button className="flex-1 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 text-[12px] font-extrabold py-2.5 rounded-xl transition-all duration-200">
+                              <Link to="/mcq-exam" className="flex-grow flex items-center justify-center bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 text-[12px] font-extrabold py-2.5 rounded-xl transition-all duration-200">
                                 Retake Exam
-                              </button>
-                              <button className="flex-1 bg-[#015C3E] hover:bg-[#014730] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200">
+                              </Link>
+                              <Link to="/mcq-exam" className="flex-grow bg-[#015C3E] hover:bg-[#014730] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200">
                                 <Eye size={14} />
                                 Review
-                              </button>
+                              </Link>
                             </>
                           ) : (
                             <>

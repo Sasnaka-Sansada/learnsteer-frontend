@@ -25,6 +25,7 @@ import SubjectList from './pages/SubjectList';
 import LessonView from './pages/LessonView';
 import RevisionPage from './pages/RevisionPage';
 import PastPaperPage from './pages/pastPaperPage';
+import MCQExamRoom from './pages/MCQExamRoom';
 
 
 function App() {
@@ -54,6 +55,7 @@ function App() {
                 <Route path="/lessonview" element={<LessonView />} />
                 <Route path="/revision" element={<RevisionPage />} />
                 <Route path="/pastpapers" element={<PastPaperPage />} />
+                <Route path="/mcq-exam" element={<MCQExamRoom />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
