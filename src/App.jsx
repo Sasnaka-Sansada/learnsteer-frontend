@@ -13,13 +13,21 @@ import StudentDashboard from './components/StudentDashboard';
 import ExamInterface from './components/ExamInterface';
 import FloatingWhatsApp from './components/FloatingWhatsapp';
 
-import LessonListPage from './components/lesson_list/LessonListPage';
 import SideBarLayout from './components/SideBarLayout';
 import Home from './pages/Home';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
 import Sample from './pages/Sample';
+import SubjectBiology from './pages/SubjectBiology';
+import LessonListPage from './pages/LessonListPage';
+import SubjectList from './pages/SubjectList';
+import LessonView from './pages/LessonView';
+import RevisionPage from './pages/RevisionPage';
+import PastPaperPage from './pages/pastPaperPage';
+import MCQExamRoom from './pages/MCQExamRoom';
+import ExamResultsAndReview from './pages/ExamResults&Review';
+
 
 
 function App() {
@@ -34,22 +42,27 @@ function App() {
             <SpeedInsights />
             {!isTakingExam && <FloatingWhatsApp />}
 
-            <Routes>``
+            <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/dash" element={<Dashboard />} />
+                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/register" element={<UserRegister />} />
 
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
-                <Route path="/dashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
+                <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
-
+                <Route path="/subjecthub" element={<SubjectBiology />} />
                 <Route path="/lessonlist" element={<LessonListPage />} />
-                
-
+                <Route path="/subjectlist" element={<SubjectList />} />
+                <Route path="/lessonview" element={<LessonView />} />
+                <Route path="/revision" element={<RevisionPage />} />
+                <Route path="/pastpapers" element={<PastPaperPage />} />
+                <Route path="/mcq-exam" element={<MCQExamRoom />} />
+                <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
+
 
             </Routes>
         </>

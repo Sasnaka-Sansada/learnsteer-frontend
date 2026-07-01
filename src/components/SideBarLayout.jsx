@@ -1,11 +1,11 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import { LayoutDashboard, BookOpen, ClipboardList, CalendarDays, BarChart3, Settings2, HelpCircle, Zap } from 'lucide-react'
-import Navbar from './Navbar'
+import Navbar_2 from './Navbar_2'
 
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'My Subjects', path: '/subjects', icon: ClipboardList },
+  { label: 'My Subjects', path: '/subjectlist', icon: ClipboardList },
   { label: 'Sample', path: '/sample', icon: BookOpen },
   { label: 'Study Planner', path: '/planner', icon: CalendarDays },
   { label: 'Rankings', path: '/rankings', icon: BarChart3 },
@@ -14,7 +14,7 @@ const navItems = [
 const SideBarLayout = ({ children }) => {
   return (
     <div className="min-h-screen bg-slate-50">
-      <Navbar />
+      <Navbar_2 />
       <div className="flex">
         {/* Sidebar */}
         <aside className="hidden md:flex md:flex-col md:w-56 lg:w-60 bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] sticky top-16">
@@ -40,10 +40,9 @@ const SideBarLayout = ({ children }) => {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${
-                      isActive
-                        ? 'bg-[#0B56D2] text-white shadow-md shadow-blue-500/20'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${isActive
+                      ? 'bg-[#0B56D2] text-white shadow-md shadow-blue-500/20'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`
                   }
                 >
@@ -89,7 +88,7 @@ const SideBarLayout = ({ children }) => {
         </aside>
 
         {/* Main Content */}
-        <section className="flex-1 p-6 lg:p-8 max-w-6xl">
+        <section className="flex-1 p-6 lg:p-8">
           {children}
         </section>
       </div>
