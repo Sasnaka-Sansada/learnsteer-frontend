@@ -8,9 +8,7 @@ const navItems = [
   { label: 'My Subjects', path: '/subjectlist', icon: ClipboardList },
   { label: 'Exams Hub', path: '/exam-results', icon: Zap },
   { label: 'Mock Exams', path: '/mock-exams', icon: Calendar },
-  { label: 'Sample', path: '/sample', icon: BookOpen },
-  { label: 'Study Planner', path: '/planner', icon: CalendarDays },
-  { label: 'Rankings', path: '/rankings', icon: BarChart3 },
+  { label: 'Progress & Achievements', path: '/progress', icon: BarChart3 },
 ]
 
 const SideBarLayout = ({ children }) => {
