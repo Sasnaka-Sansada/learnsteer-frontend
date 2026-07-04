@@ -18,6 +18,7 @@ import Home from './pages/Home';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
+import Sample from './pages/Sample';
 import SubjectBiology from './pages/SubjectBiology';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';
@@ -28,6 +29,7 @@ import MCQExamRoom from './pages/MCQExamRoom';
 import ExamResultsAndReview from './pages/ExamResults&Review';
 import MockExamSchedullingPage from './pages/MockExamSchedullingPage';
 import ProgressAchievementsDashboard from './pages/ProgressAchievementsDashboard';
+
 
 
 
@@ -60,10 +62,14 @@ function App() {
                 <Route path="/pastpapers" element={<PastPaperPage />} />
                 <Route path="/mcq-exam" element={<MCQExamRoom />} />
                 <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
+
                 <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
                 <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
+
+
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
+
 
 
             </Routes>

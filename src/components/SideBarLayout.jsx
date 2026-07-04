@@ -1,5 +1,6 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
+
 import { LayoutDashboard, BookOpen, ClipboardList, CalendarDays, BarChart3, Settings2, HelpCircle, Zap, Calendar } from 'lucide-react'
 import Navbar_2 from './Navbar_2'
 
@@ -9,6 +10,8 @@ const navItems = [
   { label: 'Exams Hub', path: '/exam-results', icon: Zap },
   { label: 'Mock Exams', path: '/mock-exams', icon: Calendar },
   { label: 'Progress & Achievements', path: '/progress', icon: BarChart3 },
+  { label: 'Rankings', path: '/rankings', icon: BarChart3 },
+
 ]
 
 const SideBarLayout = ({ children }) => {
