@@ -27,6 +27,9 @@ import RevisionPage from './pages/RevisionPage';
 import PastPaperPage from './pages/pastPaperPage';
 import MCQExamRoom from './pages/MCQExamRoom';
 import ExamResultsAndReview from './pages/ExamResults&Review';
+import MockExamSchedullingPage from './pages/MockExamSchedullingPage';
+import ProgressAchievementsDashboard from './pages/ProgressAchievementsDashboard';
+
 
 
 
@@ -59,9 +62,14 @@ function App() {
                 <Route path="/pastpapers" element={<PastPaperPage />} />
                 <Route path="/mcq-exam" element={<MCQExamRoom />} />
                 <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
+
+                <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
+                <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
+
+
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
-                <Route path="/sample" element={<SideBarLayout><Sample /></SideBarLayout>} />
+
 
 
             </Routes>
