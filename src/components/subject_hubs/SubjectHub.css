@@ -1,0 +1,10 @@
+.subject-header{
+    box-shadow: 0px 4px 6px -4px #0009 ;
+    background-repeat: no-repeat;
+    background-size:cover;
+}
+.module-card{
+    box-shadow: 0px 1px 3px 0px #00000038;
+    
+     /* background: #000; */
+}
