@@ -19,7 +19,7 @@ import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
 import Sample from './pages/Sample';
-import SubjectBiology from './pages/SubjectBiology';
+import SubjectHub from './pages/SubjectHub';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';
 import LessonView from './pages/LessonView';
@@ -54,7 +54,7 @@ function App() {
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
                 <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
-                <Route path="/subjecthub" element={<SubjectBiology />} />
+                <Route path="/subjecthub" element={<SubjectHub />} />
                 <Route path="/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
                 <Route path="/lessonview" element={<LessonView />} />
