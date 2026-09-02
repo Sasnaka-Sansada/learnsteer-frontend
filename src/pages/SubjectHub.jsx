@@ -3,10 +3,10 @@ import React from "react";
 
 import SideBarLayout from "../components/SideBarLayout";
 
-import HeaderCard from "../components/subject_hubs/HeaderCard";
-import ModuleCard from "../components/subject_hubs/ModuleCard";
+import HeaderCard from "../components/HeaderCard";
+import ModuleCard from "../components/ModuleCard";
 import "../components/subject_hubs/SubjectHub.css";
-import { modules,Subject } from "../components/subject_hubs/dummyData";
+import { modules,Subject } from "../data/dummyData";
 function SubjectHub() {
   return (
     <div className="w-full">
@@ -26,6 +26,7 @@ function SubjectHub() {
               name={Subject.name}
               label={Subject.label}
               desc={Subject.desc}
+              color={Subject.color}
             />
           </div>
           <div className="module-cards-grid grid grid-cols-3 grid-rows-2 gap-6">

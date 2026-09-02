@@ -18,7 +18,6 @@ import Home from './pages/Home';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
-import Sample from './pages/Sample';
 import SubjectHub from './pages/SubjectHub';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';

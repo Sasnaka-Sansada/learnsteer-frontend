@@ -27,3 +27,5 @@ dist-ssr
 WARP.md
 .vercel
 .env*.local
+
+Globals.css
