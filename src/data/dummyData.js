@@ -11,7 +11,7 @@ const Subject ={
     desc: `Master the complexity of living organisms with our comprehensive learning
 ecosystem designed specifically for the A/L curriculum.`,
     icon: biologyImg,
-    color: "green"
+    color: "#04f06a"
 
 }
 const modules = [
@@ -22,7 +22,7 @@ const modules = [
     desc: "Annotated lesson videos & quizzes covering all 11 units of the Biology syllabus.",
     btntxt: "Explore Module",
     url: "/lessonlist",
-    color: "#004AC6",
+    color: "#1E78C8",
   },
   {
     id: 2,
@@ -42,7 +42,7 @@ const modules = [
     score estimation.`,
     btntxt: "Go to Exams",
     url: "/pastpapers",
-    color: "#EA580C",
+    color: "#FF6F47",
   },
   {
     id: 4,
@@ -60,7 +60,7 @@ const modules = [
     desc: "Configure application preferences.",
     btntxt: "Open Settings",
     url: "#",
-    color: "#004AC6",
+    color: "#1E78C8",
   },
 ];
 export  {Subject,modules};

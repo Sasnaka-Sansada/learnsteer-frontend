@@ -5,11 +5,10 @@ import SideBarLayout from "../components/SideBarLayout";
 
 import HeaderCard from "../components/HeaderCard";
 import ModuleCard from "../components/ModuleCard";
-import "../components/subject_hubs/SubjectHub.css";
-import { modules,Subject } from "../data/dummyData";
+import { modules, Subject } from "../data/dummyData";
 function SubjectHub() {
   return (
-    <div className="w-full">
+    <div className="w-full text-brand-navy">
       <SideBarLayout>
         {/* <SubjectHub
           Hname={Subject.name}
@@ -29,10 +28,11 @@ function SubjectHub() {
               color={Subject.color}
             />
           </div>
-          <div className="module-cards-grid grid grid-cols-3 grid-rows-2 gap-6">
+          <div className="module-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6">
             {modules.map((module) => {
               return (
                 <ModuleCard
+                  key={module.id || module.title}
                   icon={module.icon}
                   title={module.title}
                   desc={module.desc}
