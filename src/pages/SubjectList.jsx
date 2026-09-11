@@ -1,8 +1,7 @@
-﻿import React from 'react';
-import { useNavigate } from 'react-router-dom';
+﻿import React, { useEffect, useState } from 'react';
 import SideBarLayout from '../components/SideBarLayout';
-import { subjects } from '../data/subjectData'
 import { Link } from 'react-router-dom';
+import { getSubjects, fallbackSubjects } from '../services/subjectService';
 import {
   Trophy,
   ArrowRight, 
@@ -101,6 +100,29 @@ const MotivationalBanner = () => (
 
 // ─── Subject List Page ────────────────────────────────────────────────────────
 export default function SubjectList() {
+  const [subjectList, setSubjectList] = useState(fallbackSubjects);
+  const [islandRank, setIslandRank] = useState(null)
+  const [stream,setStream] = useState(null);
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchSubjects = async () => {
+      const result = await getSubjects();
+      console.log(result)
+      if (isMounted) {
+        setSubjectList(result.subjects);
+        setIslandRank(result.islandRank)
+        setStream(result.stream)
+      }
+    };
+
+    fetchSubjects();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <SideBarLayout>
       <div className="min-h-screen bg-[#f5f6f8] font-sans">
@@ -117,7 +139,7 @@ export default function SubjectList() {
               </div>
               {/* Title */}
               <h1 className="text-[1.7rem] font-extrabold text-slate-800 leading-tight">
-                Bio Science Stream
+                {stream} Stream
               </h1>
               <p className="text-slate-400 text-[13px] mt-1">
                 Manage your subjects and track your exam readiness.
@@ -133,7 +155,7 @@ export default function SubjectList() {
                 <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Overall Progress</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <Trophy size={12} className="text-amber-500" />
-                  <span className="text-[13px] font-bold text-slate-700">Island Rank #24</span>
+                  <span className="text-[13px] font-bold text-slate-700">Island Rank #{islandRank}</span>
                 </div>
               </div>
             </div>
@@ -141,7 +163,7 @@ export default function SubjectList() {
 
           {/* Subject Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {subjects.map((subject) => (
+            {subjectList.map((subject) => (
               <SubjectCard key={subject.id} subject={subject} />
             ))}
           </div>
