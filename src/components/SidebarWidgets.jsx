@@ -2,7 +2,7 @@ import React from 'react'
 import ProgressCard from './Widgets/ProgressCard'
 import IslandRankCard from './Widgets/IslandRankCard'
 import Upcoming from './Widgets/Upcoming'
-import { lessonProgress,upcomingMock } from './DummyData'
+import { lessonProgress,upcomingMock } from '../data/dummyData'
 
 function SidebarWidgets() {
   return (

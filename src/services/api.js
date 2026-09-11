@@ -69,4 +69,6 @@ export const api = {
             .then(response => console.log("✅ Wakeup ping reached server. Status:", response.status))
             .catch(error => console.error("❌ Wakeup ping failed (Likely CORS or Network):", error));
     }
+
+    
 };
