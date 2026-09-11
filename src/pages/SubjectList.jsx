@@ -57,7 +57,7 @@ const SubjectCard = ({ subject }) => {
       </div>
 
       {/* Action Link */}
-      <Link to={`/subjecthub`}>
+      <Link to={`/subjecthub`} state={{subjectId : subject.id }}>
         <button className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0B56D2] hover:gap-3 transition-all duration-200 mt-auto group">
           {subject.action}
           <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-200" />
