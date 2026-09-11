@@ -68,7 +68,17 @@ export const api = {
         fetch(`${BASE_URL}/wakeup`)
             .then(response => console.log("✅ Wakeup ping reached server. Status:", response.status))
             .catch(error => console.error("❌ Wakeup ping failed (Likely CORS or Network):", error));
-    }
+    },
 
-    
+
+    // 6. Get Subjects for User
+    subjects: async () => {
+        const response = await fetch(`${BASE_URL}/subjects`, {
+            method: 'GET',
+            headers: getHeaders(),
+        })
+        
+        return handleResponse(response);
+
+    }
 };
