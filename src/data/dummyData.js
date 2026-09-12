@@ -5,7 +5,7 @@ import {
   faScroll,
   faBookOpen,
 } from "@fortawesome/free-solid-svg-icons";
-const Subject = {
+const subject = {
   name: "Biology",
   label: "Bio science stream",
   desc: `Master the complexity of living organisms with our comprehensive learning
@@ -179,4 +179,4 @@ const lessonProgress = {
   lesComplete: "30",
   studyTime: "148 hrs"
 }
-export { Subject, modules , units, upcomingMock, lessonProgress };
+export { subject, modules , units, upcomingMock, lessonProgress };

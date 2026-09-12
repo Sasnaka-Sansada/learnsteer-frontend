@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import LessonCard from "./LessonCard";
 import { Link } from 'react-router-dom';
 function UnitCard({ uniNum, uniName, uniProgress,lessons,uniColor }) {

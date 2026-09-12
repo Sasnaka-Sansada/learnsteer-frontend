@@ -11,9 +11,9 @@ import {
 
 
 // ─── Subject Card ─────────────────────────────────────────────────────────────
-const SubjectCard = ({ subject }) => {
+const SubjectCard = ({ subject,stream }) => {
   const Icon = subject.icon;
-
+  const subjectData = {id: subject.id, name: subject.name, stream: stream,color:subject.color}
   return (
     <div
       className={`bg-white rounded-2xl border border-slate-200 border-t-4 ${subject.accentBorder} shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col p-5 gap-4`}
@@ -57,7 +57,7 @@ const SubjectCard = ({ subject }) => {
       </div>
 
       {/* Action Link */}
-      <Link to={`/subjecthub`} state={{subjectId : subject.id }}>
+      <Link to={`/subjecthub/${subject.id}`} state={{subject : subjectData}}>
         <button className="flex items-center gap-1.5 text-[13px] font-semibold text-[#0B56D2] hover:gap-3 transition-all duration-200 mt-auto group">
           {subject.action}
           <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-200" />
@@ -164,7 +164,7 @@ export default function SubjectList() {
           {/* Subject Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {subjectList.map((subject) => (
-              <SubjectCard key={subject.id} subject={subject} />
+              <SubjectCard key={subject.id} subject={subject} stream={stream}/>
             ))}
           </div>
 
