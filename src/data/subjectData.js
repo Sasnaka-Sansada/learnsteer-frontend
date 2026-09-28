@@ -12,7 +12,7 @@ import {
 
 export const subjects = [
     {
-        id: 'biology',
+        id: 4,
         name: 'Biology',
         color: '#059669',
         icon: FlaskConical,
@@ -31,7 +31,7 @@ export const subjects = [
 ecosystem designed specifically for the A/L curriculum.`,
     },
     {
-        id: 'chemistry',
+        id: 6,
         name: 'Chemistry',
         color: '#7C3AED',
         icon: FlaskConical,
@@ -48,7 +48,7 @@ ecosystem designed specifically for the A/L curriculum.`,
         accentBorder: 'border-t-violet-500',
     },
     {
-        id: 'physics',
+        id: 5,
         name: 'Physics',
         color: '#F97316',
         icon: Zap,

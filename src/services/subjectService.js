@@ -1,7 +1,6 @@
 import { api } from './api';
-import { subjects as fallbackSubjects } from '../data/subjectData';
 
-export const getSubjects = async (fallback = fallbackSubjects) => {
+export const getSubjects = async () => {
     try {
         const response = await api.subjects();
 
@@ -23,7 +22,7 @@ export const getSubjects = async (fallback = fallbackSubjects) => {
             payload.stream ??
             null;
         return {
-            subjects: apiSubjects.length > 0 ? apiSubjects : fallback,
+            subjects: apiSubjects.length > 0 ? apiSubjects : {},
             islandRank,
             stream: stream,
         };
@@ -31,9 +30,8 @@ export const getSubjects = async (fallback = fallbackSubjects) => {
     } catch (error) {
         console.error('Failed to load subjects from API, using local fallback data:', error);
 
-        // return dummy subject data
         return {
-            subjects: fallback,
+            subjects: {},
             islandRank: null,
             stream : null,
         };
@@ -51,4 +49,4 @@ export const getLessonList = async(id) => {
         return;
     }
 }
-export { fallbackSubjects };
+

@@ -1,7 +1,7 @@
 ﻿import React, { useEffect, useState } from "react";
 import SideBarLayout from "../components/SideBarLayout";
 import { Link } from "react-router-dom";
-import { getSubjects, fallbackSubjects } from "../services/subjectService";
+import { getSubjects } from "../services/subjectService";
 import {
   Trophy,
   ArrowRight,
@@ -9,10 +9,13 @@ import {
   BookOpen,
   FlaskConical,
   Zap,
+  Calculator,
+  Monitor,
+  Globe,
 } from "lucide-react";
 
 // API sends icon names as strings. Add new ones here as the backend adds them.
-const ICONS = { FlaskConical, Zap, BookOpen };
+const ICONS = { FlaskConical, Zap, BookOpen, Calculator, Monitor, Globe };
 
 const normalize = (s) => {
   const completion = s.completion_pct ?? s.completion ?? 0;
@@ -149,7 +152,7 @@ const MotivationalBanner = ({ streakDays = 12, lessonsThisWeek = 5 }) => (
 );
 
 export default function SubjectList() {
-  const [subjectList, setSubjectList] = useState(fallbackSubjects);
+  const [subjectList, setSubjectList] = useState([]);
   const [islandRank, setIslandRank] = useState(null);
   const [stream, setStream] = useState(null);
 
@@ -181,7 +184,7 @@ export default function SubjectList() {
     : 0;
   return (
     <SideBarLayout>
-      <div className="min-h-screen bg-page font-sans">
+      <div className="min-h-screen font-sans">
         <div className="max-w-[1100px] mx-auto px-2 py-2 flex flex-col gap-6">
           <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
@@ -210,18 +213,16 @@ export default function SubjectList() {
                   Overall Progress
                 </p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                   <span className="text-[13px] font-bold text-brand-ink">
+                  <span className="text-[13px] font-bold text-brand-ink">
                     {islandRank != null && (
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <Trophy size={12} className="text-[#D99A2B]" />
                         <span className="text-[13px] font-bold text-brand-ink">
-                          Island rank
-                           {/* #{islandRank} */}
+                          Island rank #{islandRank}
                         </span>
                       </div>
                     )}
                   </span>
-                
                 </div>
               </div>
             </div>

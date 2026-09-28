@@ -14,9 +14,9 @@ function getIcon(stat) {
   return <FontAwesomeIcon icon={faCirclePlay} size="xl" className="text-sky-2" />;
 }
 
-function LessonCard({ lesNumber, lesName, lesDuration, lesType, lesStatus, lesStatText }) {
+function LessonCard({ lesNumber, lesName, lesDuration, lesType, lesStatus, lesStatText,progressPct }) {
   const locked = lesStatus === "Locked";
-  const inProgress = lesStatus !== null && lesStatus !== "" && !isNaN(lesStatus);
+  const inProgress = progressPct !== null && progressPct !== "" && !isNaN(progressPct) && progressPct != 100 && progressPct != 0 ;
 
   return (
     <div
@@ -29,7 +29,7 @@ function LessonCard({ lesNumber, lesName, lesDuration, lesType, lesStatus, lesSt
       <div className="w-full flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="lesson-icon w-9 flex justify-start items-center">
-            {getIcon(lesStatus)}
+            {getIcon(lesStatText)}
           </div>
           <div className="lesson-text flex flex-col">
             <h3
@@ -58,7 +58,7 @@ function LessonCard({ lesNumber, lesName, lesDuration, lesType, lesStatus, lesSt
 
       {inProgress && (
         <div className="w-full">
-          <ProgressBar progress={lesStatus} />
+          <ProgressBar progress={progressPct} />
         </div>
       )}
     </div>

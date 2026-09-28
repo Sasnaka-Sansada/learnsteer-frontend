@@ -6,21 +6,34 @@ import SideBarLayout from "../components/SideBarLayout";
 import UnitCard from "../components/UnitCard";
 import { getLessonList, fallbackSubjects } from "../services/subjectService";
 
-const describe = (name) =>
-  `Comprehensive lesson list for the G.C.E. A/L ${name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`;
+// const describe = (name) =>
+//   `Comprehensive lesson list for the G.C.E. A/L ${name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`;
 
-const defaultLessonPage = { title: "Biology", details: describe("Biology") };
+// const defaultLessonPage = { title: "Biology", details: describe("Biology") };
 
 function LessonListPage() {
   const location = useLocation();
   const { subjectId } = useParams();
   const [units, setUnits] = useState([]);
-
+  const [defaultLessonPage,setDefaultLessonPage] = useState({});
+  const [subject_progress,setSubject_progress] = useState({});
+  const [islandRankGoal,setIslandRankGoal] = useState({});
+  const [upcomingMock,setUpcomingMock] = useState({});
   useEffect(() => {
     let isMounted = true;
     const fetchLessonList = async () => {
       const result = await getLessonList(subjectId);
-      if (isMounted) setUnits(result?.data?.units ?? []);
+
+      if (isMounted) {
+        setUnits(result?.data?.units ?? []);
+        setDefaultLessonPage({
+          title: result?.data?.subject_title ?? "",
+          details: result?.data?.subject_details ?? ""
+        });
+        setSubject_progress(result?.data?.subject_progress ?? {} );
+        setIslandRankGoal(result?.data?.island_rank_goal ?? {});
+        setUpcomingMock(result?.data?.upcoming_mock ?? {});
+      }
     };
     fetchLessonList();
     return () => {
@@ -53,7 +66,7 @@ function LessonListPage() {
 
         <div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="widgets-bar-container order-1 lg:order-2 lg:col-span-4 flex flex-col gap-6">
-            <SidebarWidgets />
+            <SidebarWidgets subject_progress={subject_progress} island_rank_goal={islandRankGoal} upcomingMock={upcomingMock} />
           </div>
 
           <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-8">

@@ -45,6 +45,7 @@ function UnitCard({ uniNum, uniName, uniProgress, lessons, uniColor }) {
                   lesType={lesson.lesson_type}
                   lesStatus={lesson.status}
                   lesStatText={lesson.status_text}
+                  progressPct={lesson.progress_pct}
                 />
               ))}
             </div>
