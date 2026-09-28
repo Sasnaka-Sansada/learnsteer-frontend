@@ -77,10 +77,21 @@ export const api = {
             method: 'GET',
             headers: getHeaders(),
         })
-        
+
         return handleResponse(response);
 
     }
+    ,
+    // 7. Get Specific Subject Lessonlist 
+    lessonListSpecificSubject: async (id) => {
+        const response = await fetch(`${BASE_URL}/subjects/${id}/lessonlist`, {
+            method: 'GET',
+            headers: getHeaders(),
+        })
 
-    
+        return handleResponse(response)
+    },
+
+
+
 };

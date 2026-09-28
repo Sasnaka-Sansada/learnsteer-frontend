@@ -40,5 +40,15 @@ export const getSubjects = async (fallback = fallbackSubjects) => {
     }
 
 };
-
+export const getLessonList = async(id) => {
+    try {
+        const response = await api.lessonListSpecificSubject(id);
+        console.log(response);
+        return response;
+        
+    } catch (error) {
+        console.error("Failed to Get Lesson List",error);
+        return;
+    }
+}
 export { fallbackSubjects };

@@ -1,35 +1,54 @@
 import LessonCard from "./LessonCard";
-import { Link } from 'react-router-dom';
-function UnitCard({ uniNum, uniName, uniProgress,lessons,uniColor }) {
-  // const [openD,setOpenD] = useState(true)
+import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
+
+function UnitCard({ uniNum, uniName, uniProgress, lessons, uniColor }) {
   return (
     <div className="text-brand-navy">
-      <details className="unit-card-container rounded-sm overflow-hidden border-l-[6px]  shadow-md hover:shadow-lg" style={{borderLeftColor:`${uniColor}`}} open >
-        <summary className="unit-card p-6 flex  list-none cursor-pointer justify-between items-center align-middle bg-canvas ">
-          <div className="content flex gap-6">
-            <div className="unit-number w-12 h-12 rounded-full align-middle text-center text-title justify-center flex  gap-5 items-center " style={{backgroundColor:"#6CF8BB"}}>{uniNum}</div>
-                <div className="content">
-                  <h2 className="unit-name"> {uniName} </h2>
-                  <p className="unit-progres">{uniProgress} Lessons Completed</p>
-                </div>
+      <details
+        className="group unit-card-container rounded-[26px] overflow-hidden border-l-[6px] shadow-md hover:shadow-lg transition-shadow duration-200"
+        style={{ borderLeftColor: uniColor }}
+        
+      >
+        <summary className="unit-card p-6 flex list-none cursor-pointer justify-between items-center bg-canvas">
+          <div className="flex items-center gap-5">
+            <div
+              className="unit-number w-12 h-12 rounded-full flex items-center justify-center font-heading font-extrabold text-lg flex-shrink-0"
+              style={{ backgroundColor: uniColor + "26", color: uniColor }}
+            >
+              {uniNum}
+            </div>
+            <div>
+              <h2 className="unit-name text-[22px] font-extrabold tracking-[-0.02em] text-brand-ink leading-tight">
+                {uniName}
+              </h2>
+              <p className="unit-progress text-[13px] font-semibold text-brand-slate mt-1">
+                {uniProgress} lessons completed
+              </p>
+            </div>
           </div>
-          <div className="expand-btn"></div>
+          <ChevronDown
+            size={20}
+            className="text-brand-slate transition-transform duration-200 group-open:rotate-180"
+          />
         </summary>
+
         <div className="lesson-card-container p-6 pt-2 bg-success-bg">
-            <Link to="/lessonview" className="lesson-card-link">
-                <div className="lesson-cards flex gap-3 flex-col ">
-                        {lessons.map((lesson) => (
-              <LessonCard
-                lesNumber={lesson.number}
-                lesName={lesson.name}
-                lesDuration={lesson.duration}
-                lesType={lesson.type}
-                lesStatus = {lesson.status}
-                lesStatText = {lesson.lesStatText}
-              />
-            ))}
-              </div>
-            </Link>
+          <Link to="/lessonview" className="lesson-card-link">
+            <div className="lesson-cards flex gap-3 flex-col">
+              {lessons.map((lesson) => (
+                <LessonCard
+                  key={lesson.lesson_number}
+                  lesNumber={lesson.lesson_number}
+                  lesName={lesson.title}
+                  lesDuration={lesson.duration_min}
+                  lesType={lesson.lesson_type}
+                  lesStatus={lesson.status}
+                  lesStatText={lesson.status_text}
+                />
+              ))}
+            </div>
+          </Link>
         </div>
       </details>
     </div>

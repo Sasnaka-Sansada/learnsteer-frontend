@@ -1,43 +1,39 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import SidebarWidgets from "../components/SidebarWidgets";
-import "../components/LessonListPage.css";
-import { units } from "../data/dummyData";
 import SideBarLayout from "../components/SideBarLayout";
 import UnitCard from "../components/UnitCard";
-import { fallbackSubjects } from "../services/subjectService";
-import { ChevronRight } from "lucide-react";
-const defaultLessonPage = {
-  title: "Biology",
-  details: `Comprehensive lesson list for the G.C.E. A/L Biology syllabus. Master
-each unit through structured video lessons, practical guides, and
-assessment modules.`,
-};
+import { getLessonList, fallbackSubjects } from "../services/subjectService";
+
+const describe = (name) =>
+  `Comprehensive lesson list for the G.C.E. A/L ${name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`;
+
+const defaultLessonPage = { title: "Biology", details: describe("Biology") };
 
 function LessonListPage() {
   const location = useLocation();
   const { subjectId } = useParams();
+  const [units, setUnits] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchLessonList = async () => {
+      const result = await getLessonList(subjectId);
+      if (isMounted) setUnits(result?.data?.units ?? []);
+    };
+    fetchLessonList();
+    return () => {
+      isMounted = false;
+    };
+  }, [subjectId]);
 
   const lessonPage = (() => {
     const stateSubject = location.state?.subject;
+    if (stateSubject) return { title: stateSubject.name, details: describe(stateSubject.name) };
 
-    if (stateSubject) {
-      return {
-        title: stateSubject.name,
-        details: `Comprehensive lesson list for the G.C.E. A/L ${stateSubject.name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`,
-      };
-    }
-
-    const matchedSubject = fallbackSubjects.find(
-      (item) => item.id === subjectId,
-    );
-
-    if (matchedSubject) {
-      return {
-        title: matchedSubject.name,
-        details: `Comprehensive lesson list for the G.C.E. A/L ${matchedSubject.name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`,
-      };
-    }
+    const matched = fallbackSubjects.find((item) => item.id === subjectId);
+    if (matched) return { title: matched.name, details: describe(matched.name) };
 
     return defaultLessonPage;
   })();
@@ -45,40 +41,39 @@ function LessonListPage() {
   return (
     <SideBarLayout>
       <main className="main-content text-brand-ink px-4 sm:px-6 lg:px-8 py-6">
-        {/* Breadcrumbs */}
-        <div className="flex items-center gap-1.5 text-[12px] text-slate-400 font-medium mb-2">
+        <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate mb-4">
           <span>Dashboard</span>
           <ChevronRight size={12} />
-          <span>My Subjects</span>
+          <span>My subjects</span>
           <ChevronRight size={12} />
-          <span>Subject</span>
+          <span>{lessonPage.title}</span>
           <ChevronRight size={12} />
-          <span className="text-[#0B56D2] font-semibold">Lessons</span>
+          <span className="text-sky-2 font-bold">Lessons</span>
         </div>
 
-        {/* Main Layout Container */}
         <div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Sidebar Widgets (Appears top on mobile, right on desktop) */}
           <div className="widgets-bar-container order-1 lg:order-2 lg:col-span-4 flex flex-col gap-6">
             <SidebarWidgets />
           </div>
 
-          {/* Lesson Content (Appears second on mobile, left on desktop) */}
-          <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-6 sm:gap-8">
+          <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-8">
             <div className="header">
-              <h3 className="text-2xl sm:text-title font-bold">
-                {lessonPage.title} Units
-              </h3>
-              <p className="font-normal text-body text-base sm:text-lg leading-6 sm:leading-7 pt-2 pb-1">
+              <h1
+                className="font-heading font-extrabold text-brand-ink leading-tight"
+                style={{ fontSize: 26, letterSpacing: "-0.02em" }}
+              >
+                {lessonPage.title} units
+              </h1>
+              <p className="text-base font-medium leading-[1.6] text-brand-slate pt-2 max-w-[640px]">
                 {lessonPage.details}
               </p>
             </div>
 
-            <div className="units-container flex flex-col gap-4">
+            <div className="units-container flex flex-col gap-6">
               {units.map((unit) => (
                 <UnitCard
                   key={unit.id}
-                  uniProgress={unit.uniProgress}
+                  uniProgress={unit.progress_ratio}
                   uniName={unit.name}
                   uniNum={unit.id}
                   lessons={unit.lessons}
