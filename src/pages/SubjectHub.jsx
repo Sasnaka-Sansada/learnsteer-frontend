@@ -5,83 +5,111 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import SideBarLayout from "../components/SideBarLayout";
 import { modules } from "../data/dummyData";
 import { fallbackSubjects } from "../services/subjectService";
-import { ChevronRight,
-} from 'lucide-react';
-function ModuleCard(
-  { module, id },
-  // { icon, title, desc, btntxt, url, color }
-) {
+import { ChevronRight } from "lucide-react";
+function ModuleCard({ module, id }) {
   return (
     <div
       style={{ borderTopColor: module.color }}
-      className="module-card rounded-sm p-4 sm:p-6 pt-4 border-t-4 flex flex-col justify-between h-full  bg-white shadow-pill-sm hover:shadow-pill-sm-hover  transition-shadow duration-200"
+      className="module-card rounded-[26px] p-6 pt-6 border-t-4 flex flex-col justify-between h-full bg-white shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 transition-all duration-200"
     >
-
-      {/* Top Section: Icon & Title */}
       <div>
-        {/* Icon Container */}
-        <div className="icon-container mb-4">
+        <div className="flex items-start justify-between mb-4">
           <div
-            className="icon rounded-lg flex justify-center items-center h-12 w-12"
+            className="icon rounded-[13px] flex justify-center items-center h-12 w-12"
             style={{ backgroundColor: module.color + "26" }}
           >
-            <FontAwesomeIcon
-              icon={module.icon}
-              size="xl"
-              style={{ color: module.color }}
-            />
+            <FontAwesomeIcon icon={module.icon} size="lg" style={{ color: module.color }} />
           </div>
+          {module.isNew && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.2px] text-[#B05E12]">
+              <span className="w-1.5 h-1.5 rounded-full bg-coral animate-soft-pulse" />
+              New
+            </span>
+          )}
         </div>
 
-        {/* Title */}
-        <h3 className="module-title text-xl sm:text-2xl font-semibold text-brand-ink mb-3 leading-tight">
+        <h3 className="text-[22px] font-extrabold tracking-[-0.02em] text-brand-ink mb-2.5 leading-tight">
           {module.title}
         </h3>
 
-        {/* Description */}
-        <div className="content mb-6">
-          <p className="module-desc text-sm sm:text-base font-normal text-brand-ink leading-relaxed">
-            {module.desc}
-          </p>
-        </div>
+        <p className="text-[15px] font-medium text-brand-slate leading-relaxed mb-5">
+          {module.desc}
+        </p>
       </div>
-      {/* Button pinned to bottom */}
-      <Link
-        to={`/subjecthub/${id}/${module.url}`}
-        className="module-action-link block w-full mt-auto"
-      >
-        <button
-          style={{ backgroundColor: module.color }}
-          className="module-action w-full text-white rounded-lg py-3 px-4 gap-2 font-bold text-sm leading-4 hover:opacity-90 transition-opacity shadow-pill-sm"
-        >
+
+      <Link to={`/subjecthub/${id}/${module.url}`} className="block w-full mt-auto">
+        <button className="w-full bg-brand-ink text-white rounded-full py-3 px-4 font-bold text-sm shadow-pill-sm hover:opacity-90 transition-opacity">
           {module.btntxt}
         </button>
       </Link>
     </div>
   );
 }
-
 function HeaderCard({ subject }) {
+  const hasProgress =
+    typeof subject.completedModules === "number" && subject.totalModules;
+
   return (
-    <div className="header-card w-full h-auto p-6 pt-11 rounded-xl bg-sky-2 bg-opacity-90 ">
-      <div className="container  ">
-        {/* label shows Stream ex: BIO Science STREAM */}
+    <div
+      className="header-card w-full p-8 pt-10 rounded-[26px] bg-brand-ink bg-cover bg-center relative overflow-hidden"
+      style={
+        subject.img ? { backgroundImage: `url(${subject.img})` } : undefined
+      }
+    >
+      {subject.img && <div className="absolute inset-0 bg-brand-ink/85" />}
+      <div className="relative">
+        {hasProgress && (
+          <div className="inline-flex items-center gap-2 bg-white/10 rounded-full pl-1.5 pr-4 py-1.5 mb-4">
+            <div className="flex -space-x-1.5">
+              {[...Array(Math.min(3, subject.completedModules))].map((_, i) => (
+                <div
+                  key={i}
+                  className="w-5 h-5 rounded-full border-2 border-brand-ink flex items-center justify-center"
+                  style={{ backgroundColor: subject.color }}
+                >
+                  <Check size={11} className="text-white" />
+                </div>
+              ))}
+            </div>
+            <span className="text-xs font-semibold text-white">
+              {subject.completedModules} of {subject.totalModules} modules
+              complete
+            </span>
+          </div>
+        )}
+
         <span
-          className="label pb-1  pt-1 pl-3 pr-3 rounded-xl text-xs uppercase font-bold align-middle tracking-wider"
+          className="inline-block rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[1.2px] text-white mb-3.5"
           style={{ backgroundColor: subject.color }}
         >
           {subject.stream}
         </span>
 
-        {/* name show Subject ex: Biology  */}
-        <h1 className="subject font-heading font-bold text-5xl align-middle leading-10 text-white pt-1 pb-2">
-          {subject.name} Subject Hub
+        <h1
+          className="font-heading font-extrabold mb-2.5"
+          style={{
+            letterSpacing: "-0.03em",
+            lineHeight: 1.02,
+            fontSize: "clamp(32px, 5.4vw, 44px)",
+          }}
+        >
+          <span className="text-white">{subject.name}</span>
+          <br />
+          <span style={{ color: subject.color }}>Subject hub</span>
         </h1>
 
-        {/* desc shows Description about subject ex:Master the complecity of living... */}
-        <p className="description font-normal text-lg leading-7 align-middle text-white pb-[1px]">
-          {/* {subject.desc} */}
+        <p className="text-base font-medium leading-[1.6] text-white/75 max-w-[480px] mb-6">
+          {subject.desc}
         </p>
+
+        {subject.nextModuleUrl && (
+          <Link to={subject.nextModuleUrl}>
+            <button className="inline-flex items-center gap-2 bg-white text-brand-ink rounded-full py-3 px-6 font-bold text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 transition-all">
+              Continue learning
+              <ArrowUpRight size={16} />
+            </button>
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -92,79 +120,48 @@ function SubjectHub() {
 
   const subject = useMemo(() => {
     const stateSubject = location.state?.subject;
+    if (stateSubject) return stateSubject;
 
-    if (stateSubject) {
-      return stateSubject;
-    }
-
-    const matchedSubject = fallbackSubjects.find(
-      (item) => item.id === subjectId,
-    );
-
+    const matchedSubject = fallbackSubjects.find((item) => item.id === subjectId);
     if (matchedSubject) {
-      return {
-        ...matchedSubject,
-        stream: matchedSubject.stream ?? "Science Stream",
-      };
+      return { ...matchedSubject, stream: matchedSubject.stream ?? "Science Stream" };
     }
 
     return {
       id: subjectId,
       name: subjectId ? subjectId.replace(/-/g, " ") : "Subject",
       stream: "Science Stream",
-      color: "#0B56D2",
+      color: "#1E78C8",
     };
   }, [location.state, subjectId]);
 
   return (
     <div className="w-full text-brand-navy">
       <SideBarLayout>
-        {/* <SubjectHub
-          Hname={Subject.name}
-          Hlabel={Subject.label}
-          Hdesc={Subject.desc}
-          Himg={Subject.img}
-        /> */}
-        <div className="main-content-area w-full text-[16px]  flex flex-col gap-12">
-           <div className="flex items-center gap-1.5 text-[12px] text-slate-400 font-medium mb-2">
-                <span>Dashboard</span>
-                <ChevronRight size={12} />
-                <span >My Subjects</span>
-                <ChevronRight size={12} />
-                <span className="text-[#0B56D2] font-semibold">{subject.name}</span>
-              </div>
-          <div
-            className="subject-header w-full rounded-xl"
-            style={{ backgroundImage: `url(${modules.Himg})` }}
-          >
-            <HeaderCard
-              subject={subject}
-              // name={Subject.name}
-              // label={Subject.label}
-              // desc={Subject.desc}
-              // color={Subject.color}
-            />
+        <div className="main-content-area w-full text-base flex flex-col gap-12">
+          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate mb-2">
+            <span>Dashboard</span>
+            <ChevronRight size={12} />
+            <span>My subjects</span>
+            <ChevronRight size={12} />
+            <span className="text-sky-2 font-bold">{subject.name}</span>
           </div>
-          <div className="module-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6">
-            {modules.map((module) => {
-              return (
-                <ModuleCard
-                  key={module.id || module.title}
-                  module={module}
-                  // icon={module.icon}
-                  // title={module.title}
-                  // desc={module.desc}
-                  // btntxt={module.btntxt}
-                  id={subjectId}
-                  // color={module.color}
-                />
-              );
-            })}
+
+          <HeaderCard subject={subject} />
+
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[1.2px] text-brand-slate mb-4">
+              Modules
+            </p>
+            <div className="module-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+              {modules.map((module) => (
+                <ModuleCard key={module.id || module.title} module={module} id={subjectId} />
+              ))}
+            </div>
           </div>
         </div>
       </SideBarLayout>
     </div>
   );
 }
-
 export default SubjectHub;

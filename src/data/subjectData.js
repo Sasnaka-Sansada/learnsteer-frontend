@@ -27,6 +27,8 @@ export const subjects = [
         completionBar: 'bg-emerald-500',
         action: 'Open Subject Hub',
         accentBorder: 'border-t-emerald-500',
+        desc: `Master the complexity of living organisms with our comprehensive learning
+ecosystem designed specifically for the A/L curriculum.`,
     },
     {
         id: 'chemistry',
