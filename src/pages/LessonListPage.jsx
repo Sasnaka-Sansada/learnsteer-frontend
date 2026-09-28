@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import SidebarWidgets from "../components/SidebarWidgets";
 import SideBarLayout from "../components/SideBarLayout";
 import UnitCard from "../components/UnitCard";
-import { getLessonList, fallbackSubjects } from "../services/subjectService";
+import { getLessonList } from "../services/subjectService";
 
 // const describe = (name) =>
 //   `Comprehensive lesson list for the G.C.E. A/L ${name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`;
@@ -42,11 +42,9 @@ function LessonListPage() {
   }, [subjectId]);
 
   const lessonPage = (() => {
-    const stateSubject = location.state?.subject;
-    if (stateSubject) return { title: stateSubject.name, details: describe(stateSubject.name) };
+  
 
-    const matched = fallbackSubjects.find((item) => item.id === subjectId);
-    if (matched) return { title: matched.name, details: describe(matched.name) };
+
 
     return defaultLessonPage;
   })();

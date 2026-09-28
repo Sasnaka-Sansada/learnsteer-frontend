@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation, useParams } from "react-router-dom";
 import SideBarLayout from "../components/SideBarLayout";
 import { modules } from "../data/dummyData";
-import { fallbackSubjects } from "../services/subjectService";
+
 import { ChevronRight } from "lucide-react";
 function ModuleCard({ module, id }) {
   return (
