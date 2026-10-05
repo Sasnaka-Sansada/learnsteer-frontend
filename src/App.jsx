@@ -18,6 +18,7 @@ import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
 import Sample from './pages/Sample';
+import Profile from './pages/Profile';
 
 function App() {
 
@@ -31,10 +32,11 @@ function App() {
             <SpeedInsights />
             {!isTakingExam && <FloatingWhatsApp />}
 
-            <Routes>``
+            <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/dash" element={<Dashboard />} />
+                <Route path="/profile" element={<Profile />} />
                 <Route path="/register" element={<UserRegister />} />
 
                 {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}

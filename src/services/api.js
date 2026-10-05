@@ -1,6 +1,4 @@
-// src/services/api.js
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
 // Helper to get headers with Token
 const getHeaders = () => {
@@ -30,6 +28,63 @@ export const api = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password }),
+        });
+        return handleResponse(response);
+    },
+
+    // 1a. REGISTER
+    register: async (userData) => {
+        const response = await fetch(`${BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: userData.email,
+                password: userData.password,
+                first_name: userData.firstName,
+                last_name: userData.lastName,
+                phone: userData.phone,
+            }),
+        });
+        return handleResponse(response);
+    },
+
+    // 1b. GOOGLE LOGIN
+    googleLogin: async (idToken) => {
+        const response = await fetch(`${BASE_URL}/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_token: idToken }),
+        });
+        return handleResponse(response);
+    },
+    // 1c. GET ME (User Profile)
+    getMe: async () => {
+        const response = await fetch(`${BASE_URL}/auth/me`, {
+            method: 'GET',
+            headers: getHeaders(),
+        });
+        return handleResponse(response);
+    },
+
+    // 1d. LOGOUT
+    logout: async () => {
+        try {
+            await fetch(`${BASE_URL}/auth/logout`, {
+                method: 'POST',
+                headers: getHeaders(),
+            });
+        } catch (e) {
+            console.warn("Logout server ping:", e);
+        }
+        localStorage.removeItem('sasnaka_token');
+    },
+
+    // 1e. UPDATE PROFILE
+    updateProfile: async (profileData) => {
+        const response = await fetch(`${BASE_URL}/auth/profile`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(profileData),
         });
         return handleResponse(response);
     },

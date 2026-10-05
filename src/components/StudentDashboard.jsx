@@ -29,11 +29,13 @@ const StudentDashboard = () => {
                 setExams(quizList);
             } catch (err) {
                 console.error("Dashboard Error:", err);
-                setError(err.message);
-                
-                // Automatically logout on error
-                localStorage.removeItem('sasnaka_token');
-                navigate('/');
+                const isAuthError = err.message && (err.message.includes('401') || err.message.toLowerCase().includes('unauthorized') || err.message.toLowerCase().includes('token expired'));
+                if (isAuthError) {
+                    localStorage.removeItem('sasnaka_token');
+                    navigate('/login');
+                } else {
+                    setExams([]);
+                }
             } finally {
                 setLoading(false);
             }
