@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { api } from "../services/api";
 import { 
   FaFilter, 
   FaArrowRight, 
   FaGraduationCap,
+  FaRightFromBracket,
   FaChartBar 
 } from "react-icons/fa6";
 import Navbar_2 from "../components/Navbar_2";
@@ -26,15 +29,68 @@ const CircularProgress = ({ pct, color = "#10b981", trackColor = "#e5e7eb", size
 };
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
-const Avatar = ({ name, size = "w-8 h-8", textSize = "text-xs", bg = "bg-indigo-200" }) => {
-  const initials = name.split(" ").map(w => w[0]).slice(0, 2).join("");
+const Avatar = ({ name = "Student User", picture, size = "w-8 h-8", textSize = "text-xs", bg = "bg-indigo-200" }) => {
+  if (picture) {
+    return (
+      <img src={picture} alt={name} className={`${size} rounded-full object-cover border border-slate-200 flex-shrink-0`} />
+    );
+  }
+  const initials = name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
   return (
-    <div className={`${size} ${bg} rounded-full flex items-center justify-center font-bold text-indigo-800 ${textSize} flex-shrink-0`}>
-      {initials}
+    <div className={`${size} ${bg} rounded-full flex items-center justify-center font-bold text-indigo-800 ${textSize} flex-shrink-0 shadow-sm`}>
+      {initials || "ST"}
     </div>
   );
 };
 
+// ─── Top Header ───────────────────────────────────────────────────────────────
+const TopHeader = ({ user, onLogout }) => {
+  const navItems = ["Dashboard", "Subjects", "Exams", "Resources"];
+  const [active, setActive] = useState("Dashboard");
+  const userName = user?.name || user?.first_name || (user?.email ? user.email.split('@')[0] : "Student User");
+
+  return (
+    <header className="bg-white border-b border-gray-100 px-6 py-0 flex items-center justify-between sticky top-0 z-20">
+      <div className="flex items-center gap-8">
+        <span className="text-blue-600 font-extrabold text-lg tracking-tight">Learn Steer</span>
+        <nav className="flex items-center gap-1">
+          {navItems.map(item => (
+            <button key={item} onClick={() => setActive(item)}
+              className={`px-4 py-4 text-sm font-medium transition-all relative ${active === item ? "text-blue-600" : "text-gray-500 hover:text-gray-800"}`}>
+              {item}
+              {active === item && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+              )}
+            </button>
+          ))}
+        </nav>
+      </div>
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+          <FaTrophy className="w-3.5 h-3.5" /> Island Rank #24
+        </div>
+        <div className="flex items-center gap-1.5 bg-orange-50 text-orange-600 px-3 py-1.5 rounded-full text-xs font-semibold">
+          <FaFire className="w-3.5 h-3.5" /> 12-day Streak
+        </div>
+        <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors">
+          <FaBell className="w-4 h-4" />
+        </button>
+        <Link to="/profile" className="flex items-center gap-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-all cursor-pointer">
+          <Avatar name={userName} picture={user?.picture} size="w-8 h-8" textSize="text-xs" bg="bg-indigo-500" />
+          <span className="text-sm font-semibold text-gray-700 max-w-[120px] truncate">{userName}</span>
+        </Link>
+        <button
+          onClick={onLogout}
+          title="Logout"
+          className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 transition-all border border-rose-100 cursor-pointer"
+        >
+          <FaRightFromBracket className="w-3.5 h-3.5" />
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+  );
+};
 // // ─── Top Header ───────────────────────────────────────────────────────────────
 // const TopHeader = () => {
 //   const navItems = ["Dashboard", "Subjects", "Exams", "Resources"];
@@ -273,14 +329,45 @@ const Footer = () => {
 
 // ─── Root Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('sasnaka_token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+
+    const fetchUser = async () => {
+      try {
+        const profile = await api.getMe();
+        setUser(profile);
+      } catch (err) {
+        console.warn("Could not fetch profile details:", err);
+      }
+    };
+
+    fetchUser();
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    if (window.confirm("Are you sure you want to log out?")) {
+      await api.logout();
+      navigate('/login');
+    }
+  };
+
   return (
     <SideBarLayout>
       <div className="min-h-screen bg-[#f5f6f8] font-sans flex flex-col justify-between">
       <div>
+        <TopHeader user={user} onLogout={handleLogout} />
+
         {/* Sub-header: student info */}
         <div className="px-8 pt-5 pb-1 max-w-[1200px] mx-auto w-full">
           <p className="text-xs text-gray-400 font-semibold tracking-wide uppercase">
-            Student Portal · Bio Science | 2024 Batch
+            Student Portal · {user?.stream || 'Bio Science'} | {user?.exam_year || user?.al_batch || '2024'} Batch
           </p>
         </div>
 

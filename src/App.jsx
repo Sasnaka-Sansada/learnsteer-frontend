@@ -19,6 +19,7 @@ import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
 import Sample from './pages/Sample';
+import Profile from './pages/Profile';
 import SubjectBiology from './pages/SubjectBiology';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';
@@ -48,6 +49,8 @@ function App() {
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/dash" element={<Dashboard />} />
+                <Route path="/profile" element={<Profile />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/register" element={<UserRegister />} />
 
