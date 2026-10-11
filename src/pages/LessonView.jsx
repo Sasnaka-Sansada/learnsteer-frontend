@@ -46,6 +46,239 @@ import {
 //   tip: "Keep going! Focus on this unit to complete the Cell Biology unit by Sunday.",
 // };
 
+const LessonHeader = ({ lessondata, isCompleted, setIsCompleted }) => {
+  return (
+    <>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-[1.4rem] font-extrabold text-slate-900 leading-tight">
+            {lessondata.title}
+          </h1>
+          <div className="flex items-center gap-2 mt-1.5 text-[12px] text-slate-500 flex-wrap">
+            <span className="font-medium">{lessondata.unit_name}</span>
+            <span className="w-1 h-1 bg-slate-300 rounded-full inline-block" />
+            <span>Instructor: {lessondata.instructor}</span>
+          </div>
+        </div>
+        <button
+          onClick={() => setIsCompleted(!isCompleted)}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-bold transition-all duration-300 flex-shrink-0 shadow-md
+                  ${
+                    isCompleted
+                      ? "bg-emerald-500 text-white shadow-emerald-500/25 hover:bg-emerald-600"
+                      : "bg-[#0B56D2] text-white shadow-blue-500/25 hover:bg-[#094bc3] hover:shadow-lg hover:-translate-y-0.5"
+                  }`}
+        >
+          <CheckCircle2 size={16} className={isCompleted ? "fill-white" : ""} />
+          {isCompleted ? "Completed!" : "Mark as Completed"}
+        </button>
+      </div>
+    </>
+  );
+};
+const VideoPlayer = ({ lessondata }) => {
+  return (
+    <>
+      <div className="relative bg-black rounded-2xl overflow-hidden shadow-2xl aspect-video">
+        <iframe
+          className="w-full h-full"
+          src={lessondata?.video_url}
+          title={lessondata?.title}
+          frameBorder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
+    </>
+  );
+};
+
+const Tabs = ({ tabs, activeTab, setActiveTab }) => {
+  return (
+    <>
+      <div className="border-b border-slate-200">
+        <div className="flex gap-0 overflow-x-auto">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-4 py-3 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-all duration-200
+                        ${
+                          activeTab === tab.id
+                            ? "border-[#0B56D2] text-[#0B56D2]"
+                            : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300"
+                        }`}
+              >
+                <Icon size={14} />
+                {tab.label}
+                {tab.count && (
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold
+                          ${activeTab === tab.id ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"}`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+};
+const TabContent = ({ activeTab, lessonNotes, qaData, resources,annotated }) => {
+  return (
+    <>
+      <div className="min-h-[300px]">
+        {/* LESSON NOTES */}
+        {activeTab === "notes" && (
+          <div className="space-y-6 pb-8">
+            {lessonNotes.map((note) => (
+              <NoteSection key={note.id} note={note} />
+            ))}
+          </div>
+        )}
+
+        {/* ANNOTATED PROGRAM */}
+        {activeTab === "annotated" && (
+          <Annotatedtab annotated={annotated}/>
+        )}
+
+        {/* Q&A */}
+        {activeTab === "qa" && <QaTab qaData={qaData} />}
+
+        {/* RESOURCES */}
+        {activeTab === "resources" && <ResourcesTab resources={resources} />}
+      </div>
+    </>
+  );
+};
+const QaTab = ({ qaData }) => {
+  return (
+    <>
+      <div className="space-y-5 pb-8">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <p className="text-[12px] font-semibold text-slate-500 mb-2">
+            Ask a Question
+          </p>
+          <div className="flex gap-3">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#0B56D2] to-[#3b82f6] flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
+              YP
+            </div>
+            <input
+              type="text"
+              placeholder="Type your question about this lesson..."
+              className="flex-1 text-[13px] border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all"
+            />
+            <button className="px-4 py-2 bg-[#0B56D2] text-white text-[12px] font-semibold rounded-lg hover:bg-[#094bc3] transition-colors flex-shrink-0">
+              Post
+            </button>
+          </div>
+        </div>
+
+        {qaData.map((item) => (
+          <div
+            key={item.id}
+            className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
+                {item.avatar}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[12px] font-bold text-slate-700">
+                    {item.user}
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    {item.time}
+                  </span>
+                </div>
+                <p className="text-[13px] font-semibold text-slate-800">
+                  {item.question}
+                </p>
+              </div>
+            </div>
+            <div
+              className="ml-11 bg-slate-50 rounded-lg p-3"
+              style={{ borderLeft: "3px solid #0B56D2" }}
+            >
+              <p className="text-[12px] text-slate-400 font-semibold mb-1">
+                Instructor Answer
+              </p>
+              <p className="text-[12px] text-slate-700 leading-relaxed">
+                {item.answer}
+              </p>
+            </div>
+            <div className="ml-11 flex items-center gap-3">
+              <button className="flex items-center gap-2 text-[11px] text-slate-400 hover:text-blue-600 transition-colors">
+                <ThumbsUp size={12} /> {item.likes} finds Helpful
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+const ResourcesTab = ({ resources }) => {
+  return (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8">
+        {resources.map((r) => (
+          <div
+            key={r.id}
+            className="flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-200 hover:shadow-md transition-all duration-200 cursor-pointer group"
+          >
+            <div
+              className={`w-10 h-10 rounded-xl bg-gradient-to-br ${r.color} flex items-center justify-center flex-shrink-0`}
+            >
+              <FileText size={18} className="text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-bold text-slate-800 truncate">
+                {r.title}
+              </p>
+              <p className="text-[11px] text-slate-400">
+                {r.file_type} • {r.file_size}
+              </p>
+            </div>
+            <button className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-100 text-slate-500 hover:text-blue-700 rounded-lg text-[11px] font-semibold transition-all duration-200">
+              <a href={r.file_url} className="flex gap-2 items-center">
+                {" "}
+                <Download size={12} /> Download
+              </a>
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+const Annotatedtab = ({annotated}) => {
+  return (
+    <>
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
+              <FileText size={28} className="text-blue-400" />
+            </div>
+            <h3 className="text-[15px] font-bold text-slate-700 mb-2">
+              {annotated.title}
+            </h3>
+            <p className="text-[13px] text-slate-400 max-w-xs leading-relaxed">
+              {annotated.description}
+            </p>
+            <button className="mt-5 px-5 py-2.5 bg-[#0B56D2] text-white text-[13px] font-semibold rounded-full hover:bg-[#094bc3] transition-colors shadow-md shadow-blue-500/20">
+              <a href={annotated.download_url}>Download Program Notes </a>
+            </button>
+          </div>
+    </>
+  )
+}
 // const lessonNotes = [
 //   {
 //     id: 1,
@@ -309,6 +542,7 @@ const NextUpWidget = ({ next }) => {
     </>
   );
 };
+
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
 // The API supplies tab metadata; map its icon names to local Lucide components.
 const TAB_ICONS = { BookOpen, FileText, MessageSquare, Download };
@@ -325,6 +559,7 @@ export default function LessonView() {
   const [TABS, setTABS] = useState([]);
   const [unitProgress, setUnitProgress] = useState(null);
   const [nextLesson, setNextLesson] = useState(null);
+  const [annotated,setAnnotated] = useState(null);
   const { lessonId } = useParams();
 
   useEffect(() => {
@@ -347,7 +582,8 @@ export default function LessonView() {
             : [],
         );
         setUnitProgress(data.unit_progress);
-        setNextLesson(data.next_up)
+        setNextLesson(data.next_up);
+        setAnnotated(data.Annotatedtab);
       } catch (error) {
         console.error("Error Fetching Lesson View", error);
       } finally {
@@ -402,210 +638,28 @@ export default function LessonView() {
           {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
           <div className="flex flex-col gap-5">
             {/* Video Player */}
-            <div className="relative bg-black rounded-2xl overflow-hidden shadow-2xl aspect-video">
-              <iframe
-                className="w-full h-full"
-                src={lessondata?.video_url}
-                title={lessondata?.title}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-
+            <VideoPlayer lessondata={lessondata} />
             {/* Lesson Header */}
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div>
-                <h1 className="text-[1.4rem] font-extrabold text-slate-900 leading-tight">
-                  {lessondata.title}
-                </h1>
-                <div className="flex items-center gap-2 mt-1.5 text-[12px] text-slate-500 flex-wrap">
-                  <span className="font-medium">{lessondata.unit_name}</span>
-                  <span className="w-1 h-1 bg-slate-300 rounded-full inline-block" />
-                  <span>Instructor: {lessondata.instructor}</span>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsCompleted(!isCompleted)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-bold transition-all duration-300 flex-shrink-0 shadow-md
-                  ${
-                    isCompleted
-                      ? "bg-emerald-500 text-white shadow-emerald-500/25 hover:bg-emerald-600"
-                      : "bg-[#0B56D2] text-white shadow-blue-500/25 hover:bg-[#094bc3] hover:shadow-lg hover:-translate-y-0.5"
-                  }`}
-              >
-                <CheckCircle2
-                  size={16}
-                  className={isCompleted ? "fill-white" : ""}
-                />
-                {isCompleted ? "Completed!" : "Mark as Completed"}
-              </button>
-            </div>
-
+            <LessonHeader
+              lessondata={lessondata}
+              isCompleted={isCompleted}
+              setIsCompleted={setIsCompleted}
+            />
             {/* Tabs */}
-            <div className="border-b border-slate-200">
-              <div className="flex gap-0 overflow-x-auto">
-                {TABS.map((tab) => {
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-1.5 px-4 py-3 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-all duration-200
-                        ${
-                          activeTab === tab.id
-                            ? "border-[#0B56D2] text-[#0B56D2]"
-                            : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300"
-                        }`}
-                    >
-                      <Icon size={14} />
-                      {tab.label}
-                      {tab.count && (
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold
-                          ${activeTab === tab.id ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"}`}
-                        >
-                          {tab.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <Tabs
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              tabs={TABS}
+            />
 
             {/* Tab Content */}
-            <div className="min-h-[300px]">
-              {/* LESSON NOTES */}
-              {activeTab === "notes" && (
-                <div className="space-y-6 pb-8">
-                  {lessonNotes.map((note) => (
-                    <NoteSection key={note.id} note={note} />
-                  ))}
-                </div>
-              )}
-
-              {/* ANNOTATED PROGRAM */}
-              {activeTab === "annotated" && (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
-                    <FileText size={28} className="text-blue-400" />
-                  </div>
-                  <h3 className="text-[15px] font-bold text-slate-700 mb-2">
-                    Annotated Program
-                  </h3>
-                  <p className="text-[13px] text-slate-400 max-w-xs leading-relaxed">
-                    The annotated lecture slides and program notes for this
-                    lesson will appear here.
-                  </p>
-                  <button className="mt-5 px-5 py-2.5 bg-[#0B56D2] text-white text-[13px] font-semibold rounded-full hover:bg-[#094bc3] transition-colors shadow-md shadow-blue-500/20">
-                    Download Program Notes
-                  </button>
-                </div>
-              )}
-
-              {/* Q&A */}
-              {activeTab === "qa" && (
-                <div className="space-y-5 pb-8">
-                  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <p className="text-[12px] font-semibold text-slate-500 mb-2">
-                      Ask a Question
-                    </p>
-                    <div className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#0B56D2] to-[#3b82f6] flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
-                        YP
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Type your question about this lesson..."
-                        className="flex-1 text-[13px] border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all"
-                      />
-                      <button className="px-4 py-2 bg-[#0B56D2] text-white text-[12px] font-semibold rounded-lg hover:bg-[#094bc3] transition-colors flex-shrink-0">
-                        Post
-                      </button>
-                    </div>
-                  </div>
-
-                  {qaData.map((item) => (
-                    <div
-                      key={item.id}
-                      className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
-                          {item.avatar}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[12px] font-bold text-slate-700">
-                              {item.user}
-                            </span>
-                            <span className="text-[11px] text-slate-400">
-                              {item.time}
-                            </span>
-                          </div>
-                          <p className="text-[13px] font-semibold text-slate-800">
-                            {item.question}
-                          </p>
-                        </div>
-                      </div>
-                      <div
-                        className="ml-11 bg-slate-50 rounded-lg p-3"
-                        style={{ borderLeft: "3px solid #0B56D2" }}
-                      >
-                        <p className="text-[12px] text-slate-400 font-semibold mb-1">
-                          Instructor Answer
-                        </p>
-                        <p className="text-[12px] text-slate-700 leading-relaxed">
-                          {item.answer}
-                        </p>
-                      </div>
-                      <div className="ml-11 flex items-center gap-3">
-                        <button className="flex items-center gap-2 text-[11px] text-slate-400 hover:text-blue-600 transition-colors">
-                          <ThumbsUp size={12} /> {item.likes} finds Helpful
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* RESOURCES */}
-              {activeTab === "resources" && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8">
-                  {resources.map((r) => (
-                    <div
-                      key={r.id}
-                      className="flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-200 hover:shadow-md transition-all duration-200 cursor-pointer group"
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${r.color} flex items-center justify-center flex-shrink-0`}
-                      >
-                        <FileText size={18} className="text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-slate-800 truncate">
-                          {r.title}
-                        </p>
-                        <p className="text-[11px] text-slate-400">
-                          {r.file_type} • {r.file_size}
-                        </p>
-                      </div>
-                      <button className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-100 text-slate-500 hover:text-blue-700 rounded-lg text-[11px] font-semibold transition-all duration-200">
-                        <a
-                          href={r.file_url}
-                          className="flex gap-2 items-center"
-                        >
-                          {" "}
-                          <Download size={12} /> Download
-                        </a>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <TabContent
+              activeTab={activeTab}
+              lessonNotes={lessonNotes}
+              qaData={qaData}
+              resources={resources}
+              annotated={annotated}
+            />
           </div>
 
           {/* ── RIGHT SIDEBAR ────────────────────────────────────────────── */}
@@ -623,8 +677,8 @@ export default function LessonView() {
             </div>
 
             {/* Next Up Widget */}
-            
-            <NextUpWidget next={nextLesson}/>
+
+            <NextUpWidget next={nextLesson} />
             <UnitProgressWidget progress={unitProgress} />
           </div>
         </div>
