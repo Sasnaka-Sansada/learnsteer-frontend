@@ -17,6 +17,7 @@ import {
   Star,
   ThumbsUp,
 } from "lucide-react";
+import PageLoading from "../components/PageLoading";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 // const lessondata = {
@@ -595,13 +596,13 @@ export default function LessonView() {
     }
   }, [lessonId]);
 
-  if (isLoading) {
-    return (
-      <div>
-        <p>Loading Lesson view Please Wait</p>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div>
+  //       <p>Loading Lesson view Please Wait</p>
+  //     </div>
+  //   );
+  // }
   return (
     <SideBarLayout>
       <div className="min-h-screen font-sans">
@@ -632,8 +633,12 @@ export default function LessonView() {
             Lesson 3: Cell Division
           </span>
         </div>
-
-        {/* Main Grid */}
+        {isLoading ? ( 
+          <PageLoading message={"Loading Lesson view Please Wait"} />
+          
+        ) : 
+        (
+        //  {/* Main Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
           {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
           <div className="flex flex-col gap-5">
@@ -681,7 +686,7 @@ export default function LessonView() {
             <NextUpWidget next={nextLesson} />
             <UnitProgressWidget progress={unitProgress} />
           </div>
-        </div>
+          </div>) }
       </div>
     </SideBarLayout>
   );
