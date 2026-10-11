@@ -1,9 +1,9 @@
 import React from 'react'
 
-function PageLoading({message}) {
+function PageLoading(props) {
   return (
-     <div className="w-full h-screen flex justify-center items-center">
-             <p className="text-xl">{message}</p>
+     <div className={`w-full  flex justify-center items-center ${props.className}`}>
+             <p className="text-xl text-center">{props.message}</p>
           </div>
   )
 }

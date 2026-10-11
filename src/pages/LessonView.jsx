@@ -634,7 +634,7 @@ export default function LessonView() {
           </span>
         </div>
         {isLoading ? ( 
-          <PageLoading message={"Loading Lesson view Please Wait"} />
+          <PageLoading message={"Loading Lesson view Please Wait"} className="h-screen" />
           
         ) : 
         (

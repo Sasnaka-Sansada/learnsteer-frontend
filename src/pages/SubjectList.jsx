@@ -2,6 +2,7 @@
 import SideBarLayout from "../components/SideBarLayout";
 import { Link } from "react-router-dom";
 import { getSubjects } from "../services/subjectService";
+import { api } from "../services/api";
 import {
   Trophy,
   ArrowRight,
@@ -13,6 +14,7 @@ import {
   Monitor,
   Globe,
 } from "lucide-react";
+import PageLoading from "../components/PageLoading";
 
 // API sends icon names as strings. Add new ones here as the backend adds them.
 const ICONS = { FlaskConical, Zap, BookOpen, Calculator, Monitor, Globe };
@@ -155,19 +157,22 @@ export default function SubjectList() {
   const [subjectList, setSubjectList] = useState([]);
   const [islandRank, setIslandRank] = useState(null);
   const [stream, setStream] = useState(null);
-
+  const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
     let isMounted = true;
     const fetchSubjects = async () => {
       try {
-        const result = await getSubjects();
+        const result = await api.subjects();
         const payload = result?.data ?? result;
+        console.log(result);
         if (!isMounted || !payload) return;
         setSubjectList((payload.subjects ?? []).map(normalize));
         setIslandRank(payload.island_rank ?? payload.islandRank ?? null);
         setStream(payload.stream ?? null);
       } catch (err) {
         console.error(err);
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchSubjects();
@@ -229,9 +234,19 @@ export default function SubjectList() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2  xl:grid-cols-3 gap-6">
-            {subjectList.map((subject) => (
-              <SubjectCard key={subject.id} subject={subject} stream={stream} />
-            ))}
+            {isLoading ? (
+              <PageLoading message={"Subject Data is Loading Please Wait"} className="h-40" />
+            ) : (
+              <>
+                {subjectList.map((subject) => (
+                  <SubjectCard
+                    key={subject.id}
+                    subject={subject}
+                    stream={stream}
+                  />
+                ))}
+              </>
+            )}
           </div>
 
           <MotivationalBanner />
