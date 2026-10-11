@@ -54,7 +54,7 @@ const SubjectCard = ({ subject, stream }) => {
   return (
     <div
       style={{ borderTopColor: subject.color }}
-      className="bg-white rounded-[26px] border-t-4 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col p-6 gap-5"
+      className="bg-white rounded-[26px] border border-[#c3c6d7] hover:border-sky-2 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col p-6 gap-5"
     >
       <div className="flex items-start justify-between">
         <div
@@ -126,7 +126,7 @@ const SubjectCard = ({ subject, stream }) => {
 };
 // Same dark-hero recipe as HeaderCard — reused deliberately, not a second style.
 const MotivationalBanner = ({ streakDays = 12, lessonsThisWeek = 5 }) => (
-  <div className="relative bg-brand-ink rounded-[26px] p-7 overflow-hidden flex items-center justify-between gap-6">
+  <div className=" relative mt-auto w-full bg-brand-ink rounded-[26px] p-7 overflow-hidden flex items-center justify-between gap-6">
     <div className="absolute -top-8 -left-8 w-36 h-36 bg-white/[0.04] rounded-full" />
     <div className="absolute -bottom-10 left-24 w-44 h-44 bg-white/[0.04] rounded-full" />
 
@@ -188,9 +188,10 @@ export default function SubjectList() {
     : 0;
   return (
     <SideBarLayout>
-      <div className="min-h-screen font-sans">
-        <div className=" mx-auto px-2 py-2 flex flex-col gap-6">
-          <div className="flex items-start justify-between flex-wrap gap-4">
+      <div className="min-h-[85vh] flex flex-col h-full font-sans">
+        <div className=" px-2 py-2 flex flex-1 flex-col gap-6  ">
+
+          <div className="flex items-start justify-between flex-wrap gap-4=">
             <div>
               <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate mb-2">
                 <span>Dashboard</span>
@@ -231,12 +232,10 @@ export default function SubjectList() {
               </div>
             </div>
           </div>
-
-          
-            {isLoading ? (
+                                  {isLoading ? (
               <PageLoading message={"Subject Data is Loading Please Wait"} className="h-50" />
             ) : (
-              <><div className="grid grid-cols-1 sm:grid-cols-2  xl:grid-cols-3 gap-6">
+              <><div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-6">
                 {subjectList.map((subject) => (
                   <SubjectCard
                     key={subject.id}
