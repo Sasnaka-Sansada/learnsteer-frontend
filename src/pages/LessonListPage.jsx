@@ -12,7 +12,6 @@ import { getLessonList } from "../services/subjectService";
 // const defaultLessonPage = { title: "Biology", details: describe("Biology") };
 
 function LessonListPage() {
-  const location = useLocation();
   const { subjectId } = useParams();
   const [units, setUnits] = useState([]);
   const [defaultLessonPage,setDefaultLessonPage] = useState({});
