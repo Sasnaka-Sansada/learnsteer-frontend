@@ -4,8 +4,7 @@ import { ChevronRight } from "lucide-react";
 import SidebarWidgets from "../components/SidebarWidgets";
 import SideBarLayout from "../components/SideBarLayout";
 import UnitCard from "../components/UnitCard";
-import { getLessonList } from "../services/subjectService";
-
+import { api } from "../services/api";
 // const describe = (name) =>
 //   `Comprehensive lesson list for the G.C.E. A/L ${name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`;
 
@@ -21,7 +20,7 @@ function LessonListPage() {
   useEffect(() => {
     let isMounted = true;
     const fetchLessonList = async () => {
-      const result = await getLessonList(subjectId);
+      const result = await api.lessonListSpecificSubject(subjectId);
 
       if (isMounted) {
         setUnits(result?.data?.units ?? []);
