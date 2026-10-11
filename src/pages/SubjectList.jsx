@@ -189,7 +189,7 @@ export default function SubjectList() {
   return (
     <SideBarLayout>
       <div className="min-h-screen font-sans">
-        <div className="max-w-[1100px] mx-auto px-2 py-2 flex flex-col gap-6">
+        <div className=" mx-auto px-2 py-2 flex flex-col gap-6">
           <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
               <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate mb-2">
@@ -209,7 +209,7 @@ export default function SubjectList() {
             </div>
 
             <div className="flex items-center gap-3 bg-white rounded-[13px] px-4 py-3 shadow-pill-sm">
-              <div className="w-10 h-10 rounded-full bg-sky-2 flex items-center justify-center text-white font-extrabold text-sm">
+              <div className="w-10 h-10 rounded-full bg-brand-ink flex items-center justify-center text-white font-extrabold text-sm">
                 {overall}
               </div>
               <div>
