@@ -12,8 +12,9 @@ import {
 
 export const subjects = [
     {
-        id: 'biology',
+        id: 4,
         name: 'Biology',
+        color: '#059669',
         icon: FlaskConical,
         iconBg: 'bg-emerald-50',
         iconColor: 'text-emerald-600',
@@ -26,10 +27,13 @@ export const subjects = [
         completionBar: 'bg-emerald-500',
         action: 'Open Subject Hub',
         accentBorder: 'border-t-emerald-500',
+        desc: `Master the complexity of living organisms with our comprehensive learning
+ecosystem designed specifically for the A/L curriculum.`,
     },
     {
-        id: 'chemistry',
+        id: 6,
         name: 'Chemistry',
+        color: '#7C3AED',
         icon: FlaskConical,
         iconBg: 'bg-violet-50',
         iconColor: 'text-violet-600',
@@ -44,8 +48,9 @@ export const subjects = [
         accentBorder: 'border-t-violet-500',
     },
     {
-        id: 'physics',
+        id: 5,
         name: 'Physics',
+        color: '#F97316',
         icon: Zap,
         iconBg: 'bg-orange-50',
         iconColor: 'text-orange-500',
@@ -62,6 +67,7 @@ export const subjects = [
     {
         id: 'combined-maths',
         name: 'Combined Maths',
+        color: '#3B82F6',
         icon: Calculator,
         iconBg: 'bg-blue-50',
         iconColor: 'text-blue-600',
@@ -78,6 +84,7 @@ export const subjects = [
     {
         id: 'general-it',
         name: 'General IT',
+        color: '#F59E0B',
         icon: Monitor,
         iconBg: 'bg-amber-50',
         iconColor: 'text-amber-500',
@@ -94,6 +101,7 @@ export const subjects = [
     {
         id: 'general-english',
         name: 'General English',
+        color: '#14B8A6',
         icon: Globe,
         iconBg: 'bg-teal-50',
         iconColor: 'text-teal-600',

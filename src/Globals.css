@@ -1,0 +1,86 @@
+/* Sasnaka Sansada — design tokens as CSS custom properties.
+   Mirrors tailwind.config.js. Use these directly wherever you're
+   outside a Tailwind utility context (inline styles, third-party
+   components, prefers-reduced-motion overrides, etc). */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+:root {
+  /* Color */
+  --color-sky-1: #3BA9E0;
+  --color-sky-2: #1E78C8;
+  --color-sky-deep: #0F5FA8; /* reserved, not yet used */
+  --color-coral: #FF8A65;
+  --color-coral-deep: #FF6F47; /* reserved, not yet used */
+  --color-brand-ink: #13243A;
+  --color-brand-navy: #0F2A44;
+  --color-brand-slate: #5A6B80;
+  --color-page: #EAEFF5;
+  --color-canvas: #FFFFFF;
+
+  --color-error: #D9492F;
+  --color-success-bg: #E7F7EE;
+  --color-success-fg: #0C7A43;
+  --color-badge-bg: rgba(255, 178, 90, .16);
+  --color-badge-fg: #B05E12;
+
+  /* Radius */
+  --radius-pill: 999px;
+  --radius-sm: 13px;
+  --radius-lg: 26px;
+
+  /* Shadow */
+  --shadow-pill-sm: 0 10px 24px -10px rgba(15, 36, 58, .6);
+  --shadow-pill-sm-hover: 0 16px 30px -10px rgba(15, 36, 58, .7);
+  --shadow-pill-lg: 0 18px 38px -12px rgba(15, 36, 58, .6);
+  --shadow-pill-lg-hover: 0 24px 46px -12px rgba(15, 36, 58, .72);
+  --shadow-field: 0 18px 44px -18px rgba(15, 42, 68, .45); /* reserved, not yet used */
+  --shadow-proof: 0 8px 22px -12px rgba(15, 42, 68, .32);
+  --shadow-modal: 0 40px 100px -28px rgba(15, 42, 68, .5);
+
+  /* Motion */
+  --ease-modal: cubic-bezier(.2, .8, .2, 1);
+  --duration-modal: 0.26s;
+  --duration-pulse: 2s;
+
+  /* Font families — pair with next/font (or equivalent) loaders that
+     set these variables; never fall back to system-ui/Arial. */
+  --font-heading: 'Bricolage Grotesque', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+
+@keyframes soft-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-soft-pulse {
+  animation: soft-pulse var(--duration-pulse) ease-in-out infinite;
+}
+
+.animate-modal-in {
+  animation: modal-in var(--duration-modal) var(--ease-modal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-soft-pulse,
+  .animate-modal-in {
+    animation: none;
+  }
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-brand-navy);
+  font-family: var(--font-body);
+}

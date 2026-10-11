@@ -123,5 +123,41 @@ export const api = {
         fetch(`${BASE_URL}/wakeup`)
             .then(response => console.log("✅ Wakeup ping reached server. Status:", response.status))
             .catch(error => console.error("❌ Wakeup ping failed (Likely CORS or Network):", error));
+    },
+
+
+    // 6. Get Subjects for User
+    subjects: async () => {
+        const response = await fetch(`${BASE_URL}/subjects`, {
+            method: 'GET',
+            headers: getHeaders(),
+        })
+
+        return handleResponse(response);
+
     }
+    ,
+    // 7. Get Specific Subject Lessonlist 
+    lessonListSpecificSubject: async (id) => {
+        const response = await fetch(`${BASE_URL}/subjects/${id}/lessonlist`, {
+            method: 'GET',
+            headers: getHeaders(),
+        })
+
+        return handleResponse(response)
+    },
+
+    // 8. Get lessonById for lessonView Page
+    lessonView: async(id) => {
+        const response = await fetch(`${BASE_URL}/lessons/${id}`,{
+            method: 'GET',
+            headers: getHeaders(),
+        })
+
+        return handleResponse(response)
+    }
+
+
+
+
 };

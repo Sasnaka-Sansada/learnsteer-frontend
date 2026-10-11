@@ -3,6 +3,7 @@ import { styled } from '@mui/material/styles';
 import Stack from '@mui/material/Stack';
 import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
 
+
 const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
   height: 10,
   borderRadius: 5,
@@ -14,9 +15,9 @@ const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
   },
   [`& .${linearProgressClasses.bar}`]: {
     borderRadius: 5,
-    backgroundColor: '#004AC6',
+    backgroundColor: '#1E78C8',
     ...theme.applyStyles('dark', {
-      backgroundColor: '#308fe8',
+      backgroundColor: '#3BA9E0',
     }),
   },
 }));

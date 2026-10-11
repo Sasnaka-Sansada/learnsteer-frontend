@@ -16,13 +16,13 @@ const navItems = [
 
 const SideBarLayout = ({ children }) => {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-white">
       <Navbar_2 />
       <div className="flex">
         {/* Sidebar */}
         <aside className="hidden md:flex md:flex-col md:w-56 lg:w-60 bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] sticky top-16">
           {/* Blue Header */}
-          <Link to="/dashboard" className="bg-gradient-to-br from-[#0B56D2] to-[#1a6cf0] px-5 py-5 block hover:opacity-95 transition-opacity">
+          <Link to="/dashboard" className=" bg-brand-ink px-5 py-5 block">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white">
                 <LayoutDashboard size={20} />
@@ -44,7 +44,7 @@ const SideBarLayout = ({ children }) => {
                   to={item.path}
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${isActive
-                      ? 'bg-[#0B56D2] text-white shadow-md shadow-blue-500/20'
+                      ? 'bg-brand-ink text-white shadow-md shadow-blue-500/20'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`
                   }
@@ -63,7 +63,7 @@ const SideBarLayout = ({ children }) => {
           {/* Bottom Section */}
           <div className="px-3 pb-5 mt-auto space-y-3">
             {/* Start Daily Quiz Button */}
-            <NavLink to="/mcq-exam" className="flex items-center justify-center gap-2 w-full bg-[#0B56D2] hover:bg-[#094bc3] text-white text-sm font-semibold py-2.5 rounded-full shadow-md shadow-blue-500/15 hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300 active:scale-[0.98]">
+            <NavLink to="/mcq-exam" className="flex items-center justify-center gap-2 w-full bg-brand-ink hover:-translate-y-0.5 text-white text-sm font-semibold py-2.5 rounded-full shadow-md shadow-blue-500/15 hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300 active:scale-[0.98]">
               <Zap size={16} className="fill-white" />
               Start Daily Quiz
             </NavLink>
@@ -91,7 +91,7 @@ const SideBarLayout = ({ children }) => {
         </aside>
 
         {/* Main Content */}
-        <section className="flex-1 p-6 lg:p-8">
+        <section className="flex-1 p-6 lg:p-8 ">
           {children}
         </section>
       </div>

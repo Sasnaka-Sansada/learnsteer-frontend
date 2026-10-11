@@ -48,10 +48,17 @@ export default function CircularProgress({
       <div style={{
         position: 'absolute',
         top: 0, left: 0, right: 0, bottom: 0,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontWeight: 'bold', fontSize: `${size * 0.18}px`, color: '#1f2937'
+        display: 'flex', alignItems: 'center', justifyContent: 'center',flexDirection: 'column',
+        fontWeight: 'bolder', fontSize: `${size * 0.18}px`, color: '#1f2937'
       }}>
         {clampedProgress}%
+        <span
+        style={{
+          fontSize: `${size * 0.07}px`,fontWeight:'normal'
+        }}
+        >
+          OVERALL
+        </span>
       </div>
     </div>
   );

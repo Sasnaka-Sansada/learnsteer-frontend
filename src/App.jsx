@@ -18,8 +18,8 @@ import Home from './pages/Home';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
+import SubjectHub from './pages/SubjectHub';
 import Profile from './pages/Profile';
-import SubjectBiology from './pages/SubjectBiology';
 import LessonListPage from './pages/LessonListPage';
 import SubjectList from './pages/SubjectList';
 import LessonView from './pages/LessonView';
@@ -62,15 +62,11 @@ function App() {
                 <Route path="/dash" element={<Dashboard />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
-
-                {/* Subjects & Lessons */}
+                <Route path="/exam/:examId" element={<ExamInterface />} />
+                <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
+                <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
-                <Route path="/subjects" element={<SubjectList />} />
-                <Route path="/subjecthub" element={<SubjectBiology />} />
-                <Route path="/lessonlist" element={<LessonListPage />} />
-                <Route path="/lessonview" element={<LessonView />} />
-
-                {/* Revision & Past Papers */}
+                <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<LessonView />} />
                 <Route path="/revision" element={<RevisionPage />} />
                 <Route path="/pastpapers" element={<PastPaperPage />} />
                 <Route path="/past-papers" element={<PastPaperPage />} />
