@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import ProgressBar from "./Widgets/ProgressBar";
 
 function LessonCard({
@@ -37,12 +38,12 @@ function LessonCard({
           </div>
         </div>
         <div className="button align-middle text-right flex min-w-20 w-44  ">
-          <a
-            href={{ link }}
-            className="w-full text-sm font-medium  leading-5 ]" style={{color: colors.linkColor}}
+          <Link
+            to={typeof link === 'string' && link ? link : '/lessonview'}
+            className="w-full text-sm font-medium  leading-5" style={{color: colors.linkColor}}
           >
-            <span>{lesStatText == "Locked" ? "Start" : lesStatText}</span>
-          </a>
+            <span>{lesStatText === "Locked" ? "Start" : lesStatText}</span>
+          </Link>
           
         </div>
         

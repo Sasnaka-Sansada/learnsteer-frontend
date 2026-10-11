@@ -1,5 +1,4 @@
-﻿import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import SideBarLayout from '../components/SideBarLayout';
 import { subjects } from '../data/subjectData'
 import { Link } from 'react-router-dom';

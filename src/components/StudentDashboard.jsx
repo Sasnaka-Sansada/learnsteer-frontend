@@ -34,6 +34,7 @@ const StudentDashboard = () => {
                     localStorage.removeItem('sasnaka_token');
                     navigate('/login');
                 } else {
+                    setError("Failed to load quizzes");
                     setExams([]);
                 }
             } finally {
@@ -42,7 +43,7 @@ const StudentDashboard = () => {
         };
 
         fetchQuizzes();
-    }, []);
+    }, [navigate]);
 
     const handleLogout = () => {
         if (window.confirm("Are you sure you want to log out?")) {

@@ -54,27 +54,34 @@ function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/register" element={<UserRegister />} />
 
-                {/* <Route path="/" element={<Navigate to="/login" replace />} /> */}
+                {/* Student Dashboard */}
                 <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<ExamInterface />} />
                 <Route path="/subjecthub" element={<SubjectBiology />} />
                 <Route path="/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
+                <Route path="/subjects" element={<SubjectList />} />
                 <Route path="/lessonview" element={<LessonView />} />
                 <Route path="/revision" element={<RevisionPage />} />
                 <Route path="/pastpapers" element={<PastPaperPage />} />
+                <Route path="/past-papers" element={<PastPaperPage />} />
                 <Route path="/mcq-exam" element={<MCQExamRoom />} />
                 <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
 
                 <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
                 <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
-
+                <Route path="/rankings" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
+                <Route path="/settings" element={<Profile />} />
+                <Route path="/help" element={<ContactUs />} />
+                <Route path="/privacy" element={<About />} />
+                <Route path="/terms" element={<About />} />
+                <Route path="/forum" element={<Dashboard />} />
 
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
 
-
-
+                {/* Catch-all fallback */}
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </>
     );

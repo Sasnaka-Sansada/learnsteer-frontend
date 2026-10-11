@@ -63,10 +63,10 @@ const SideBarLayout = ({ children }) => {
           {/* Bottom Section */}
           <div className="px-3 pb-5 mt-auto space-y-3">
             {/* Start Daily Quiz Button */}
-            <button className="flex items-center justify-center gap-2 w-full bg-[#0B56D2] hover:bg-[#094bc3] text-white text-sm font-semibold py-2.5 rounded-full shadow-md shadow-blue-500/15 hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300 active:scale-[0.98]">
+            <NavLink to="/mcq-exam" className="flex items-center justify-center gap-2 w-full bg-[#0B56D2] hover:bg-[#094bc3] text-white text-sm font-semibold py-2.5 rounded-full shadow-md shadow-blue-500/15 hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300 active:scale-[0.98]">
               <Zap size={16} className="fill-white" />
               Start Daily Quiz
-            </button>
+            </NavLink>
 
             <div className="h-px bg-slate-100" />
 

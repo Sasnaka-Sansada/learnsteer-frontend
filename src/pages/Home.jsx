@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import img1 from '../assets/images/home-img1.png'
@@ -26,14 +27,14 @@ const Home = () => {
           </p>
 
           <div className='mt-10 flex flex-row items-center gap-4'>
-            <button className='btn-primary flex flex-row items-center gap-2 bg-[#004AC6] text-white px-6 py-3 rounded-lg hover:bg-[#003A9E] transition duration-300'>
+            <Link to="/register" className='btn-primary flex flex-row items-center gap-2 bg-[#004AC6] text-white px-6 py-3 rounded-lg hover:bg-[#003A9E] transition duration-300 font-semibold'>
               Get Started
               <FaArrowRight />
-            </button>
-            <button className='btn-secondary flex flex-row items-center gap-2 border bg-[#F3F3FE] border-[#C3C6D7] px-6 py-3 rounded-lg hover:bg-[#003A9E] hover:text-white transition duration-300'>
+            </Link>
+            <Link to="/lessonlist" className='btn-secondary flex flex-row items-center gap-2 border bg-[#F3F3FE] border-[#C3C6D7] px-6 py-3 rounded-lg hover:bg-[#003A9E] hover:text-white transition duration-300 font-semibold text-slate-700'>
               <FaRegPlayCircle />
               Watch Demo
-            </button>
+            </Link>
           </div>
 
           <div className="flex flex-row items-center gap-4 mt-10">
@@ -61,12 +62,12 @@ const Home = () => {
 
         <div className='grid gap-6 grid-cols-1 md:grid-cols-3 mt-10'>
           {/* Video Lessons */}
-          <div className='relative overflow-hidden rounded-[28px] bg-white p-8 shadow-[0_20px_60px_rgba(0,0,0,0.05)] md:col-span-2 flex flex-col justify-between min-h-[280px]'>
+          <Link to="/lessonlist" className='relative overflow-hidden rounded-[28px] bg-white p-8 shadow-[0_20px_60px_rgba(0,0,0,0.05)] md:col-span-2 flex flex-col justify-between min-h-[280px] hover:shadow-xl transition-all cursor-pointer group'>
             <div className='relative z-10'>
               <div className='flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF4FF] text-[#004AC6]'>
                 <Clapperboard size={24} />
               </div>
-              <h3 className='mt-6 text-2xl font-semibold text-[#0F172A]'>Video Lessons</h3>
+              <h3 className='mt-6 text-2xl font-semibold text-[#0F172A] group-hover:text-[#004AC6] transition-colors'>Video Lessons</h3>
               <p className='mt-3 text-sm leading-6 text-[#475569] max-w-md'>
                 Access 1000+ high-quality video tutorials covering Physics, Chemistry, Biology, and Math by expert teachers.
               </p>
@@ -83,32 +84,32 @@ const Home = () => {
                 <polygon points="40,30 70,50 40,70" fill="white" />
               </svg>
             </div>
-          </div>
+          </Link>
 
           {/* Past Papers */}
-          <div className='rounded-[28px] bg-[#F1F3FF] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.03)] md:col-span-1 flex flex-col justify-between min-h-[280px]'>
+          <Link to="/pastpapers" className='rounded-[28px] bg-[#F1F3FF] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.03)] md:col-span-1 flex flex-col justify-between min-h-[280px] hover:shadow-xl transition-all cursor-pointer group'>
             <div>
               <div className='flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D1FAE5] text-[#065F46]'>
                 <FileText size={24} />
               </div>
-              <h3 className='mt-6 text-2xl font-semibold text-[#0F172A]'>Past Papers</h3>
+              <h3 className='mt-6 text-2xl font-semibold text-[#0F172A] group-hover:text-[#065F46] transition-colors'>Past Papers</h3>
               <p className='mt-3 text-sm leading-6 text-[#475569]'>
                 Master the exam pattern with over 500+ structured and MCQ past papers from 2000-2023.
               </p>
             </div>
             <div className='mt-6 flex items-center justify-between'>
               <span className='text-xl font-bold text-[#065F46]'>500+ Papers</span>
-              <ArrowUpRight size={24} className='text-[#065F46] font-bold' />
+              <ArrowUpRight size={24} className='text-[#065F46] font-bold group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform' />
             </div>
-          </div>
+          </Link>
 
           {/* Revision Notes */}
-          <div className='rounded-[28px] bg-white p-8 shadow-[0_20px_60px_rgba(0,0,0,0.05)] md:col-span-1 border-t-4 border-[#7C3AED] flex flex-col justify-between min-h-[280px]'>
+          <Link to="/revision" className='rounded-[28px] bg-white p-8 shadow-[0_20px_60px_rgba(0,0,0,0.05)] md:col-span-1 border-t-4 border-[#7C3AED] flex flex-col justify-between min-h-[280px] hover:shadow-xl transition-all cursor-pointer group'>
             <div>
               <div className='flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFEDD5] text-[#D97706]'>
                 <Notebook size={24} />
               </div>
-              <h3 className='mt-6 text-2xl font-semibold text-[#0F172A]'>Revision Notes</h3>
+              <h3 className='mt-6 text-2xl font-semibold text-[#0F172A] group-hover:text-[#7C3AED] transition-colors'>Revision Notes</h3>
               <p className='mt-3 text-sm leading-6 text-[#475569]'>
                 Concise, curriculum-aligned 25 sets of revision modules for last-minute study sessions.
               </p>
@@ -116,7 +117,7 @@ const Home = () => {
             <div className='mt-6'>
               <span className='text-xl font-bold text-[#B45309]'>25 Key Sets</span>
             </div>
-          </div>
+          </Link>
 
           {/* Mock Exams */}
           <div className='rounded-[28px] bg-[#1E293B] p-8 text-white shadow-[0_20px_60px_rgba(0,0,0,0.15)] md:col-span-2 flex flex-col justify-between min-h-[280px] relative overflow-hidden'>
@@ -132,9 +133,9 @@ const Home = () => {
                   </p>
                 </div>
                 <div className='mt-6'>
-                  <button className='rounded-xl bg-[#004AC6] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#003A9E]'>
+                  <Link to="/mcq-exam" className='inline-block rounded-xl bg-[#004AC6] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#003A9E]'>
                     Launch Exam Simulator
-                  </button>
+                  </Link>
                 </div>
               </div>
               <div className='md:col-span-5 flex flex-col gap-4 w-full'>
@@ -158,16 +159,16 @@ const Home = () => {
         </div>
       </div>
       <div className='container flex flex-col justify-normal items-center mx-auto mb-10'>
-        <div className='bg-[#2563EB] text-center flex flex-col w-[800px] items-center justify-center rounded-[28px] px-6 py-8'>
+        <div className='bg-[#2563EB] text-center flex flex-col w-[800px] max-w-full items-center justify-center rounded-[28px] px-6 py-8'>
           <h2 className='text-white text-[48px] font-semibold'>Ready to Ace Your Exams?</h2>
           <p className='text-white'>Join thousands of Sri Lankan students who are transforming their study habits with Learn Steer.</p>
-          <div className='flex gap-4 mt-10'>
-            <button className='rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#004AC6] transition hover:bg-[#004AC6] hover:text-white'>
+          <div className='flex gap-4 mt-10 flex-wrap justify-center'>
+            <Link to="/register" className='rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#004AC6] transition hover:bg-[#004AC6] hover:text-white'>
               Create Free Account
-            </button>
-            <button className='rounded-xl border border-white px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#004AC6] hover:text-white'>
+            </Link>
+            <Link to="/subjectlist" className='rounded-xl border border-white px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#004AC6] hover:text-white'>
               Explore Subjects
-            </button>
+            </Link>
           </div>
         </div>
       </div>

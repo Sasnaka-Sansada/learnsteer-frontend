@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Clock, Loader, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
@@ -9,7 +9,7 @@ import { InlineMath, BlockMath } from 'react-katex';
 
 const LatexText = ({ text, className }) => {
     if (!text) return null;
-    const parts = text.split(/(\$\$[^\$]+\$\$|\$[^\$]+\$)/g);
+    const parts = text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
     return (
         <span className={className}>
             {parts.map((part, index) => {
@@ -104,7 +104,7 @@ const ExamInterface = () => {
         if (!loading && questions.length > 0 && timeLeft === 0 && !isSubmitting) {
             handleSubmitExam(true); // Pass true to indicate an automatic submission
         }
-    }, [timeLeft, loading, questions.length, isSubmitting]);
+    }, [timeLeft, loading, questions.length, isSubmitting, handleSubmitExam]);
 
     const formatTime = (seconds) => {
         const m = Math.floor(seconds / 60);
@@ -118,7 +118,7 @@ const ExamInterface = () => {
     };
 
     // --- UPDATED SUBMIT LOGIC ---
-    const handleSubmitExam = async (isAutoSubmit = false) => {
+    const handleSubmitExam = useCallback(async (isAutoSubmit = false) => {
         if (isSubmitting) return; // Prevent duplicate clicks
 
         if (isAutoSubmit !== true) {
@@ -175,14 +175,14 @@ const ExamInterface = () => {
             alert("Failed to submit exam. Please check your connection.");
             setIsSubmitting(false); // Unlock so they can try again if it was a network error
         }
-    };
+    }, [isSubmitting, examId, startedAt, answers, questions, navigate]);
 
     // --- RANGE TABS LOGIC ---
     useEffect(() => {
         const newRangeStart = Math.floor(currentQIndex / 10) * 10;
         if (newRangeStart !== rangeStart) setRangeStart(newRangeStart);
         if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
-    }, [currentQIndex]);
+    }, [currentQIndex, rangeStart]);
 
     if (loading) return <div className="h-screen flex items-center justify-center"><Loader className="animate-spin text-sky-600" size={40}/></div>;
     if (error) return <div className="h-screen flex flex-col items-center justify-center text-red-500"><AlertCircle size={48} className="mb-4"/><p>{error}</p><button onClick={() => navigate('/dashboard')} className="mt-4 text-sky-600 underline">Go Back</button></div>;
