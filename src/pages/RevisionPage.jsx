@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import SideBarLayout from "../components/SideBarLayout";
 import {
@@ -452,23 +452,23 @@ export default function RevisionPage() {
               <h3 className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2">
                 Quick Actions
               </h3>
-              <button id="start-daily-quiz-btn" className="w-full flex items-center gap-3 bg-[#0B56D2] hover:bg-[#094bc3] text-white py-2.5 px-3.5 rounded-xl transition-all duration-200 text-[13px] font-bold shadow-md shadow-blue-500/20 hover:shadow-lg group">
+              <Link to="/mcq-exam" id="start-daily-quiz-btn" className="w-full flex items-center gap-3 bg-[#0B56D2] hover:bg-[#094bc3] text-white py-2.5 px-3.5 rounded-xl transition-all duration-200 text-[13px] font-bold shadow-md shadow-blue-500/20 hover:shadow-lg group">
                 <Zap size={15} className="fill-white flex-shrink-0" />
                 <span className="flex-1 text-left">Start Daily Quiz</span>
                 <ArrowRight size={14} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-              <button id="download-notes-btn" className="w-full flex items-center gap-3 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-3.5 rounded-xl transition-all duration-200 text-[13px] font-semibold">
+              </Link>
+              <button id="download-notes-btn" onClick={() => alert("Downloading Biology Short Notes Pack (PDF)...")} className="w-full flex items-center gap-3 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-3.5 rounded-xl transition-all duration-200 text-[13px] font-semibold cursor-pointer">
                 <Download size={15} className="text-slate-500 flex-shrink-0" />
                 <div className="flex-1 text-left">
                   <p className="text-[13px] font-semibold">Download All Short Notes</p>
                   <p className="text-[10px] text-slate-400">52.4 MB</p>
                 </div>
               </button>
-              <button id="exam-tips-btn" className="w-full flex items-center gap-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 py-2.5 px-3.5 rounded-xl transition-all duration-200 text-[13px] font-semibold group">
+              <Link to="/lessonview" id="exam-tips-btn" className="w-full flex items-center gap-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 py-2.5 px-3.5 rounded-xl transition-all duration-200 text-[13px] font-semibold group">
                 <Lightbulb size={15} className="text-amber-500 flex-shrink-0" />
                 <span className="flex-1 text-left">Exam Tips Spotlight</span>
                 <ArrowRight size={14} className="text-amber-400 group-hover:translate-x-0.5 transition-transform" />
-              </button>
+              </Link>
             </div>
 
             {/* Premium Upgrade Banner */}

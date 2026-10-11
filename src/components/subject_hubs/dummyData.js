@@ -29,7 +29,7 @@ const modules = [
     title: "Practical Module",
     desc: "Video demonstrations & step- by-step model answers for all laboratory practicals.",
     btntxt: "Start Learning",
-    url: "#",
+    url: "/lessonlist",
     color: "#059669",
   },
   {
@@ -58,7 +58,7 @@ const modules = [
     title: "Settings",
     desc: "Configure application preferences.",
     btntxt: "Open Settings",
-    url: "#",
+    url: "/profile",
     color: "#004AC6",
   },
 ];

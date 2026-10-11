@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Clock, ChevronRight, Atom, LogOut, Loader, WifiOff } from 'lucide-react';
+import { Clock, ChevronRight, Atom, Loader } from 'lucide-react';
 import { api } from '../services/api';
 
 const StudentDashboard = () => {
@@ -14,7 +14,6 @@ const StudentDashboard = () => {
             try {
                 // Direct API call - No timeouts, No mock data
                 const data = await api.getQuizzes(1, 100);
-                console.log("API RESPONSE:", data); // Check console to see real data
 
                 // Handle different response structures
                 let quizList = [];
@@ -34,6 +33,7 @@ const StudentDashboard = () => {
                     localStorage.removeItem('sasnaka_token');
                     navigate('/login');
                 } else {
+                    setError(err.message || 'Failed to load quizzes');
                     setExams([]);
                 }
             } finally {
@@ -42,14 +42,7 @@ const StudentDashboard = () => {
         };
 
         fetchQuizzes();
-    }, []);
-
-    const handleLogout = () => {
-        if (window.confirm("Are you sure you want to log out?")) {
-            localStorage.removeItem('sasnaka_token');
-            navigate('/');
-        }
-    };
+    }, [navigate]);
 
     const handleStartExam = (examId) => {
         // Navigate to the Exam Interface with the REAL ID
@@ -76,37 +69,7 @@ const StudentDashboard = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-
-            {/* HEADER */}
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
-                <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        {/* REPLACED THE "S" DIV WITH AN IMAGE */}
-                        <img
-                            src="/sasnaka_favicon.png"
-                            alt="SME Logo"
-                            className="w-8 h-8 object-contain rounded-lg shadow-sm"
-                        />
-                        <h1 className="font-bold text-lg tracking-tight text-slate-800">
-                            SME<span className="text-sasnaka-primary"> Quiz Platform</span>
-                        </h1>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <div className="hidden md:block text-right">
-                            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Student Mode</div>
-                        </div>
-                        <div className="w-10 h-10 bg-slate-200 rounded-full border-2 border-white shadow-sm overflow-hidden">
-                            <img src={`https://api.dicebear.com/7.x/initials/svg?seed=Student`} alt="Profile" />
-                        </div>
-                        <button onClick={handleLogout} className="ml-2 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all">
-                            <LogOut size={20} />
-                        </button>
-                    </div>
-                </div>
-            </header>
-
+        <div className="font-sans text-slate-900">
             {/* MAIN CONTENT */}
             <main className="max-w-7xl mx-auto px-4 py-8">
                 <div className="bg-gradient-to-r from-sky-600 to-sasnaka-primary rounded-2xl p-6 md:p-10 text-white shadow-lg mb-10">

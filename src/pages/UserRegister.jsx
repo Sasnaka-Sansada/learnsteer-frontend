@@ -321,9 +321,9 @@ const UserRegister = () => {
                   />
                   <label htmlFor="register-terms" className="text-sm text-slate-600 cursor-pointer">
                     I agree to the{' '}
-                    <a href="#" className="text-[#0B56D2] hover:underline font-medium">Terms of Service</a>{' '}
+                    <Link to="/terms" className="text-[#0B56D2] hover:underline font-medium">Terms of Service</Link>{' '}
                     and{' '}
-                    <a href="#" className="text-[#0B56D2] hover:underline font-medium">Privacy Policy</a>.
+                    <Link to="/privacy" className="text-[#0B56D2] hover:underline font-medium">Privacy Policy</Link>.
                   </label>
                 </div>
                 {errors.terms && (

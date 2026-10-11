@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import CircularProgress from "./CircularProgress";
 
 function ProgressCard({ lesTotal, lesComplete, lesTime }) {
@@ -26,7 +27,7 @@ function ProgressCard({ lesTotal, lesComplete, lesTime }) {
         <ProgressItem name="Study Time" value={lesTime} />
       </div>
       <div>
-        <DetailedStatViewButton text="View Detailed Stats" />
+        <DetailedStatViewButton text="View Detailed Stats" link="/progress" />
       </div>
     </div>
   );
@@ -49,12 +50,12 @@ function ProgressItem({ name, value }) {
 }
 function DetailedStatViewButton({ text, link }) {
   return (
-    <a
-      href={{ link }}
-      className="block rounded-lg border-2 pt-2 pb-2 text-center text-black border-[#004AC6]"
+    <Link
+      to={typeof link === 'string' && link ? link : '/progress'}
+      className="block rounded-lg border-2 pt-2 pb-2 text-center text-black border-[#004AC6] hover:bg-blue-50 transition-colors font-medium"
     >
       {text}
-    </a>
+    </Link>
   );
 }
 export default ProgressCard;

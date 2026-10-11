@@ -270,7 +270,7 @@ const ProgressAchievementsDashboard = () => {
 
           {/* Bar Chart Container */}
           <div className="flex items-end justify-between h-64 px-4 pt-8 border-b border-slate-100 relative">
-            {activeChartData.map((data, index) => (
+            {activeChartData.map((data) => (
               <div key={data.label} className="flex flex-col items-center flex-1 group">
                 <div className="w-full max-w-[48px] flex flex-col justify-end h-48 relative">
                   

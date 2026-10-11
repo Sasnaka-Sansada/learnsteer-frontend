@@ -566,12 +566,20 @@ export default function MCQExamRoom() {
               </p>
             </div>
 
-            <button
-              onClick={() => navigate('/pastpapers')}
-              className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold py-4 px-6 rounded-xl transition-all shadow-md hover:shadow-lg"
-            >
-              Back to Past Papers
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 w-full">
+              <button
+                onClick={() => navigate('/exam-results')}
+                className="flex-1 bg-[#0B56D2] hover:bg-[#094bc3] text-white font-extrabold py-3.5 px-5 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
+              >
+                View Detailed Results & Review
+              </button>
+              <button
+                onClick={() => navigate('/pastpapers')}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-3.5 px-5 rounded-xl transition-all cursor-pointer"
+              >
+                Back to Past Papers
+              </button>
+            </div>
           </div>
         </div>
       )}

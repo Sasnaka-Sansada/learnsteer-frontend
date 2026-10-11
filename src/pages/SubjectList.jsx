@@ -1,7 +1,6 @@
-﻿import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import SideBarLayout from '../components/SideBarLayout';
-import { subjects } from '../data/subjectData'
+import { subjects } from '../data/subjectData';
 import { Link } from 'react-router-dom';
 import {
   Trophy,
@@ -84,9 +83,9 @@ const MotivationalBanner = () => (
       <p className="text-blue-100 text-[13px] leading-relaxed">
         Keep pushing! You've completed 5 lessons this week. You're currently on a 12-day streak.
       </p>
-      <button className="mt-1 self-start bg-white text-[#0B56D2] hover:bg-blue-50 font-bold text-[13px] px-5 py-2.5 rounded-full shadow-md shadow-blue-900/20 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]">
+      <Link to="/mock-exams" className="mt-1 self-start bg-white text-[#0B56D2] hover:bg-blue-50 font-bold text-[13px] px-5 py-2.5 rounded-full shadow-md shadow-blue-900/20 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]">
         View Study Planner
-      </button>
+      </Link>
     </div>
 
     {/* Right: Decorative illustration */}

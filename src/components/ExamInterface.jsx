@@ -9,7 +9,7 @@ import { InlineMath, BlockMath } from 'react-katex';
 
 const LatexText = ({ text, className }) => {
     if (!text) return null;
-    const parts = text.split(/(\$\$[^\$]+\$\$|\$[^\$]+\$)/g);
+    const parts = text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
     return (
         <span className={className}>
             {parts.map((part, index) => {
