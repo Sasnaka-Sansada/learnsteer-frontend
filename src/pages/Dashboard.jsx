@@ -6,7 +6,10 @@ import {
   FaArrowRight, 
   FaGraduationCap,
   FaRightFromBracket,
-  FaChartBar 
+  FaChartBar,
+  FaTrophy,
+  FaFire,
+  FaBell
 } from "react-icons/fa6";
 import Navbar_2 from "../components/Navbar_2";
 import SideBarLayout from "../components/SideBarLayout";
