@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, TrendingUp, Award, BookOpen, BarChart3 } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, TrendingUp, Award, BookOpen, BarChart3, AlertCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import studentsImg from '../assets/images/students-register.png';
 import Footer_2 from '../components/Footer_2';
+import { api } from '../services/api';
 
 const UserRegister = () => {
   const navigate = useNavigate();
@@ -17,12 +18,12 @@ const UserRegister = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear error when user starts typing
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -36,24 +37,44 @@ const UserRegister = () => {
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Invalid email address';
     if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
     if (!formData.password) newErrors.password = 'Password is required';
-    else if (formData.password.length < 8) newErrors.password = 'Must be at least 8 characters long';
+    else if (formData.password.length < 6) newErrors.password = 'Must be at least 6 characters long';
     if (!agreedToTerms) newErrors.terms = 'You must agree to the terms';
     return newErrors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setServerError('');
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
     setIsLoading(true);
-    // TODO: Connect to register API endpoint
-    setTimeout(() => {
-      setIsLoading(false);
+
+    try {
+      await api.register(formData);
+      
+      // Auto-login after successful registration
+      try {
+        const loginRes = await api.login(formData.email, formData.password);
+        const token = loginRes.token || loginRes.access_token;
+        if (token) {
+          localStorage.setItem('sasnaka_token', token);
+          navigate('/dash');
+          return;
+        }
+      } catch (loginErr) {
+        console.warn("Auto-login post registration notice:", loginErr);
+      }
+
       navigate('/login');
-    }, 1500);
+    } catch (err) {
+      console.error("Registration error:", err);
+      setServerError(err.message || 'Registration failed. Please check details or try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const features = [
@@ -152,6 +173,13 @@ const UserRegister = () => {
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-8">
                 Create Account
               </h2>
+
+              {serverError && (
+                <div className="mb-5 p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-3 text-rose-700 text-xs font-semibold">
+                  <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+                  <span>{serverError}</span>
+                </div>
+              )}
 
               <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
                 {/* First & Last Name Row */}
@@ -293,9 +321,9 @@ const UserRegister = () => {
                   />
                   <label htmlFor="register-terms" className="text-sm text-slate-600 cursor-pointer">
                     I agree to the{' '}
-                    <a href="#" className="text-[#0B56D2] hover:underline font-medium">Terms of Service</a>{' '}
+                    <Link to="/terms" className="text-[#0B56D2] hover:underline font-medium">Terms of Service</Link>{' '}
                     and{' '}
-                    <a href="#" className="text-[#0B56D2] hover:underline font-medium">Privacy Policy</a>.
+                    <Link to="/privacy" className="text-[#0B56D2] hover:underline font-medium">Privacy Policy</Link>.
                   </label>
                 </div>
                 {errors.terms && (

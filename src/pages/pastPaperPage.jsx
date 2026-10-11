@@ -353,32 +353,30 @@ export default function PastPaperPage() {
                       {/* Bottom Section: Buttons */}
                       <div className="flex gap-2.5 mt-5">
                         {card.attempted ? (
-                          card.id === 1 ? (
-                            <>
-                              <Link to="/mcq-exam" className="flex-grow flex items-center justify-center bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 text-[12px] font-extrabold py-2.5 rounded-xl transition-all duration-200">
-                                Retake Exam
-                              </Link>
-                              <Link to="/mcq-exam" className="flex-grow bg-[#015C3E] hover:bg-[#014730] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200">
-                                <Eye size={14} />
-                                Review
-                              </Link>
-                            </>
-                          ) : (
-                            <>
-                              <button className="flex-1 bg-[#0B56D2] hover:bg-[#094bc3] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm">
-                                <RotateCcw size={14} />
-                                Retake
-                              </button>
-                              <button className="flex-1 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 text-[12px] font-extrabold py-2.5 rounded-xl transition-all duration-200">
-                                Review
-                              </button>
-                            </>
-                          )
+                          <>
+                            <Link
+                              to="/mcq-exam"
+                              className="flex-1 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200"
+                            >
+                              <RotateCcw size={13} />
+                              Retake
+                            </Link>
+                            <Link
+                              to="/exam-results"
+                              className="flex-1 bg-[#015C3E] hover:bg-[#014730] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200"
+                            >
+                              <Eye size={14} />
+                              Review
+                            </Link>
+                          </>
                         ) : (
-                          <button className="w-full bg-[#0B56D2] hover:bg-[#094bc3] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm shadow-blue-500/10">
+                          <Link
+                            to="/mcq-exam"
+                            className="w-full bg-[#0B56D2] hover:bg-[#094bc3] text-white text-[12px] font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm shadow-blue-500/10"
+                          >
                             <Play size={12} className="fill-white" />
                             Start Exam
-                          </button>
+                          </Link>
                         )}
                       </div>
                     </div>

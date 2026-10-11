@@ -141,9 +141,9 @@ const MotivationalBanner = ({ streakDays = 12, lessonsThisWeek = 5 }) => (
         You've completed {lessonsThisWeek} lessons this week — a {streakDays}
         -day streak.
       </p>
-      <button className="mt-1 self-start inline-flex items-center gap-2 bg-white text-brand-ink font-bold text-[13px] px-5 py-2.5 rounded-full shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 transition-all">
+      <Link to="/mock-exams" className="mt-1 self-start inline-flex items-center gap-2 bg-white text-brand-ink font-bold text-[13px] px-5 py-2.5 rounded-full shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 transition-all">
         View study planner
-      </button>
+      </Link>
     </div>
 
     <div className="relative z-10 flex-shrink-0 w-22 h-22 rounded-[13px] bg-white/[0.08] flex items-center justify-center">
