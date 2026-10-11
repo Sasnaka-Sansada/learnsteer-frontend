@@ -1,8 +1,9 @@
 import LessonCard from "./LessonCard";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 
 function UnitCard({ uniNum, uniName, uniProgress, lessons, uniColor }) {
+  const { subjectId } = useParams();
   return (
     <div className="text-brand-navy">
       <details
@@ -34,9 +35,11 @@ function UnitCard({ uniNum, uniName, uniProgress, lessons, uniColor }) {
         </summary>
 
         <div className="lesson-card-container p-6 pt-2 bg-success-bg">
-          <Link to="/lessonview" className="lesson-card-link">
+          
             <div className="lesson-cards flex gap-3 flex-col">
               {lessons.map((lesson) => (
+               
+                <Link to={`/subjecthub/${subjectId}/lessonlist/lessonView/${lesson.id}`}>
                 <LessonCard
                   key={lesson.lesson_number}
                   lesNumber={lesson.lesson_number}
@@ -47,9 +50,10 @@ function UnitCard({ uniNum, uniName, uniProgress, lessons, uniColor }) {
                   lesStatText={lesson.status_text}
                   progressPct={lesson.progress_pct}
                 />
+                </Link>
               ))}
             </div>
-          </Link>
+        
         </div>
       </details>
     </div>

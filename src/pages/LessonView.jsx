@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import SideBarLayout from '../components/SideBarLayout';
+import { api } from '../services/api';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import {
   ChevronRight,
   Play,
@@ -14,18 +18,18 @@ import {
 } from 'lucide-react';
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
-const lessonData = {
-  title: 'Cell Division: Mitosis',
-  unit: 'Unit 01: Cell Biology',
-  instructor: 'Dr. S. Perera',
-  videoUrl: 'https://www.youtube.com/embed/fJfTDc3WzQ8?si=RiUL7S5QrngP6anM',
-};
+// const lessondata = {
+//   title: 'Cell Division: Mitosis',
+//   unit: 'Unit 01: Cell Biology',
+//   instructor: 'Dr. S. Perera',
+//   videoUrl: 'https://www.youtube.com/embed/fJfTDc3WzQ8?si=RiUL7S5QrngP6anM',
+// };
 
-const resources = [
-  { id: 1, title: 'Mitosis Diagram Pack', size: '4.2 MB', type: 'PDF', color: 'from-red-500 to-rose-600' },
-  { id: 2, title: 'Full Unit Notes', size: '1.11 MB', type: 'DOCX', color: 'from-blue-500 to-indigo-600' },
-  { id: 3, title: 'Practice MCQ Set', size: '389 KB', type: 'PDF', color: 'from-emerald-500 to-teal-600' },
-];
+// const resources = [
+//   { id: 1, title: 'Mitosis Diagram Pack', size: '4.2 MB', type: 'PDF', color: 'from-red-500 to-rose-600' },
+//   { id: 2, title: 'Full Unit Notes', size: '1.11 MB', type: 'DOCX', color: 'from-blue-500 to-indigo-600' },
+//   { id: 3, title: 'Practice MCQ Set', size: '389 KB', type: 'PDF', color: 'from-emerald-500 to-teal-600' },
+// ];
 
 const nextLesson = {
   title: 'Cytoplasmic Organelles & Functions',
@@ -41,41 +45,41 @@ const unitProgress = {
   tip: 'Keep going! Focus on this unit to complete the Cell Biology unit by Sunday.',
 };
 
-const lessonNotes = [
-  {
-    id: 1,
-    title: 'Introduction to Mitosis',
-    content:
-      'Mitosis is part of the cell cycle in which replicated chromosomes are separated into two new nuclei. Cell division gives rise to genetically identical cells in which the total number of chromosomes is maintained. Therefore, mitosis is also known as equational division.',
-    type: 'text',
-  },
-  {
-    id: 2,
-    title: 'Phase 1: Interphase',
-    content: 'Before entering mitosis, a cell spends a period of its growth under interphase. It undergoes three phases while in Interphase:',
-    type: 'phase',
-    subPoints: [
-      { label: 'G1 Phase:', desc: 'Period before the synthesis of DNA.' },
-      { label: 'S Phase: Synthesis phase:', desc: 'DNA replication occurs.' },
-      { label: 'G2 Phase:', desc: 'Preparation for cell division.' },
-    ],
-    showImage: true,
-  },
-  {
-    id: 3,
-    title: 'Phase 2: Prophase',
-    content:
-      'Prophase is the first stage of mitosis. The nuclear envelope disappears, and the chromatin condenses into chromosomes. Centrioles move to opposite poles and the spindle fibres begin to form.',
-    type: 'phase',
-  },
-  {
-    id: 4,
-    title: 'Exam Tip',
-    content:
-      'Focus on the condensation of chromatin into visible chromosomes as a key identifier for Prophase in MCQ questions.',
-    type: 'tip',
-  },
-];
+// const lessonNotes = [
+//   {
+//     id: 1,
+//     title: 'Introduction to Mitosis',
+//     content:
+//       'Mitosis is part of the cell cycle in which replicated chromosomes are separated into two new nuclei. Cell division gives rise to genetically identical cells in which the total number of chromosomes is maintained. Therefore, mitosis is also known as equational division.',
+//     type: 'text',
+//   },
+//   {
+//     id: 2,
+//     title: 'Phase 1: Interphase',
+//     content: 'Before entering mitosis, a cell spends a period of its growth under interphase. It undergoes three phases while in Interphase:',
+//     type: 'phase',
+//     subPoints: [
+//       { label: 'G1 Phase:', desc: 'Period before the synthesis of DNA.' },
+//       { label: 'S Phase: Synthesis phase:', desc: 'DNA replication occurs.' },
+//       { label: 'G2 Phase:', desc: 'Preparation for cell division.' },
+//     ],
+//     showImage: true,
+//   },
+//   {
+//     id: 3,
+//     title: 'Phase 2: Prophase',
+//     content:
+//       'Prophase is the first stage of mitosis. The nuclear envelope disappears, and the chromatin condenses into chromosomes. Centrioles move to opposite poles and the spindle fibres begin to form.',
+//     type: 'phase',
+//   },
+//   {
+//     id: 4,
+//     title: 'Exam Tip',
+//     content:
+//       'Focus on the condensation of chromatin into visible chromosomes as a key identifier for Prophase in MCQ questions.',
+//     type: 'tip',
+//   },
+// ];
 
 const qaData = [
   {
@@ -108,13 +112,24 @@ const ResourceItem = ({ resource }) => (
     </div>
     <div className="flex-1 min-w-0">
       <p className="text-[12px] font-semibold text-slate-800 truncate">{resource.title}</p>
-      <p className="text-[10px] text-slate-400">{resource.type} • {resource.size}</p>
+      <p className="text-[10px] text-slate-400">{resource.file_type} • {resource.file_size}</p>
     </div>
     <button className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-100 flex items-center justify-center text-slate-400 hover:text-blue-600 transition-all duration-200 opacity-0 group-hover:opacity-100">
-      <Download size={13} />
+      <a href={resource.file_url}><Download size={13} /></a>
     </button>
   </div>
 );
+
+const FormatMarkdown =({text}) => {
+
+  return (
+    <ReactMarkdown
+       remarkPlugins={[remarkMath]} 
+        rehypePlugins={[rehypeKatex]}>
+        {text}
+       </ReactMarkdown>
+  )
+}
 
 // ─── Note Section ─────────────────────────────────────────────────────────────
 const NoteSection = ({ note }) => {
@@ -136,8 +151,12 @@ const NoteSection = ({ note }) => {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-[15px] font-bold text-slate-800">{note.title}</h3>
-      <p className="text-[13px] text-slate-600 leading-relaxed">{note.content}</p>
+      <h3 className="text-[15px] font-bold text-slate-800"><FormatMarkdown text={note.title}/></h3>
+       <p className="text-[13px] text-slate-600 leading-relaxed">
+      
+        <FormatMarkdown text={note.content_markdown}/>
+      
+      </p>
       {note.subPoints && (
         <div className="flex gap-4 mt-3">
           <div className="flex-1 bg-slate-50 rounded-xl p-4 space-y-2.5 border border-slate-100">
@@ -174,7 +193,42 @@ const TABS = [
 export default function LessonView() {
   const [activeTab, setActiveTab] = useState('notes');
   const [isCompleted, setIsCompleted] = useState(false);
+  const [lessondata,setlessondata] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [resources,setResources] = useState([]);
+  const [lessonNotes,setLessonNotes] = useState([]);
+  // const [TABS,setTABS] = useState([]);
+  const { lessonId } = useParams();
 
+  useEffect(() => {
+    const fetchLessonView = async ()=> {
+      setIsLoading(true);
+     try {
+       const result = await api.lessonView(lessonId);
+      console.log(result.data);
+      const data = result.data;
+      setlessondata(data);
+      setResources(data.resources)
+      setLessonNotes(data.notes);
+     } catch (error) {
+      console.error("Error Fetching Lesson View",error);
+     } finally {
+      setIsLoading(false);
+     }
+    }
+    if(lessonId) {
+      fetchLessonView();
+    }
+    console.log(lessondata)
+  },[lessonId])
+
+  if(isLoading){
+    return (
+      <div>
+        <p>Loading Lesson view Please Wait</p>
+      </div>
+    )
+  }
   return (
     <SideBarLayout>
       <div className="min-h-screen font-sans">
@@ -200,8 +254,8 @@ export default function LessonView() {
             <div className="relative bg-black rounded-2xl overflow-hidden shadow-2xl aspect-video">
               <iframe
                 className="w-full h-full"
-                src={lessonData.videoUrl}
-                title={lessonData.title}
+                src={lessondata?.video_url}
+                title={lessondata?.title}
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
@@ -213,12 +267,12 @@ export default function LessonView() {
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div>
                 <h1 className="text-[1.4rem] font-extrabold text-slate-900 leading-tight">
-                  Lesson 3: Cell Division: Mitosis
+                  {lessondata.title}
                 </h1>
                 <div className="flex items-center gap-2 mt-1.5 text-[12px] text-slate-500 flex-wrap">
-                  <span className="font-medium">{lessonData.unit}</span>
+                  <span className="font-medium">{lessondata.unit_name}</span>
                   <span className="w-1 h-1 bg-slate-300 rounded-full inline-block" />
-                  <span>Instructor: {lessonData.instructor}</span>
+                  <span>Instructor: {lessondata.instructor}</span>
                 </div>
               </div>
               <button
@@ -238,7 +292,7 @@ export default function LessonView() {
             <div className="border-b border-slate-200">
               <div className="flex gap-0 overflow-x-auto">
                 {TABS.map((tab) => {
-                  const Icon = tab.icon;
+                  const Icon = tab?.icon;
                   return (
                     <button
                       key={tab.id}
@@ -352,10 +406,10 @@ export default function LessonView() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-bold text-slate-800 truncate">{r.title}</p>
-                        <p className="text-[11px] text-slate-400">{r.type} • {r.size}</p>
+                        <p className="text-[11px] text-slate-400">{r.file_type} • {r.file_size}</p>
                       </div>
                       <button className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-100 text-slate-500 hover:text-blue-700 rounded-lg text-[11px] font-semibold transition-all duration-200">
-                        <Download size={12} /> Download
+                       <a href={r.file_url} className='flex gap-2 items-center'> <Download size={12} /> Download</a>
                       </button>
                     </div>
                   ))}

@@ -56,7 +56,7 @@ function App() {
                 <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
                 <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
-                <Route path="/lessonview" element={<LessonView />} />
+                <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<LessonView />} />
                 <Route path="/revision" element={<RevisionPage />} />
                 <Route path="/pastpapers" element={<PastPaperPage />} />
                 <Route path="/mcq-exam" element={<MCQExamRoom />} />

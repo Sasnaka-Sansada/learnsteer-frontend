@@ -92,6 +92,17 @@ export const api = {
         return handleResponse(response)
     },
 
+    // 8. Get lessonById for lessonView Page
+    lessonView: async(id) => {
+        const response = await fetch(`${BASE_URL}/lessons/${id}`,{
+            method: 'GET',
+            headers: getHeaders(),
+        })
+
+        return handleResponse(response)
+    }
+
+
 
 
 };
