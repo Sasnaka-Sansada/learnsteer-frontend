@@ -15,6 +15,7 @@ import {
   FileText,
   Download,
   Star,
+  ThumbsUp
 } from 'lucide-react';
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
@@ -81,28 +82,28 @@ const unitProgress = {
 //   },
 // ];
 
-const qaData = [
-  {
-    id: 1,
-    user: 'Amal P.',
-    avatar: 'AP',
-    question: 'What is the difference between mitosis and meiosis?',
-    answer:
-      'Mitosis produces two identical diploid cells, while meiosis produces four genetically unique haploid cells. Mitosis is for growth and repair, meiosis is for sexual reproduction.',
-    time: '2 days ago',
-    likes: 12,
-  },
-  {
-    id: 2,
-    user: 'Nadeesha K.',
-    avatar: 'NK',
-    question: 'Does cytokinesis always follow mitosis?',
-    answer:
-      'In most cells, yes. However, in some organisms like certain fungi and during early embryonic development, nuclear division can occur without cell division (cytokinesis).',
-    time: '1 week ago',
-    likes: 8,
-  },
-];
+// const qaData = [
+//   {
+//     id: 1,
+//     user: 'Amal P.',
+//     avatar: 'AP',
+//     question: 'What is the difference between mitosis and meiosis?',
+//     answer:
+//       'Mitosis produces two identical diploid cells, while meiosis produces four genetically unique haploid cells. Mitosis is for growth and repair, meiosis is for sexual reproduction.',
+//     time: '2 days ago',
+//     likes: 12,
+//   },
+//   {
+//     id: 2,
+//     user: 'Nadeesha K.',
+//     avatar: 'NK',
+//     question: 'Does cytokinesis always follow mitosis?',
+//     answer:
+//       'In most cells, yes. However, in some organisms like certain fungi and during early embryonic development, nuclear division can occur without cell division (cytokinesis).',
+//     time: '1 week ago',
+//     likes: 8,
+//   },
+// ];
 
 // ─── Resource Item ────────────────────────────────────────────────────────────
 const ResourceItem = ({ resource }) => (
@@ -197,6 +198,7 @@ export default function LessonView() {
   const [isLoading, setIsLoading] = useState(true);
   const [resources,setResources] = useState([]);
   const [lessonNotes,setLessonNotes] = useState([]);
+  const [qaData,setQaData] = useState([])
   // const [TABS,setTABS] = useState([]);
   const { lessonId } = useParams();
 
@@ -210,6 +212,7 @@ export default function LessonView() {
       setlessondata(data);
       setResources(data.resources)
       setLessonNotes(data.notes);
+      setQaData(data.qa)
      } catch (error) {
       console.error("Error Fetching Lesson View",error);
      } finally {
@@ -387,8 +390,8 @@ export default function LessonView() {
                         <p className="text-[12px] text-slate-700 leading-relaxed">{item.answer}</p>
                       </div>
                       <div className="ml-11 flex items-center gap-3">
-                        <button className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-blue-600 transition-colors">
-                          <Star size={12} /> {item.likes} Helpful
+                        <button className='flex items-center gap-2 text-[11px] text-slate-400 hover:text-blue-600 transition-colors'>
+                          <ThumbsUp size={12} /> {item.likes} finds Helpful
                         </button>
                       </div>
                     </div>
