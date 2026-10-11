@@ -32,12 +32,12 @@ import {
 //   { id: 3, title: 'Practice MCQ Set', size: '389 KB', type: 'PDF', color: 'from-emerald-500 to-teal-600' },
 // ];
 
-const nextLesson = {
-  title: "Cytoplasmic Organelles & Functions",
-  duration: "45 min",
-  resources: 8,
-  unit: "LESSON 4",
-};
+// const nextLesson = {
+//   title: "Cytoplasmic Organelles & Functions",
+//   duration: "45 min",
+//   resources: 8,
+//   unit: "LESSON 4",
+// };
 
 // const unitProgress = {
 //   percent: 45,
@@ -197,60 +197,118 @@ const NoteSection = ({ note }) => {
   );
 };
 
-const UnitProgressWidget = ({progress}) => {
+const UnitProgressWidget = ({ progress }) => {
   return (
     <>
-         {/* Unit Progress Widget */}
-            <div className="bg-gradient-to-br from-[#0B56D2] to-[#1a6cf0] rounded-2xl p-5 text-white shadow-lg shadow-blue-500/25">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-blue-200 mb-3">
-                Unit Progress
-              </h3>
+      {/* Unit Progress Widget */}
+      <div className="bg-gradient-to-br from-[#0B56D2] to-[#1a6cf0] rounded-2xl p-5 text-white shadow-lg shadow-blue-500/25">
+        <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-blue-200 mb-3">
+          Unit Progress
+        </h3>
 
-              {/* Circular Progress */}
-              <div className="flex items-center gap-4 mb-3">
-                <div className="relative w-16 h-16 flex-shrink-0">
-                  <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="26"
-                      fill="none"
-                      stroke="rgba(255,255,255,0.15)"
-                      strokeWidth="6"
-                    />
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="26"
-                      fill="none"
-                      stroke="white"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={`${2 * Math.PI * 26}`}
-                      strokeDashoffset={`${2 * Math.PI * 26 * (1 - progress.percentage / 100)}`}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-[14px] font-extrabold text-white">
-                      {progress.percentage}%
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-[22px] font-extrabold text-white leading-none">
-                    {progress.completed_lessons}/{progress.total_lessons}
-                  </p>
-                  <p className="text-[11px] text-blue-200 mt-0.5">Lessons</p>
-                </div>
-              </div>
-
-              <p className="text-[11px] text-blue-100 leading-relaxed">
-                {progress.tip}
-              </p>
+        {/* Circular Progress */}
+        <div className="flex items-center gap-4 mb-3">
+          <div className="relative w-16 h-16 flex-shrink-0">
+            <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+              <circle
+                cx="32"
+                cy="32"
+                r="26"
+                fill="none"
+                stroke="rgba(255,255,255,0.15)"
+                strokeWidth="6"
+              />
+              <circle
+                cx="32"
+                cy="32"
+                r="26"
+                fill="none"
+                stroke="white"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray={`${2 * Math.PI * 26}`}
+                strokeDashoffset={`${2 * Math.PI * 26 * (1 - progress.percentage / 100)}`}
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-[14px] font-extrabold text-white">
+                {progress.percentage}%
+              </span>
             </div>
+          </div>
+          <div>
+            <p className="text-[22px] font-extrabold text-white leading-none">
+              {progress.completed_lessons}/{progress.total_lessons}
+            </p>
+            <p className="text-[11px] text-blue-200 mt-0.5">Lessons</p>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-blue-100 leading-relaxed">
+          {progress.tip}
+        </p>
+      </div>
     </>
-  )
-}
+  );
+};
+const NextUpWidget = ({ next }) => {
+  return (
+    <>
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div className="flex items-center justify-between px-4 pt-4 pb-2">
+          <h3 className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">
+            Next Up
+          </h3>
+          <Link
+            to="/lessonlist"
+            className="text-[11px] text-[#0B56D2] font-semibold hover:underline"
+          >
+            View All
+          </Link>
+        </div>
+
+        <div className="mx-4 mb-4 rounded-xl overflow-hidden border border-slate-100 hover:border-blue-200 hover:shadow-md transition-all duration-200 cursor-pointer group">
+          {/* Thumbnail */}
+          <div className="relative h-28 bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-950 flex items-center justify-center overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,_rgba(16,185,129,0.3),_transparent_60%)]" />
+            <div className="text-center z-10">
+              <div className="text-4xl">🧬</div>
+            </div>
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
+                <Play
+                  size={14}
+                  className="text-slate-800 ml-0.5"
+                  fill="currentColor"
+                />
+              </div>
+            </div>
+            <div className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wide">
+              {next.unit}
+            </div>
+          </div>
+
+          {/* Info */}
+          <div className="p-3 bg-white">
+            <p className="text-[12px] font-bold text-slate-800 leading-snug mb-1.5">
+              {next.title}
+            </p>
+            <div className="flex items-center gap-3 text-[11px] text-slate-400">
+              <div className="flex items-center gap-1">
+                <Clock size={10} />
+                <span>{next.duration}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <BookOpen size={10} />
+                <span>{next.resources_count} Resources</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
 // The API supplies tab metadata; map its icon names to local Lucide components.
 const TAB_ICONS = { BookOpen, FileText, MessageSquare, Download };
@@ -266,6 +324,7 @@ export default function LessonView() {
   const [qaData, setQaData] = useState([]);
   const [TABS, setTABS] = useState([]);
   const [unitProgress, setUnitProgress] = useState(null);
+  const [nextLesson, setNextLesson] = useState(null);
   const { lessonId } = useParams();
 
   useEffect(() => {
@@ -274,7 +333,7 @@ export default function LessonView() {
       try {
         const result = await api.lessonView(lessonId);
         const data = result.data;
-        console.log(data)
+        console.log(data);
         setlessondata(data);
         setResources(Array.isArray(data.resources) ? data.resources : []);
         setLessonNotes(Array.isArray(data.notes) ? data.notes : []);
@@ -288,6 +347,7 @@ export default function LessonView() {
             : [],
         );
         setUnitProgress(data.unit_progress);
+        setNextLesson(data.next_up)
       } catch (error) {
         console.error("Error Fetching Lesson View", error);
       } finally {
@@ -563,64 +623,12 @@ export default function LessonView() {
             </div>
 
             {/* Next Up Widget */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-              <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                <h3 className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">
-                  Next Up
-                </h3>
-                <Link
-                  to="/lessonlist"
-                  className="text-[11px] text-[#0B56D2] font-semibold hover:underline"
-                >
-                  View All
-                </Link>
-              </div>
-
-              <div className="mx-4 mb-4 rounded-xl overflow-hidden border border-slate-100 hover:border-blue-200 hover:shadow-md transition-all duration-200 cursor-pointer group">
-                {/* Thumbnail */}
-                <div className="relative h-28 bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-950 flex items-center justify-center overflow-hidden">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,_rgba(16,185,129,0.3),_transparent_60%)]" />
-                  <div className="text-center z-10">
-                    <div className="text-4xl">🧬</div>
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
-                      <Play
-                        size={14}
-                        className="text-slate-800 ml-0.5"
-                        fill="currentColor"
-                      />
-                    </div>
-                  </div>
-                  <div className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wide">
-                    {nextLesson.unit}
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="p-3 bg-white">
-                  <p className="text-[12px] font-bold text-slate-800 leading-snug mb-1.5">
-                    {nextLesson.title}
-                  </p>
-                  <div className="flex items-center gap-3 text-[11px] text-slate-400">
-                    <div className="flex items-center gap-1">
-                      <Clock size={10} />
-                      <span>{nextLesson.duration}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <BookOpen size={10} />
-                      <span>{nextLesson.resources} Resources</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-                <UnitProgressWidget progress={unitProgress}/>
-       
+            
+            <NextUpWidget next={nextLesson}/>
+            <UnitProgressWidget progress={unitProgress} />
           </div>
         </div>
       </div>
     </SideBarLayout>
   );
 }
-
