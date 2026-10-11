@@ -183,12 +183,8 @@ const NoteSection = ({ note }) => {
 };
 
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
-const TABS = [
-  { id: 'notes', label: 'Lesson Notes', icon: BookOpen },
-  { id: 'annotated', label: 'Annotated Program', icon: FileText },
-  { id: 'qa', label: 'Q&A', count: 24, icon: MessageSquare },
-  { id: 'resources', label: 'Resources', icon: Download },
-];
+// The API supplies tab metadata; map its icon names to local Lucide components.
+const TAB_ICONS = { BookOpen, FileText, MessageSquare, Download };
 
 // ─── LessonView Page ──────────────────────────────────────────────────────────
 export default function LessonView() {
@@ -199,7 +195,7 @@ export default function LessonView() {
   const [resources,setResources] = useState([]);
   const [lessonNotes,setLessonNotes] = useState([]);
   const [qaData,setQaData] = useState([])
-  // const [TABS,setTABS] = useState([]);
+  const [TABS,setTABS] = useState([]);
   const { lessonId } = useParams();
 
   useEffect(() => {
@@ -207,12 +203,17 @@ export default function LessonView() {
       setIsLoading(true);
      try {
        const result = await api.lessonView(lessonId);
-      console.log(result.data);
       const data = result.data;
       setlessondata(data);
-      setResources(data.resources)
-      setLessonNotes(data.notes);
-      setQaData(data.qa)
+      setResources(Array.isArray(data.resources) ? data.resources : []);
+      setLessonNotes(Array.isArray(data.notes) ? data.notes : []);
+      setQaData(Array.isArray(data.qa) ? data.qa : []);
+      setTABS(Array.isArray(data.tabs)
+        ? data.tabs.map((tab) => ({
+            ...tab,
+            icon: TAB_ICONS[tab.icon] ?? TAB_ICONS[tab.id] ?? FileText,
+          }))
+        : []);
      } catch (error) {
       console.error("Error Fetching Lesson View",error);
      } finally {
@@ -222,7 +223,6 @@ export default function LessonView() {
     if(lessonId) {
       fetchLessonView();
     }
-    console.log(lessondata)
   },[lessonId])
 
   if(isLoading){
@@ -295,7 +295,7 @@ export default function LessonView() {
             <div className="border-b border-slate-200">
               <div className="flex gap-0 overflow-x-auto">
                 {TABS.map((tab) => {
-                  const Icon = tab?.icon;
+                  const Icon = tab.icon;
                   return (
                     <button
                       key={tab.id}
