@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import SideBarLayout from '../components/SideBarLayout';
-import { api } from '../services/api';
-import ReactMarkdown from 'react-markdown';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
+import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import SideBarLayout from "../components/SideBarLayout";
+import { api } from "../services/api";
+import ReactMarkdown from "react-markdown";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import {
   ChevronRight,
   Play,
@@ -15,8 +15,8 @@ import {
   FileText,
   Download,
   Star,
-  ThumbsUp
-} from 'lucide-react';
+  ThumbsUp,
+} from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 // const lessondata = {
@@ -33,18 +33,18 @@ import {
 // ];
 
 const nextLesson = {
-  title: 'Cytoplasmic Organelles & Functions',
-  duration: '45 min',
+  title: "Cytoplasmic Organelles & Functions",
+  duration: "45 min",
   resources: 8,
-  unit: 'LESSON 4',
+  unit: "LESSON 4",
 };
 
-const unitProgress = {
-  percent: 45,
-  completed: 3,
-  total: 7,
-  tip: 'Keep going! Focus on this unit to complete the Cell Biology unit by Sunday.',
-};
+// const unitProgress = {
+//   percent: 45,
+//   completed: 3,
+//   total: 7,
+//   tip: "Keep going! Focus on this unit to complete the Cell Biology unit by Sunday.",
+// };
 
 // const lessonNotes = [
 //   {
@@ -108,33 +108,38 @@ const unitProgress = {
 // ─── Resource Item ────────────────────────────────────────────────────────────
 const ResourceItem = ({ resource }) => (
   <div className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:border-blue-200 hover:shadow-sm transition-all duration-200 cursor-pointer group">
-    <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${resource.color} flex items-center justify-center flex-shrink-0`}>
+    <div
+      className={`w-9 h-9 rounded-lg bg-gradient-to-br ${resource.color} flex items-center justify-center flex-shrink-0`}
+    >
       <FileText size={16} className="text-white" />
     </div>
     <div className="flex-1 min-w-0">
-      <p className="text-[12px] font-semibold text-slate-800 truncate">{resource.title}</p>
-      <p className="text-[10px] text-slate-400">{resource.file_type} • {resource.file_size}</p>
+      <p className="text-[12px] font-semibold text-slate-800 truncate">
+        {resource.title}
+      </p>
+      <p className="text-[10px] text-slate-400">
+        {resource.file_type} • {resource.file_size}
+      </p>
     </div>
     <button className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-100 flex items-center justify-center text-slate-400 hover:text-blue-600 transition-all duration-200 opacity-0 group-hover:opacity-100">
-      <a href={resource.file_url}><Download size={13} /></a>
+      <a href={resource.file_url}>
+        <Download size={13} />
+      </a>
     </button>
   </div>
 );
 
-const FormatMarkdown =({text}) => {
-
+const FormatMarkdown = ({ text }) => {
   return (
-    <ReactMarkdown
-       remarkPlugins={[remarkMath]} 
-        rehypePlugins={[rehypeKatex]}>
-        {text}
-       </ReactMarkdown>
-  )
-}
+    <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+      {text}
+    </ReactMarkdown>
+  );
+};
 
 // ─── Note Section ─────────────────────────────────────────────────────────────
 const NoteSection = ({ note }) => {
-  if (note.type === 'tip') {
+  if (note.type === "tip") {
     return (
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
         <div className="flex items-start gap-2.5">
@@ -142,8 +147,12 @@ const NoteSection = ({ note }) => {
             <Star size={11} className="text-white fill-white" />
           </div>
           <div>
-            <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1">Exam Tip</p>
-            <p className="text-[13px] text-amber-800 leading-relaxed italic">{note.content}</p>
+            <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1">
+              Exam Tip
+            </p>
+            <p className="text-[13px] text-amber-800 leading-relaxed italic">
+              {note.content}
+            </p>
           </div>
         </div>
       </div>
@@ -152,19 +161,23 @@ const NoteSection = ({ note }) => {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-[15px] font-bold text-slate-800"><FormatMarkdown text={note.title}/></h3>
-       <p className="text-[13px] text-slate-600 leading-relaxed">
-      
-        <FormatMarkdown text={note.content_markdown}/>
-      
+      <h3 className="text-[15px] font-bold text-slate-800">
+        <FormatMarkdown text={note.title} />
+      </h3>
+      <p className="text-[13px] text-slate-600 leading-relaxed">
+        <FormatMarkdown text={note.content_markdown} />
       </p>
       {note.subPoints && (
         <div className="flex gap-4 mt-3">
           <div className="flex-1 bg-slate-50 rounded-xl p-4 space-y-2.5 border border-slate-100">
             {note.subPoints.map((point, i) => (
               <div key={i}>
-                <p className="text-[12px] font-bold text-slate-700">{point.label}</p>
-                <p className="text-[12px] text-slate-500 mt-0.5">{point.desc}</p>
+                <p className="text-[12px] font-bold text-slate-700">
+                  {point.label}
+                </p>
+                <p className="text-[12px] text-slate-500 mt-0.5">
+                  {point.desc}
+                </p>
               </div>
             ))}
           </div>
@@ -172,7 +185,9 @@ const NoteSection = ({ note }) => {
             <div className="w-32 h-32 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-blue-900 to-indigo-950 flex items-center justify-center border border-blue-800/30">
               <div className="text-center">
                 <div className="text-4xl mb-1">🔬</div>
-                <p className="text-blue-300 text-[9px] font-medium">Interphase</p>
+                <p className="text-blue-300 text-[9px] font-medium">
+                  Interphase
+                </p>
               </div>
             </div>
           )}
@@ -182,77 +197,150 @@ const NoteSection = ({ note }) => {
   );
 };
 
+const UnitProgressWidget = ({progress}) => {
+  return (
+    <>
+         {/* Unit Progress Widget */}
+            <div className="bg-gradient-to-br from-[#0B56D2] to-[#1a6cf0] rounded-2xl p-5 text-white shadow-lg shadow-blue-500/25">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-blue-200 mb-3">
+                Unit Progress
+              </h3>
+
+              {/* Circular Progress */}
+              <div className="flex items-center gap-4 mb-3">
+                <div className="relative w-16 h-16 flex-shrink-0">
+                  <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="26"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.15)"
+                      strokeWidth="6"
+                    />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="26"
+                      fill="none"
+                      stroke="white"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={`${2 * Math.PI * 26}`}
+                      strokeDashoffset={`${2 * Math.PI * 26 * (1 - progress.percentage / 100)}`}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-[14px] font-extrabold text-white">
+                      {progress.percentage}%
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[22px] font-extrabold text-white leading-none">
+                    {progress.completed_lessons}/{progress.total_lessons}
+                  </p>
+                  <p className="text-[11px] text-blue-200 mt-0.5">Lessons</p>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-blue-100 leading-relaxed">
+                {progress.tip}
+              </p>
+            </div>
+    </>
+  )
+}
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
 // The API supplies tab metadata; map its icon names to local Lucide components.
 const TAB_ICONS = { BookOpen, FileText, MessageSquare, Download };
 
 // ─── LessonView Page ──────────────────────────────────────────────────────────
 export default function LessonView() {
-  const [activeTab, setActiveTab] = useState('notes');
+  const [activeTab, setActiveTab] = useState("notes");
   const [isCompleted, setIsCompleted] = useState(false);
-  const [lessondata,setlessondata] = useState(null);
+  const [lessondata, setlessondata] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [resources,setResources] = useState([]);
-  const [lessonNotes,setLessonNotes] = useState([]);
-  const [qaData,setQaData] = useState([])
-  const [TABS,setTABS] = useState([]);
+  const [resources, setResources] = useState([]);
+  const [lessonNotes, setLessonNotes] = useState([]);
+  const [qaData, setQaData] = useState([]);
+  const [TABS, setTABS] = useState([]);
+  const [unitProgress, setUnitProgress] = useState(null);
   const { lessonId } = useParams();
 
   useEffect(() => {
-    const fetchLessonView = async ()=> {
+    const fetchLessonView = async () => {
       setIsLoading(true);
-     try {
-       const result = await api.lessonView(lessonId);
-      const data = result.data;
-      setlessondata(data);
-      setResources(Array.isArray(data.resources) ? data.resources : []);
-      setLessonNotes(Array.isArray(data.notes) ? data.notes : []);
-      setQaData(Array.isArray(data.qa) ? data.qa : []);
-      setTABS(Array.isArray(data.tabs)
-        ? data.tabs.map((tab) => ({
-            ...tab,
-            icon: TAB_ICONS[tab.icon] ?? TAB_ICONS[tab.id] ?? FileText,
-          }))
-        : []);
-     } catch (error) {
-      console.error("Error Fetching Lesson View",error);
-     } finally {
-      setIsLoading(false);
-     }
-    }
-    if(lessonId) {
+      try {
+        const result = await api.lessonView(lessonId);
+        const data = result.data;
+        console.log(data)
+        setlessondata(data);
+        setResources(Array.isArray(data.resources) ? data.resources : []);
+        setLessonNotes(Array.isArray(data.notes) ? data.notes : []);
+        setQaData(Array.isArray(data.qa) ? data.qa : []);
+        setTABS(
+          Array.isArray(data.tabs)
+            ? data.tabs.map((tab) => ({
+                ...tab,
+                icon: TAB_ICONS[tab.icon] ?? TAB_ICONS[tab.id] ?? FileText,
+              }))
+            : [],
+        );
+        setUnitProgress(data.unit_progress);
+      } catch (error) {
+        console.error("Error Fetching Lesson View", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    if (lessonId) {
       fetchLessonView();
     }
-  },[lessonId])
+  }, [lessonId]);
 
-  if(isLoading){
+  if (isLoading) {
     return (
       <div>
         <p>Loading Lesson view Please Wait</p>
       </div>
-    )
+    );
   }
   return (
     <SideBarLayout>
       <div className="min-h-screen font-sans">
-
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium mb-5 flex-wrap">
-          <Link to="/dashboard" className="hover:text-blue-600 transition-colors">Dashboard</Link>
+          <Link
+            to="/dashboard"
+            className="hover:text-blue-600 transition-colors"
+          >
+            Dashboard
+          </Link>
           <ChevronRight size={11} />
-          <Link to="/subjectlist" className="hover:text-blue-600 transition-colors">My Subjects</Link>
+          <Link
+            to="/subjectlist"
+            className="hover:text-blue-600 transition-colors"
+          >
+            My Subjects
+          </Link>
           <ChevronRight size={11} />
-          <Link to="/subjecthub" className="hover:text-blue-600 transition-colors">Biology</Link>
+          <Link
+            to="/subjecthub"
+            className="hover:text-blue-600 transition-colors"
+          >
+            Biology
+          </Link>
           <ChevronRight size={11} />
-          <span className="text-[#0B56D2] font-semibold">Lesson 3: Cell Division</span>
+          <span className="text-[#0B56D2] font-semibold">
+            Lesson 3: Cell Division
+          </span>
         </div>
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
-
           {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
           <div className="flex flex-col gap-5">
-
             {/* Video Player */}
             <div className="relative bg-black rounded-2xl overflow-hidden shadow-2xl aspect-video">
               <iframe
@@ -281,13 +369,17 @@ export default function LessonView() {
               <button
                 onClick={() => setIsCompleted(!isCompleted)}
                 className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-bold transition-all duration-300 flex-shrink-0 shadow-md
-                  ${isCompleted
-                    ? 'bg-emerald-500 text-white shadow-emerald-500/25 hover:bg-emerald-600'
-                    : 'bg-[#0B56D2] text-white shadow-blue-500/25 hover:bg-[#094bc3] hover:shadow-lg hover:-translate-y-0.5'
+                  ${
+                    isCompleted
+                      ? "bg-emerald-500 text-white shadow-emerald-500/25 hover:bg-emerald-600"
+                      : "bg-[#0B56D2] text-white shadow-blue-500/25 hover:bg-[#094bc3] hover:shadow-lg hover:-translate-y-0.5"
                   }`}
               >
-                <CheckCircle2 size={16} className={isCompleted ? 'fill-white' : ''} />
-                {isCompleted ? 'Completed!' : 'Mark as Completed'}
+                <CheckCircle2
+                  size={16}
+                  className={isCompleted ? "fill-white" : ""}
+                />
+                {isCompleted ? "Completed!" : "Mark as Completed"}
               </button>
             </div>
 
@@ -301,16 +393,19 @@ export default function LessonView() {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex items-center gap-1.5 px-4 py-3 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-all duration-200
-                        ${activeTab === tab.id
-                          ? 'border-[#0B56D2] text-[#0B56D2]'
-                          : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                        ${
+                          activeTab === tab.id
+                            ? "border-[#0B56D2] text-[#0B56D2]"
+                            : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300"
                         }`}
                     >
                       <Icon size={14} />
                       {tab.label}
                       {tab.count && (
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold
-                          ${activeTab === tab.id ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold
+                          ${activeTab === tab.id ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"}`}
+                        >
                           {tab.count}
                         </span>
                       )}
@@ -322,9 +417,8 @@ export default function LessonView() {
 
             {/* Tab Content */}
             <div className="min-h-[300px]">
-
               {/* LESSON NOTES */}
-              {activeTab === 'notes' && (
+              {activeTab === "notes" && (
                 <div className="space-y-6 pb-8">
                   {lessonNotes.map((note) => (
                     <NoteSection key={note.id} note={note} />
@@ -333,14 +427,17 @@ export default function LessonView() {
               )}
 
               {/* ANNOTATED PROGRAM */}
-              {activeTab === 'annotated' && (
+              {activeTab === "annotated" && (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
                   <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
                     <FileText size={28} className="text-blue-400" />
                   </div>
-                  <h3 className="text-[15px] font-bold text-slate-700 mb-2">Annotated Program</h3>
+                  <h3 className="text-[15px] font-bold text-slate-700 mb-2">
+                    Annotated Program
+                  </h3>
                   <p className="text-[13px] text-slate-400 max-w-xs leading-relaxed">
-                    The annotated lecture slides and program notes for this lesson will appear here.
+                    The annotated lecture slides and program notes for this
+                    lesson will appear here.
                   </p>
                   <button className="mt-5 px-5 py-2.5 bg-[#0B56D2] text-white text-[13px] font-semibold rounded-full hover:bg-[#094bc3] transition-colors shadow-md shadow-blue-500/20">
                     Download Program Notes
@@ -349,10 +446,12 @@ export default function LessonView() {
               )}
 
               {/* Q&A */}
-              {activeTab === 'qa' && (
+              {activeTab === "qa" && (
                 <div className="space-y-5 pb-8">
                   <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <p className="text-[12px] font-semibold text-slate-500 mb-2">Ask a Question</p>
+                    <p className="text-[12px] font-semibold text-slate-500 mb-2">
+                      Ask a Question
+                    </p>
                     <div className="flex gap-3">
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#0B56D2] to-[#3b82f6] flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
                         YP
@@ -369,28 +468,41 @@ export default function LessonView() {
                   </div>
 
                   {qaData.map((item) => (
-                    <div key={item.id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                    <div
+                      key={item.id}
+                      className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3"
+                    >
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
                           {item.avatar}
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[12px] font-bold text-slate-700">{item.user}</span>
-                            <span className="text-[11px] text-slate-400">{item.time}</span>
+                            <span className="text-[12px] font-bold text-slate-700">
+                              {item.user}
+                            </span>
+                            <span className="text-[11px] text-slate-400">
+                              {item.time}
+                            </span>
                           </div>
-                          <p className="text-[13px] font-semibold text-slate-800">{item.question}</p>
+                          <p className="text-[13px] font-semibold text-slate-800">
+                            {item.question}
+                          </p>
                         </div>
                       </div>
                       <div
                         className="ml-11 bg-slate-50 rounded-lg p-3"
-                        style={{ borderLeft: '3px solid #0B56D2' }}
+                        style={{ borderLeft: "3px solid #0B56D2" }}
                       >
-                        <p className="text-[12px] text-slate-400 font-semibold mb-1">Instructor Answer</p>
-                        <p className="text-[12px] text-slate-700 leading-relaxed">{item.answer}</p>
+                        <p className="text-[12px] text-slate-400 font-semibold mb-1">
+                          Instructor Answer
+                        </p>
+                        <p className="text-[12px] text-slate-700 leading-relaxed">
+                          {item.answer}
+                        </p>
                       </div>
                       <div className="ml-11 flex items-center gap-3">
-                        <button className='flex items-center gap-2 text-[11px] text-slate-400 hover:text-blue-600 transition-colors'>
+                        <button className="flex items-center gap-2 text-[11px] text-slate-400 hover:text-blue-600 transition-colors">
                           <ThumbsUp size={12} /> {item.likes} finds Helpful
                         </button>
                       </div>
@@ -400,31 +512,44 @@ export default function LessonView() {
               )}
 
               {/* RESOURCES */}
-              {activeTab === 'resources' && (
+              {activeTab === "resources" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8">
                   {resources.map((r) => (
-                    <div key={r.id} className="flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-200 hover:shadow-md transition-all duration-200 cursor-pointer group">
-                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${r.color} flex items-center justify-center flex-shrink-0`}>
+                    <div
+                      key={r.id}
+                      className="flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-xl hover:border-blue-200 hover:shadow-md transition-all duration-200 cursor-pointer group"
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${r.color} flex items-center justify-center flex-shrink-0`}
+                      >
                         <FileText size={18} className="text-white" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-slate-800 truncate">{r.title}</p>
-                        <p className="text-[11px] text-slate-400">{r.file_type} • {r.file_size}</p>
+                        <p className="text-[13px] font-bold text-slate-800 truncate">
+                          {r.title}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          {r.file_type} • {r.file_size}
+                        </p>
                       </div>
                       <button className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-100 text-slate-500 hover:text-blue-700 rounded-lg text-[11px] font-semibold transition-all duration-200">
-                       <a href={r.file_url} className='flex gap-2 items-center'> <Download size={12} /> Download</a>
+                        <a
+                          href={r.file_url}
+                          className="flex gap-2 items-center"
+                        >
+                          {" "}
+                          <Download size={12} /> Download
+                        </a>
                       </button>
                     </div>
                   ))}
                 </div>
               )}
-
             </div>
           </div>
 
           {/* ── RIGHT SIDEBAR ────────────────────────────────────────────── */}
           <div className="flex flex-col gap-5">
-
             {/* Resources Widget */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <h3 className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-3">
@@ -443,7 +568,10 @@ export default function LessonView() {
                 <h3 className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">
                   Next Up
                 </h3>
-                <Link to="/lessonlist" className="text-[11px] text-[#0B56D2] font-semibold hover:underline">
+                <Link
+                  to="/lessonlist"
+                  className="text-[11px] text-[#0B56D2] font-semibold hover:underline"
+                >
                   View All
                 </Link>
               </div>
@@ -457,7 +585,11 @@ export default function LessonView() {
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                     <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
-                      <Play size={14} className="text-slate-800 ml-0.5" fill="currentColor" />
+                      <Play
+                        size={14}
+                        className="text-slate-800 ml-0.5"
+                        fill="currentColor"
+                      />
                     </div>
                   </div>
                   <div className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wide">
@@ -483,53 +615,12 @@ export default function LessonView() {
                 </div>
               </div>
             </div>
-
-            {/* Unit Progress Widget */}
-            <div className="bg-gradient-to-br from-[#0B56D2] to-[#1a6cf0] rounded-2xl p-5 text-white shadow-lg shadow-blue-500/25">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-blue-200 mb-3">
-                Unit Progress
-              </h3>
-
-              {/* Circular Progress */}
-              <div className="flex items-center gap-4 mb-3">
-                <div className="relative w-16 h-16 flex-shrink-0">
-                  <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
-                    <circle
-                      cx="32" cy="32" r="26"
-                      fill="none"
-                      stroke="rgba(255,255,255,0.15)"
-                      strokeWidth="6"
-                    />
-                    <circle
-                      cx="32" cy="32" r="26"
-                      fill="none"
-                      stroke="white"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={`${2 * Math.PI * 26}`}
-                      strokeDashoffset={`${2 * Math.PI * 26 * (1 - unitProgress.percent / 100)}`}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-[14px] font-extrabold text-white">{unitProgress.percent}%</span>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-[22px] font-extrabold text-white leading-none">
-                    {unitProgress.completed}/{unitProgress.total}
-                  </p>
-                  <p className="text-[11px] text-blue-200 mt-0.5">Lessons</p>
-                </div>
-              </div>
-
-              <p className="text-[11px] text-blue-100 leading-relaxed">
-                {unitProgress.tip}
-              </p>
-            </div>
-
+                <UnitProgressWidget progress={unitProgress}/>
+       
           </div>
         </div>
       </div>
     </SideBarLayout>
   );
 }
+
