@@ -44,7 +44,7 @@ function App() {
             {!isTakingExam && <FloatingWhatsApp />}
 
             <Routes>
-                {/* Public & Landing */}
+                {/* Public & Landing Page */}
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
