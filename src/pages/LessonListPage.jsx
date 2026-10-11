@@ -5,6 +5,7 @@ import SidebarWidgets from "../components/SidebarWidgets";
 import SideBarLayout from "../components/SideBarLayout";
 import UnitCard from "../components/UnitCard";
 import { api } from "../services/api";
+import PageLoading from "../components/PageLoading";
 // const describe = (name) =>
 //   `Comprehensive lesson list for the G.C.E. A/L ${name} syllabus. Master each unit through structured video lessons, practical guides, and assessment modules.`;
 
@@ -13,37 +14,33 @@ import { api } from "../services/api";
 function LessonListPage() {
   const { subjectId } = useParams();
   const [units, setUnits] = useState([]);
-  const [defaultLessonPage,setDefaultLessonPage] = useState({});
-  const [subject_progress,setSubject_progress] = useState({});
-  const [islandRankGoal,setIslandRankGoal] = useState({});
-  const [upcomingMock,setUpcomingMock] = useState({});
+  const [defaultLessonPage, setDefaultLessonPage] = useState({});
+  const [subject_progress, setSubject_progress] = useState({});
+  const [islandRankGoal, setIslandRankGoal] = useState({});
+  const [upcomingMock, setUpcomingMock] = useState({});
+  const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
-    let isMounted = true;
     const fetchLessonList = async () => {
-      const result = await api.lessonListSpecificSubject(subjectId);
-
-      if (isMounted) {
+      try {
+        const result = await api.lessonListSpecificSubject(subjectId);
         setUnits(result?.data?.units ?? []);
         setDefaultLessonPage({
           title: result?.data?.subject_title ?? "",
-          details: result?.data?.subject_details ?? ""
+          details: result?.data?.subject_details ?? "",
         });
-        setSubject_progress(result?.data?.subject_progress ?? {} );
+        setSubject_progress(result?.data?.subject_progress ?? {});
         setIslandRankGoal(result?.data?.island_rank_goal ?? {});
         setUpcomingMock(result?.data?.upcoming_mock ?? {});
+      } catch (error) {
+        console.error("LessonList fetching Error", error);
+      } finally {
+        setIsMounted(true);
       }
     };
     fetchLessonList();
-    return () => {
-      isMounted = false;
-    };
   }, [subjectId]);
 
   const lessonPage = (() => {
-  
-
-
-
     return defaultLessonPage;
   })();
 
@@ -60,38 +57,55 @@ function LessonListPage() {
           <span className="text-sky-2 font-bold">Lessons</span>
         </div>
 
-        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="widgets-bar-container order-1 lg:order-2 lg:col-span-4 flex flex-col gap-6">
-            <SidebarWidgets subject_progress={subject_progress} island_rank_goal={islandRankGoal} upcomingMock={upcomingMock} />
-          </div>
+        
+          
 
-          <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-8">
-            <div className="header">
-              <h1
-                className="font-heading font-extrabold text-brand-ink leading-tight"
-                style={{ fontSize: 26, letterSpacing: "-0.02em" }}
-              >
-                {lessonPage.title} units
-              </h1>
-              <p className="text-base font-medium leading-[1.6] text-brand-slate pt-2 max-w-[640px]">
-                {lessonPage.details}
-              </p>
-            </div>
-
-            <div className="units-container flex flex-col gap-6">
-              {units.map((unit) => (
-                <UnitCard
-                  key={unit.id}
-                  uniProgress={unit.progress_ratio}
-                  uniName={unit.name}
-                  uniNum={unit.id}
-                  lessons={unit.lessons}
-                  uniColor={unit.color}
-                />
-              ))}
-            </div>
+          {!isMounted ? (
+            <PageLoading
+              message="Lesson List is Loading Please wait"
+              className="h-screen"
+            />
+          ) : (
+            <><div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="widgets-bar-container order-1 lg:order-2 lg:col-span-4 flex flex-col gap-6">
+            <SidebarWidgets
+              subject_progress={subject_progress}
+              island_rank_goal={islandRankGoal}
+              upcomingMock={upcomingMock}
+            />
           </div>
-        </div>
+              <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-8">
+                <div className="header">
+                  <h1
+                    className="font-heading font-extrabold text-brand-ink leading-tight"
+                    style={{ fontSize: 26, letterSpacing: "-0.02em" }}
+                  >
+                    {lessonPage.title} units
+                  </h1>
+                  <p className="text-base font-medium leading-[1.6] text-brand-slate pt-2 max-w-[640px]">
+                    {lessonPage.details}
+                  </p>
+                </div>
+
+                <div className="units-container flex flex-col gap-6">
+                  {units.map((unit) => (
+                    <UnitCard
+                      key={unit.id}
+                      uniProgress={unit.progress_ratio}
+                      uniName={unit.name}
+                      uniNum={unit.id}
+                      lessons={unit.lessons}
+                      uniColor={unit.color}
+                    />
+                  ))}
+                </div>
+              </div>
+              </div>
+            </>
+          )}
+        
+
+
       </main>
     </SideBarLayout>
   );

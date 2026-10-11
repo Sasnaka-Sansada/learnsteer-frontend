@@ -1,7 +1,6 @@
 ﻿import React, { useEffect, useState } from "react";
 import SideBarLayout from "../components/SideBarLayout";
 import { Link } from "react-router-dom";
-import { getSubjects } from "../services/subjectService";
 import { api } from "../services/api";
 import {
   Trophy,
@@ -233,11 +232,11 @@ export default function SubjectList() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2  xl:grid-cols-3 gap-6">
+          
             {isLoading ? (
-              <PageLoading message={"Subject Data is Loading Please Wait"} className="h-40" />
+              <PageLoading message={"Subject Data is Loading Please Wait"} className="h-50" />
             ) : (
-              <>
+              <><div className="grid grid-cols-1 sm:grid-cols-2  xl:grid-cols-3 gap-6">
                 {subjectList.map((subject) => (
                   <SubjectCard
                     key={subject.id}
@@ -245,9 +244,10 @@ export default function SubjectList() {
                     stream={stream}
                   />
                 ))}
+                </div>
               </>
             )}
-          </div>
+          
 
           <MotivationalBanner />
         </div>
