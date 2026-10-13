@@ -34,6 +34,9 @@ const Login = () => {
                 const token = data.token || data.access_token;
                 if (!token) throw new Error("No authentication token received from server");
                 localStorage.setItem('sasnaka_token', token);
+                if (data.user) {
+                    localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+                }
                 navigate('/dash');
             } catch (err) {
                 console.error("Google Login Error:", err);
@@ -82,6 +85,9 @@ const Login = () => {
             if (!token) throw new Error("No token received from server");
 
             localStorage.setItem('sasnaka_token', token);
+            if (data.user) {
+                localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+            }
             navigate('/dash');
         } catch (err) {
             console.error("Login Error:", err);
@@ -106,6 +112,9 @@ const Login = () => {
                         const token = data.token || data.access_token;
                         if (!token) throw new Error("No authentication token received from server");
                         localStorage.setItem('sasnaka_token', token);
+                        if (data.user) {
+                            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+                        }
                         navigate('/dash');
                     } catch (err) {
                         console.error("Google Login Error:", err);

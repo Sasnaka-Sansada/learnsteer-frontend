@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
 // Helper to get headers with Token
 const getHeaders = () => {
@@ -23,13 +23,21 @@ const handleResponse = async (response) => {
 
 export const api = {
     // 1. LOGIN
-    login: async (email, password) => {
+    login: async (identifier, password) => {
         const response = await fetch(`${BASE_URL}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
+            body: JSON.stringify({
+                identifier,
+                email: identifier,
+                password
+            }),
         });
-        return handleResponse(response);
+        const data = await handleResponse(response);
+        if (data.user) {
+            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        }
+        return data;
     },
 
     // 1a. REGISTER
@@ -55,15 +63,36 @@ export const api = {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id_token: idToken }),
         });
-        return handleResponse(response);
+        const data = await handleResponse(response);
+        if (data.user) {
+            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        }
+        return data;
     },
+
     // 1c. GET ME (User Profile)
     getMe: async () => {
-        const response = await fetch(`${BASE_URL}/auth/me`, {
-            method: 'GET',
-            headers: getHeaders(),
-        });
-        return handleResponse(response);
+        try {
+            const response = await fetch(`${BASE_URL}/auth/me`, {
+                method: 'GET',
+                headers: getHeaders(),
+            });
+            const data = await handleResponse(response);
+            const user = data.data || data.user || data;
+            if (user && typeof user === 'object' && (user.email || user.student_id || user.first_name)) {
+                localStorage.setItem('sasnaka_user', JSON.stringify(user));
+            }
+            return user;
+        } catch (err) {
+            // Fallback to cached user info from login if available
+            const cached = localStorage.getItem('sasnaka_user');
+            if (cached) {
+                try {
+                    return JSON.parse(cached);
+                } catch (e) {}
+            }
+            throw err;
+        }
     },
 
     // 1d. LOGOUT
@@ -77,16 +106,33 @@ export const api = {
             console.warn("Logout server ping:", e);
         }
         localStorage.removeItem('sasnaka_token');
+        localStorage.removeItem('sasnaka_user');
     },
 
     // 1e. UPDATE PROFILE
     updateProfile: async (profileData) => {
-        const response = await fetch(`${BASE_URL}/auth/profile`, {
+        let response = await fetch(`${BASE_URL}/auth/profile`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(profileData),
         });
-        return handleResponse(response);
+
+        // Fallback to update-student endpoint if profile alias returns 404
+        if (response.status === 404) {
+            response = await fetch(`${BASE_URL}/auth/update-student`, {
+                method: 'PUT',
+                headers: getHeaders(),
+                body: JSON.stringify(profileData),
+            });
+        }
+
+        const res = await handleResponse(response);
+        try {
+            const updated = await api.getMe();
+            return updated;
+        } catch (e) {
+            return res;
+        }
     },
 
     // 2. GET QUIZZES (Dashboard)

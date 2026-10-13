@@ -25,22 +25,46 @@ const Profile = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const [formData, setFormData] = useState({
-    first_name: '',
-    last_name: '',
-    email: '',
-    nic: '',
-    phone: '',
-    whatsapp_number: '',
-    school: '',
-    district: '',
-    stream: 'Bio Science',
-    medium: 'Sinhala',
-    exam_year: 2025,
-    al_batch: '2025',
-    al_attempt: '1',
-    role: 'student',
-    picture: ''
+  const [formData, setFormData] = useState(() => {
+    try {
+      const cached = localStorage.getItem('sasnaka_user');
+      const user = cached ? JSON.parse(cached) : {};
+      return {
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
+        email: user.email || '',
+        nic: user.nic || user.student_id || '',
+        phone: user.phone || user.whatsapp_number || '',
+        whatsapp_number: user.whatsapp_number || user.phone || '',
+        school: user.school || '',
+        district: user.district || '',
+        stream: user.stream && user.stream !== 'N/A' ? user.stream : 'Bio Science',
+        medium: user.medium && user.medium !== 'N/A' ? user.medium : 'Sinhala',
+        exam_year: user.exam_year || (user.al_year ? parseInt(user.al_year) : 2025),
+        al_batch: user.al_batch || user.al_year || (user.exam_year ? String(user.exam_year) : '2025'),
+        al_attempt: user.al_attempt || '1',
+        role: user.role || 'student',
+        picture: user.picture || ''
+      };
+    } catch (e) {
+      return {
+        first_name: '',
+        last_name: '',
+        email: '',
+        nic: '',
+        phone: '',
+        whatsapp_number: '',
+        school: '',
+        district: '',
+        stream: 'Bio Science',
+        medium: 'Sinhala',
+        exam_year: 2025,
+        al_batch: '2025',
+        al_attempt: '1',
+        role: 'student',
+        picture: ''
+      };
+    }
   });
 
   useEffect(() => {
@@ -54,26 +78,32 @@ const Profile = () => {
       try {
         setLoading(true);
         const user = await api.getMe();
-        setFormData({
-          first_name: user.first_name || '',
-          last_name: user.last_name || '',
-          email: user.email || '',
-          nic: user.nic || '',
-          phone: user.phone || user.whatsapp_number || '',
-          whatsapp_number: user.whatsapp_number || user.phone || '',
-          school: user.school || '',
-          district: user.district || '',
-          stream: user.stream || 'Bio Science',
-          medium: user.medium || 'Sinhala',
-          exam_year: user.exam_year || 2025,
-          al_batch: user.al_batch || (user.exam_year ? String(user.exam_year) : '2025'),
-          al_attempt: user.al_attempt || '1',
-          role: user.role || 'student',
-          picture: user.picture || ''
-        });
+        if (user) {
+          setFormData({
+            first_name: user.first_name || '',
+            last_name: user.last_name || '',
+            email: user.email || '',
+            nic: user.nic || user.student_id || '',
+            phone: user.phone || user.whatsapp_number || '',
+            whatsapp_number: user.whatsapp_number || user.phone || '',
+            school: user.school || '',
+            district: user.district || '',
+            stream: user.stream && user.stream !== 'N/A' ? user.stream : 'Bio Science',
+            medium: user.medium && user.medium !== 'N/A' ? user.medium : 'Sinhala',
+            exam_year: user.exam_year || (user.al_year ? parseInt(user.al_year) : 2025),
+            al_batch: user.al_batch || user.al_year || (user.exam_year ? String(user.exam_year) : '2025'),
+            al_attempt: user.al_attempt || '1',
+            role: user.role || 'student',
+            picture: user.picture || ''
+          });
+          setErrorMessage('');
+        }
       } catch (err) {
         console.error("Error loading profile:", err);
-        setErrorMessage(err.message || "Failed to load user profile");
+        const cached = localStorage.getItem('sasnaka_user');
+        if (!cached) {
+          setErrorMessage(err.message || "Failed to load user profile");
+        }
       } finally {
         setLoading(false);
       }
@@ -112,11 +142,20 @@ const Profile = () => {
       };
 
       const res = await api.updateProfile(payload);
-      if (res.user) {
+      const updatedUser = res?.user || res?.data || res;
+      if (updatedUser && typeof updatedUser === 'object') {
         setFormData((prev) => ({
           ...prev,
-          ...res.user,
-          phone: res.user.whatsapp_number || prev.phone
+          first_name: updatedUser.first_name || prev.first_name,
+          last_name: updatedUser.last_name || prev.last_name,
+          phone: updatedUser.phone || updatedUser.whatsapp_number || prev.phone,
+          whatsapp_number: updatedUser.whatsapp_number || updatedUser.phone || prev.whatsapp_number,
+          school: updatedUser.school || prev.school,
+          district: updatedUser.district || prev.district,
+          stream: updatedUser.stream || prev.stream,
+          medium: updatedUser.medium || prev.medium,
+          al_year: updatedUser.al_year || prev.al_year,
+          al_attempt: updatedUser.al_attempt || prev.al_attempt
         }));
       }
       setSuccessMessage("Profile updated successfully!");

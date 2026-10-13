@@ -25,7 +25,14 @@ const Avatar = ({ name = "Student User", picture, size = "w-8 h-8", textSize = "
 
 const Navbar_2 = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem('sasnaka_user');
+      return cached ? JSON.parse(cached) : null;
+    } catch (e) {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -33,7 +40,7 @@ const Navbar_2 = () => {
         const token = localStorage.getItem('sasnaka_token');
         if (token) {
           const profile = await api.getMe();
-          setUser(profile);
+          if (profile) setUser(profile);
         }
       } catch (err) {
         console.warn("Navbar_2 could not fetch user profile:", err);
@@ -50,6 +57,7 @@ const Navbar_2 = () => {
         console.warn("Logout error:", err);
       } finally {
         localStorage.removeItem('sasnaka_token');
+        localStorage.removeItem('sasnaka_user');
         navigate('/login');
       }
     }

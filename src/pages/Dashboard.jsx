@@ -249,7 +249,14 @@ const Footer = () => {
 // ─── Root Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem('sasnaka_user');
+      return cached ? JSON.parse(cached) : null;
+    } catch (e) {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const token = localStorage.getItem('sasnaka_token');
@@ -261,7 +268,7 @@ export default function Dashboard() {
     const fetchUser = async () => {
       try {
         const profile = await api.getMe();
-        setUser(profile);
+        if (profile) setUser(profile);
       } catch (err) {
         console.warn("Could not fetch profile details:", err);
       }
@@ -277,7 +284,7 @@ export default function Dashboard() {
         {/* Sub-header: student info */}
         <div className="px-8 pt-5 pb-1 max-w-[1200px] mx-auto w-full">
           <p className="text-xs text-gray-400 font-semibold tracking-wide uppercase">
-            Student Portal · {user?.stream || 'Bio Science'} | {user?.exam_year || user?.al_batch || '2024'} Batch
+            Student Portal · {user?.stream && user.stream !== 'N/A' ? user.stream : (user?.role ? user.role.toUpperCase() : 'Student')} | {user?.al_year || user?.exam_year || user?.al_batch || '2024'} Batch
           </p>
         </div>
 
