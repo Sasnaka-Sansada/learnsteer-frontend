@@ -42,18 +42,64 @@ export const api = {
 
     // 1a. REGISTER
     register: async (userData) => {
-        const response = await fetch(`${BASE_URL}/auth/register`, {
+        let rawPhone = (userData.phone || userData.whatsapp_number || userData.whatsappNumber || '').trim();
+        let formattedPhone = rawPhone;
+        if (formattedPhone && !formattedPhone.startsWith('0') && formattedPhone.length === 9) {
+            formattedPhone = '0' + formattedPhone;
+        }
+
+        const payload = {
+            first_name: (userData.firstName || userData.first_name || '').trim(),
+            last_name: (userData.lastName || userData.last_name || '').trim() || 'Student',
+            email: (userData.email || '').trim().toLowerCase(),
+            password: userData.password,
+            nic: (userData.nic && userData.nic.trim())
+                ? userData.nic.trim()
+                : `LS${Date.now().toString().slice(-8)}`,
+            whatsapp_number: formattedPhone || '0700000000',
+            phone: formattedPhone || '0700000000',
+            stream: userData.stream || 'Physical Science',
+            medium: userData.medium || 'Sinhala',
+        };
+
+        let response = await fetch(`${BASE_URL}/auth/create-student`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: userData.email,
-                password: userData.password,
-                first_name: userData.firstName,
-                last_name: userData.lastName,
-                phone: userData.phone,
-            }),
+            body: JSON.stringify(payload),
         });
-        return handleResponse(response);
+
+        // Fallback to /auth/register if /auth/create-student returns 404
+        if (response.status === 404) {
+            response = await fetch(`${BASE_URL}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+        }
+
+        const data = await handleResponse(response);
+        const token = data.token || data.access_token;
+        if (token) {
+            localStorage.setItem('sasnaka_token', token);
+        }
+        if (data.user) {
+            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        } else if (data.student_id) {
+            localStorage.setItem('sasnaka_user', JSON.stringify({
+                student_id: data.student_id,
+                nickname: data.nickname,
+                first_name: payload.first_name,
+                last_name: payload.last_name,
+                email: payload.email,
+                nic: payload.nic,
+                whatsapp_number: payload.whatsapp_number,
+                phone: payload.phone,
+                stream: payload.stream,
+                medium: payload.medium,
+                role: 'student'
+            }));
+        }
+        return data;
     },
 
     // 1b. GOOGLE LOGIN

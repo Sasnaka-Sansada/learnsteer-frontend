@@ -13,6 +13,9 @@ const UserRegister = () => {
     lastName: '',
     email: '',
     phone: '',
+    nic: '',
+    stream: 'Physical Science',
+    medium: 'Sinhala',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -53,14 +56,21 @@ const UserRegister = () => {
     setIsLoading(true);
 
     try {
-      await api.register(formData);
+      const res = await api.register(formData);
       
-      // Auto-login after successful registration
+      // Auto-login: If token exists in response or stored by api.register
+      const token = res?.token || res?.access_token || localStorage.getItem('sasnaka_token');
+      if (token) {
+        navigate('/dash');
+        return;
+      }
+
+      // Auto-login fallback
       try {
         const loginRes = await api.login(formData.email, formData.password);
-        const token = loginRes.token || loginRes.access_token;
-        if (token) {
-          localStorage.setItem('sasnaka_token', token);
+        const loginToken = loginRes?.token || loginRes?.access_token;
+        if (loginToken) {
+          localStorage.setItem('sasnaka_token', loginToken);
           navigate('/dash');
           return;
         }
@@ -248,10 +258,10 @@ const UserRegister = () => {
                   )}
                 </div>
 
-                {/* Phone Number */}
+                {/* Phone / WhatsApp Number */}
                 <div>
                   <label htmlFor="register-phone" className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Phone Number
+                    Phone / WhatsApp Number
                   </label>
                   <div className="flex">
                     <span className="inline-flex items-center px-3.5 rounded-l-lg border border-r-0 border-slate-200 bg-slate-50 text-sm text-slate-500 font-medium">
@@ -273,6 +283,67 @@ const UserRegister = () => {
                   {errors.phone && (
                     <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
                   )}
+                </div>
+
+                {/* Stream & Medium Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="register-stream" className="block text-sm font-medium text-slate-700 mb-1.5">
+                      A/L Stream
+                    </label>
+                    <select
+                      id="register-stream"
+                      name="stream"
+                      value={formData.stream}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] border-slate-200 hover:border-slate-300 cursor-pointer"
+                    >
+                      <option value="Physical Science">Physical Science (Maths)</option>
+                      <option value="Bio Science">Bio Science</option>
+                      <option value="Commerce">Commerce</option>
+                      <option value="Technology">Technology</option>
+                      <option value="Arts">Arts</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="register-medium" className="block text-sm font-medium text-slate-700 mb-1.5">
+                      Study Medium
+                    </label>
+                    <select
+                      id="register-medium"
+                      name="medium"
+                      value={formData.medium}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] border-slate-200 hover:border-slate-300 cursor-pointer"
+                    >
+                      <option value="Sinhala">Sinhala Medium</option>
+                      <option value="English">English Medium</option>
+                      <option value="Tamil">Tamil Medium</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* NIC / Student ID (Optional) */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label htmlFor="register-nic" className="block text-sm font-medium text-slate-700">
+                      NIC / Student ID
+                    </label>
+                    <span className="text-[11px] text-slate-400 font-medium">Optional</span>
+                  </div>
+                  <input
+                    id="register-nic"
+                    type="text"
+                    name="nic"
+                    value={formData.nic}
+                    onChange={handleChange}
+                    placeholder="e.g. 200512345678 or 991234567V"
+                    className="w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] border-slate-200 hover:border-slate-300"
+                    autoComplete="off"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Used for exam identity. A unique ID will be created if not provided.
+                  </p>
                 </div>
 
                 {/* Password */}
