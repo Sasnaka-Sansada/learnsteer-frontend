@@ -142,7 +142,7 @@ const Login = () => {
 
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sign in to SME Quiz Platform</h1>
+                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sign in to LearnSteer Platform</h1>
                     <p className="text-slate-500 text-sm mt-1">Welcome back! Please sign in to continue</p>
                 </div>
 
