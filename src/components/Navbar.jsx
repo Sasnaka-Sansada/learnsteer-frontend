@@ -16,13 +16,16 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-[#F8F9FD] border-b border-slate-200/50 shadow-sm transition-all duration-300">
+    <nav className="sticky top-0 z-50 w-full bg-white  py-2  transition-all duration-300">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo / Brand Name */}
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="text-xl sm:text-2xl font-bold text-[#0B56D2] tracking-tight hover:opacity-90 transition-opacity">
-              Learn Steer
+            <Link to="/" className="text-xl sm:text-2xl font-bold text-brand-ink tracking-tight hover:opacity-90 transition-opacity flex gap-3 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md">
+               <img src='src/assets/learnsteer-mark.png' className='w-10 h-10 object-contain flex-shrink-0' ></img> <p className="flex flex-col leading-tight">
+                      <span className="text-[20px] font-extrabold tracking-[-0.4px] text-brand-ink"> Learn-Steer</span>
+                      <span className="text-[11px] font-semibold text-brand-slate">by Sasnaka Sansada</span>
+                     </p>
             </Link>
           </div>
 
@@ -33,9 +36,9 @@ const Navbar = () => {
                 key={link.name}
                 to={link.path}
                 className={({ isActive }) =>
-                  `text-sm font-medium transition-all duration-300 relative py-1 hover:text-[#0B56D2] ${isActive
-                    ? 'text-[#0B56D2] border-b-2 border-[#0B56D2] pb-1'
-                    : 'text-[#4A5568]'
+                  `text-sm font-semibold transition-all duration-300 relative py-1 hover:text-sky-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${isActive
+                    ? 'text-sky-2 border-b-2 border-sky-2 pb-1'
+                    : 'text-brand-slate'
                   }`
                 }
               >
@@ -57,12 +60,12 @@ const Navbar = () => {
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-sm bg-white border border-slate-200 rounded-full px-4 py-1.5 focus:outline-none focus:border-[#0B56D2] text-slate-800"
+                  className="w-full text-[14.5px] bg-white border border-[#C3C6D7] rounded-full px-4 py-1.5 focus:outline-none focus:border-sky-2 focus:ring-2 focus:ring-sky-1/30 text-brand-ink placeholder:text-brand-slate"
                 />
               </div>
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="text-slate-500 hover:text-[#0B56D2] transition-colors p-1.5 rounded-full hover:bg-slate-100"
+                className="text-brand-slate hover:text-sky-2 transition-colors p-1.5 rounded-full hover:bg-[#EEF1F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
                 aria-label="Search"
               >
                 <Search size={20} className="stroke-[2.5]" />
@@ -72,7 +75,7 @@ const Navbar = () => {
             {/* Login Button */}
             <Link
               to="/login"
-              className="text-sm font-semibold text-[#0B56D2] hover:text-[#094bc3] px-4 py-2 rounded-full border border-[#0B56D2] hover:bg-blue-50 transition-all duration-300"
+              className="text-sm font-bold text-brand-ink px-5 py-2 rounded-full border border-[#C3C6D7] bg-white hover:bg-[#EEF1F5] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               Login
             </Link>
@@ -80,7 +83,7 @@ const Navbar = () => {
             {/* Signup Button */}
             <Link
               to="/register"
-              className="bg-[#0B56D2] hover:bg-[#094bc3] text-white px-7 py-2.5 rounded-full text-sm font-semibold shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 transform hover:-translate-y-[1px] active:translate-y-[0px] transition-all duration-300"
+              className="bg-brand-ink text-white px-7 py-2.5 rounded-full text-sm font-bold shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               Sign Up
             </Link>
@@ -94,7 +97,7 @@ const Navbar = () => {
                 setSearchOpen(!searchOpen);
                 if (isOpen) setIsOpen(false);
               }}
-              className="text-slate-500 hover:text-[#0B56D2] transition-colors p-1.5 rounded-full"
+              className="text-brand-slate hover:text-sky-2 transition-colors p-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               <Search size={20} className="stroke-[2.5]" />
             </button>
@@ -105,7 +108,7 @@ const Navbar = () => {
                 setIsOpen(!isOpen);
                 if (searchOpen) setSearchOpen(false);
               }}
-              className="text-slate-600 hover:text-[#0B56D2] transition-colors p-1.5 rounded-md focus:outline-none"
+              className="text-brand-ink hover:text-sky-2 transition-colors p-1.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -115,16 +118,16 @@ const Navbar = () => {
 
       {/* Mobile Search Input */}
       {searchOpen && (
-        <div className="md:hidden px-4 pb-3 pt-1 border-t border-slate-100 bg-white">
+        <div className="md:hidden px-4 pb-3 pt-1 border-t border-[#C3C6D7] bg-white">
           <div className="relative">
             <input
               type="text"
               placeholder="Search subjects, quizzes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-full pl-4 pr-10 py-2 focus:outline-none focus:border-[#0B56D2]"
+              className="w-full text-[14.5px] bg-[#EEF1F5] border border-[#C3C6D7] rounded-full pl-4 pr-10 py-2 focus:outline-none focus:border-sky-2 focus:ring-2 focus:ring-sky-1/30 text-brand-ink placeholder:text-brand-slate"
             />
-            <button className="absolute right-3 top-2.5 text-slate-400">
+            <button className="absolute right-3 top-2.5 text-brand-slate">
               <Search size={16} />
             </button>
           </div>
@@ -133,7 +136,7 @@ const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-slate-100 bg-white ${isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
+        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-[#C3C6D7] bg-white ${isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
           }`}
       >
         <div className="px-4 pt-2 pb-4 space-y-2">
@@ -143,20 +146,20 @@ const Navbar = () => {
               to={link.path}
               onClick={() => setIsOpen(false)}
               className={({ isActive }) =>
-                `block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive
-                  ? 'text-[#0B56D2] bg-blue-50 font-semibold'
-                  : 'text-slate-600 hover:text-[#0B56D2] hover:bg-slate-50'
+                `block px-3 py-2 rounded-[13px] text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${isActive
+                  ? 'text-sky-2 bg-sky-2/10 font-bold'
+                  : 'text-brand-slate hover:text-sky-2 hover:bg-[#EEF1F5]'
                 }`
               }
             >
               {link.name}
             </NavLink>
           ))}
-          <div className="pt-2 border-t border-slate-100">
+          <div className="pt-2 border-t border-[#C3C6D7]">
             <Link
               to="/login"
               onClick={() => setIsOpen(false)}
-              className="block w-full text-center bg-[#0B56D2] hover:bg-[#094bc3] text-white px-4 py-2.5 rounded-full text-sm font-semibold shadow-sm transition-all duration-200"
+              className="block w-full text-center bg-brand-ink text-white px-4 py-2.5 rounded-full text-sm font-bold shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               Login
             </Link>
