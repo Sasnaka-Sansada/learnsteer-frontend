@@ -73,7 +73,7 @@ const Navbar_2 = () => {
   const userName = user?.name || user?.first_name || (user?.email ? user.email.split('@')[0] : "Student User");
 
   return (
-    <header className="bg-white border-b border-[#C3C6D7] px-6 py-0 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+    <header className="bg-white border-b border-[#C3C6D7] px-6 py-2 flex items-center justify-between sticky top-0 z-20 shadow-sm">
       <div className="flex items-center gap-8">
        <div className="logo flex">
          <Link to="/dashboard" className="flex items-center gap-3 py-2 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md">
