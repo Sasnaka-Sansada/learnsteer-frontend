@@ -60,9 +60,9 @@ const Login = () => {
                     window.google.accounts.id.renderButton(container, {
                         theme: "outline",
                         size: "large",
-                        width: "350",
+                        width: Math.min(container.offsetWidth,400),
                         text: "signin_with",
-                        shape: "rectangular"
+                        shape: "pill"
                     });
                 }
             }
@@ -133,8 +133,8 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 font-sans">
-            <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-xl w-full max-w-md border border-slate-100 transition-all duration-300">
+        <div className="min-h-screen flex items-center justify-center bg-page p-4 font-sans">
+           <div className="bg-white p-8 sm:p-10 rounded-[26px] shadow-modal w-full max-w-md border border-[#E3E8EF] transition-all duration-300">
                 {/* Brand / Logo Icon */}
                 <div className="flex justify-center mb-6">
                     <img src="logo.png" alt="sslogo" className="h-20 w-auto object-contain" />
@@ -148,11 +148,11 @@ const Login = () => {
 
                 {/* Social Login Buttons */}
                 <div className="flex justify-center mb-6">
-                    <div id="googleButtonDiv" className="w-full flex justify-center min-h-[44px]">
+                    <div id="googleButtonDiv" className=" w-full max-w-full min-w-0 flex justify-center min-h-[44px]">
                         <button
                             type="button"
                             onClick={handleGoogleLogin}
-                            className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 border border-slate-200 rounded-xl hover:bg-slate-50 font-medium text-slate-700 text-sm transition-all hover:border-slate-300 shadow-sm cursor-pointer"
+                            className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 border border-slate-200 rounded-xl hover:bg-slate-50 font-medium text-slate-700 text-sm transition-all hover:border-slate-300 shadow-sm cursor-pointer "
                         >
                             <svg className="w-5 h-5" viewBox="0 0 24 24">
                                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

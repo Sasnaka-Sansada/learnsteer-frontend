@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import img1 from '../assets/images/home-img1.png';
+import bg from '../assets/images/LearnSteerNewHero.jpg';
 import {
   Sparkles,
   ArrowRight,
@@ -41,10 +42,9 @@ const streams = [
     name: 'Biological Science',
     icon: FlaskConical,
     subjects: 'Biology, Chemistry, Physics, Agri',
-    color: 'from-emerald-500 to-teal-600',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-200',
-    text: 'text-emerald-700',
+    bg: 'bg-white',
+    border: 'border-[#C3C6D7]',
+    text: 'text-sky-2',
     badge: 'Popular',
     link: '/subjecthub'
   },
@@ -53,10 +53,9 @@ const streams = [
     name: 'Physical Science',
     icon: Calculator,
     subjects: 'Combined Maths, Physics, Chemistry, IT',
-    color: 'from-blue-500 to-indigo-600',
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
-    text: 'text-blue-700',
+    bg: 'bg-white',
+    border: 'border-[#C3C6D7]',
+    text: 'text-sky-2',
     badge: 'Comprehensive',
     link: '/subjectlist'
   },
@@ -65,10 +64,9 @@ const streams = [
     name: 'Technology Stream',
     icon: Zap,
     subjects: 'Engineering Tech, Bio Systems, SFT',
-    color: 'from-orange-500 to-amber-600',
-    bg: 'bg-orange-50',
-    border: 'border-orange-200',
-    text: 'text-orange-700',
+    bg: 'bg-white',
+    border: 'border-[#C3C6D7]',
+    text: 'text-sky-2',
     badge: 'Expanding',
     link: '/subjectlist'
   },
@@ -79,29 +77,29 @@ const benefits = [
     icon: ShieldCheck,
     title: '100% Free Forever',
     desc: 'No paywalls, hidden subscriptions, or premium locks. An initiative by Sasnaka Sansada to democratize education for every Sri Lankan student.',
-    bg: 'bg-blue-50',
-    text: 'text-[#0B56D2]'
+    bg: 'bg-sky-2/10',
+    text: 'text-sky-2'
   },
   {
     icon: TrendingUp,
     title: 'Predicted Z-Score Analytics',
     desc: 'Receive statistical Z-Score estimates and percentile benchmarks based on official past grade curves and peer examination performance.',
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-600'
+    bg: 'bg-sky-2/10',
+    text: 'text-sky-2'
   },
   {
     icon: BookOpen,
     title: 'Step-by-Step Wiwarana',
     desc: 'Every single past paper MCQ and structured question includes deep scientific explanations highlighting common pitfalls and exam tips.',
-    bg: 'bg-purple-50',
-    text: 'text-purple-600'
+    bg: 'bg-sky-2/10',
+    text: 'text-sky-2'
   },
   {
     icon: Flame,
     title: 'Active Recall & Daily Streaks',
     desc: 'Form high-retention study habits with spaced-repetition flashcards, daily 10-minute quiz sprints, and island leaderboard rankings.',
-    bg: 'bg-amber-50',
-    text: 'text-amber-600'
+    bg: 'bg-sky-2/10',
+    text: 'text-sky-2'
   }
 ];
 
@@ -131,137 +129,95 @@ const testimonials = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex flex-col font-sans text-slate-800 antialiased selection:bg-blue-100 selection:text-[#0B56D2]">
+    <div className="min-h-screen bg-white flex flex-col font-sans text-brand-navy antialiased selection:bg-sky-2/15 selection:text-sky-2">
       <Navbar />
 
-      {/* ─── HERO SECTION ──────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#EFF5FF] via-white to-[#F8F9FD] pt-12 pb-20 md:pt-16 md:pb-28 border-b border-slate-200/60">
-        {/* Subtle background decorative orbs */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-10 w-80 h-80 bg-indigo-400/10 rounded-full blur-3xl pointer-events-none" />
-
+         {/* ─── HERO SECTION ──────────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden bg-white pt-12 md:pt-16 border-b border-[#C3C6D7]">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            
-            {/* Left Column: Headline & Action */}
-            <div className="lg:col-span-7 flex flex-col items-start text-left">
-              
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200/80 px-4 py-1.5 rounded-full mb-6 text-xs font-extrabold text-[#0B56D2] uppercase tracking-wider shadow-sm hover:bg-blue-100/60 transition-colors">
-                <Sparkles size={14} className="text-[#0B56D2] animate-pulse" />
-                <span>Official Platform for Sri Lankan A/L Students</span>
-              </div>
+          <div className="max-w-3xl mx-auto flex flex-col text-center items-center">
 
-              {/* Main Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-black text-slate-900 tracking-tight leading-[1.12]">
-                Learn Smarter.{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0B56D2] via-[#1a6cf0] to-indigo-600">
-                  Score Higher.
-                </span>
-                <br />
-                <span className="text-slate-800">Master Your G.C.E. A/Ls.</span>
-              </h1>
-
-              {/* Subtitle */}
-              <p className="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                The all-in-one free digital learning ecosystem for Sri Lankan Advanced Level students. Access 1,000+ syllabus video lessons, 20+ years of past papers with wiwarana, smart revision modules & timed mock exams.
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-4 w-full sm:w-auto">
-                <Link
-                  to="/register"
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#0B56D2] hover:bg-[#094bc3] text-white px-8 py-4 rounded-full text-sm font-extrabold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-                >
-                  <span>Start Learning Free</span>
-                  <ArrowRight size={16} />
-                </Link>
-
-                <Link
-                  to="/lessonlist"
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 px-7 py-4 rounded-full text-sm font-bold shadow-sm hover:shadow transition-all duration-200"
-                >
-                  <Play size={15} className="text-[#0B56D2] fill-[#0B56D2]" />
-                  <span>Watch Free Lessons</span>
-                </Link>
-              </div>
-
-              {/* Live Metric Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-10 mt-10 border-t border-slate-200/80 w-full">
-                {stats.map((s, idx) => (
-                  <div key={idx} className="flex flex-col">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                        {s.value}
-                      </span>
-                      {s.isRating && <Star size={16} className="text-amber-400 fill-amber-400" />}
-                    </div>
-                    <span className="text-xs font-bold text-slate-700 mt-0.5">{s.label}</span>
-                    <span className="text-[11px] text-slate-400 mt-0.5">{s.sub}</span>
-                  </div>
-                ))}
-              </div>
-
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 bg-white border border-[#E3E8EF] px-4 py-1.5 rounded-full mb-6 text-[11px] font-bold text-brand-ink uppercase tracking-[1.2px] shadow-proof">
+              <Sparkles size={14} className="text-sky-2" />
+              <span>Official Platform for Sri Lankan A/L Students</span>
             </div>
 
-            {/* Right Column: Hero Visual with Interactive Floating Cards */}
-            <div className="lg:col-span-5 relative flex items-center justify-center">
-              {/* Glow backdrop */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-200/40 via-indigo-100/30 to-transparent rounded-3xl transform -rotate-1 scale-105" />
+            {/* Main Headline */}
+            <h1 className="font-heading font-extrabold text-brand-ink tracking-[-0.03em] leading-[1.02] text-[clamp(32px,8vw,48px)] md:text-[clamp(32px,5.4vw,68px)]">
+              Learn Smarter.
+              <br />
+              <span className="text-sky-2">Score Higher.</span>
+              <br />
+              <span className='text-[clamp(16px,2vw,24px)] md:text-[clamp(16px,3.4vw,34px)]'>
+                Master Your G.C.E. A/Ls.
+              </span>
+            </h1>
 
-              {/* Main Card Frame */}
-              <div className="relative bg-white rounded-3xl p-4 shadow-2xl border border-slate-200/80 w-full max-w-[480px]">
-                <img
-                  src={img1}
-                  alt="Learn Steer Student Platform Preview"
-                  className="w-full h-auto object-contain rounded-2xl"
-                />
+            {/* Subtitle */}
+            <p className="mt-6 text-base font-medium text-brand-slate leading-[1.6] max-w-xl">
+              The all-in-one free digital learning ecosystem for Sri Lankan Advanced Level students. Access 1,000+ syllabus video lessons, 20+ years of past papers with wiwarana, smart revision modules & timed mock exams.
+            </p>
 
-                {/* Floating Widget 1: Island Rank */}
-                <div className="absolute -top-5 -left-4 sm:-left-6 bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xl flex items-center gap-3 backdrop-blur-md animate-bounce-slow">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-                    <Trophy size={20} />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Island Benchmark</p>
-                    <p className="text-sm font-black text-slate-800">Island Rank #24</p>
-                    <span className="text-[10px] font-extrabold text-emerald-600">+2 Places Up</span>
-                  </div>
-                </div>
+            {/* CTA Buttons */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                to="/register"
+                className="flex items-center justify-center gap-2 bg-brand-ink text-white px-8 py-4 rounded-full text-sm font-bold shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+              >
+                <span>Start Learning Free</span>
+                <ArrowRight size={16} />
+              </Link>
 
-                {/* Floating Widget 2: Predicted Z-Score */}
-                <div className="absolute -bottom-5 -right-4 sm:-right-6 bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xl flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                    <TrendingUp size={20} />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Trajectory</p>
-                    <p className="text-sm font-black text-[#0B56D2]">Z-Score 1.842</p>
-                    <span className="text-[10px] font-bold text-slate-500">Bio Science Stream</span>
-                  </div>
-                </div>
-              </div>
+              <Link
+                to="/lessonlist"
+                className="flex items-center justify-center gap-2 bg-white hover:bg-[#EEF1F5] text-brand-ink border border-[#C3C6D7] px-7 py-4 rounded-full text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+              >
+                <Play size={15} className="text-sky-2 fill-sky-2" />
+                <span>Watch Free Lessons</span>
+              </Link>
             </div>
 
           </div>
         </div>
+
+        <img src={bg} alt="" className="relative block w-full h-auto -mt-6 lg:-mt-96 md:-mt-32  sm:-mt-32 pointer-events-none select-none" />
+        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-white to-transparent z-10 pointer-events-none" />
+      </section>
+
+      {/* ─── STATS STRIP ───────────────────────────────────────────────────────── */}
+      <section className="bg-white border-b border-[#C3C6D7] py-10">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
+          {stats.map((s, idx) => (
+            <div key={idx} className="flex flex-col items-center text-center">
+              <div className="flex items-center gap-1.5">
+                <span className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-ink tracking-[-0.02em]">
+                  {s.value}
+                </span>
+                {s.isRating && <Star size={16} className="text-coral fill-coral" />}
+              </div>
+              <span className="text-[13px] font-semibold text-brand-ink mt-0.5">{s.label}</span>
+              <span className="text-[11.5px] font-medium text-brand-slate mt-0.5">{s.sub}</span>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ─── STREAM QUICK ACCESS STRIP ────────────────────────────────────────── */}
-      <section className="py-12 bg-white border-b border-slate-200/80">
+      <section className="py-12 bg-white border-b border-[#C3C6D7]">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
-              <span className="text-xs font-extrabold text-[#0B56D2] uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+              <span className="text-[11px] font-bold text-sky-2 uppercase tracking-[1.2px] bg-sky-2/10 px-3 py-1 rounded-full">
                 Curriculum Streams
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+              <h2 className="font-heading text-[26px] font-extrabold text-brand-ink tracking-[-0.02em] mt-2">
                 Choose Your Study Stream
               </h2>
             </div>
             <Link
               to="/subjectlist"
-              className="text-sm font-bold text-[#0B56D2] hover:text-[#094bc3] flex items-center gap-1 group"
+              className="text-sm font-bold text-sky-2 hover:text-brand-ink flex items-center gap-1 group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               <span>View All Subjects</span>
               <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
@@ -275,26 +231,26 @@ export default function Home() {
                 <Link
                   key={stream.id}
                   to={stream.link}
-                  className={`p-6 rounded-2xl border ${stream.border} ${stream.bg} hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group`}
+                  className={`p-6 rounded-[26px] border ${stream.border} ${stream.bg} hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-white shadow-sm flex items-center justify-center text-slate-800">
+                      <div className="w-12 h-12 rounded-[13px] bg-sky-2/10 flex items-center justify-center">
                         <Icon size={24} className={stream.text} />
                       </div>
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 border ${stream.border} ${stream.text}`}>
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EEF1F5] text-brand-ink">
                         {stream.badge}
                       </span>
                     </div>
-                    <h3 className="text-lg font-extrabold text-slate-800 group-hover:text-[#0B56D2] transition-colors">
+                    <h3 className="font-heading text-lg font-extrabold text-brand-ink group-hover:text-sky-2 transition-colors">
                       {stream.name}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1.5 leading-relaxed font-medium">
+                    <p className="text-[13px] text-brand-slate mt-1.5 leading-relaxed font-medium">
                       {stream.subjects}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-200/60 flex items-center justify-between text-xs font-extrabold text-[#0B56D2]">
+                  <div className="mt-5 pt-4 border-t border-[#C3C6D7] flex items-center justify-between text-[13px] font-bold text-sky-2">
                     <span>Explore Stream Hub</span>
                     <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -306,18 +262,18 @@ export default function Home() {
       </section>
 
       {/* ─── BENTO GRID: EVERYTHING YOU NEED TO ACE A/LS ───────────────────────── */}
-      <section className="py-16 md:py-24 bg-[#F8F9FD]">
+      <section className="py-16 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-extrabold text-[#0B56D2] uppercase tracking-widest bg-blue-50 px-3.5 py-1 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold text-sky-2 uppercase tracking-[1.2px] bg-sky-2/10 px-3.5 py-1 rounded-full">
               Core Study Hubs
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
+            <h2 className="font-heading text-[26px] font-extrabold text-brand-ink mt-3 tracking-[-0.02em]">
               Everything You Need to Ace Your A/Ls
             </h2>
-            <p className="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
+            <p className="text-brand-slate font-medium mt-2 text-sm sm:text-base leading-relaxed">
               Tailored specifically for the Sri Lankan syllabus — no generic content, strictly aligned with NIE examination guidelines.
             </p>
           </div>
@@ -328,33 +284,33 @@ export default function Home() {
             {/* Bento 1: Video Lessons (Span 2) */}
             <Link
               to="/lessonlist"
-              className="relative overflow-hidden rounded-3xl bg-white p-8 md:p-10 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 md:col-span-2 flex flex-col justify-between group min-h-[320px]"
+              className="relative overflow-hidden rounded-[26px] bg-white p-8 md:p-10 border border-[#C3C6D7] shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 md:col-span-2 flex flex-col justify-between group min-h-[320px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               <div className="relative z-10 max-w-lg">
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#0B56D2] flex items-center justify-center mb-6 shadow-sm">
+                <div className="w-14 h-14 rounded-[13px] bg-sky-2/10 text-sky-2 flex items-center justify-center mb-6">
                   <Clapperboard size={26} />
                 </div>
-                <h3 className="text-2xl font-black text-slate-900 group-hover:text-[#0B56D2] transition-colors leading-snug">
+                <h3 className="font-heading text-[24px] font-extrabold text-brand-ink tracking-[-0.02em] group-hover:text-sky-2 transition-colors leading-snug">
                   Curated Video Lessons
                 </h3>
-                <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-3 text-[13.5px] text-brand-slate leading-relaxed">
                   Access 1,000+ high-definition lessons covering Biology, Chemistry, Physics, and Combined Maths. Master difficult concepts through visual models and step-by-step practical walk-throughs.
                 </p>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 relative z-10">
                 <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+                  <span className="rounded-full bg-[#EEF1F5] px-3 py-1 text-xs font-bold text-brand-ink">
                     1000+ Videos
                   </span>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+                  <span className="rounded-full bg-[#EEF1F5] px-3 py-1 text-xs font-bold text-brand-ink">
                     Unit-by-Unit
                   </span>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+                  <span className="rounded-full bg-[#EEF1F5] px-3 py-1 text-xs font-bold text-brand-ink">
                     Practical Guides
                   </span>
                 </div>
-                <span className="text-sm font-extrabold text-[#0B56D2] flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span className="text-sm font-bold text-sky-2 flex items-center gap-1 group-hover:gap-2 transition-all">
                   Browse Lessons <ArrowRight size={15} />
                 </span>
               </div>
@@ -368,26 +324,26 @@ export default function Home() {
             {/* Bento 2: Past Papers Archive (Span 1) */}
             <Link
               to="/pastpapers"
-              className="rounded-3xl bg-white p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 md:col-span-1 flex flex-col justify-between group min-h-[320px]"
+              className="rounded-[26px] bg-white p-8 border border-[#C3C6D7] shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 md:col-span-1 flex flex-col justify-between group min-h-[320px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6 shadow-sm">
+                <div className="w-14 h-14 rounded-[13px] bg-sky-2/10 text-sky-2 flex items-center justify-center mb-6">
                   <FileText size={26} />
                 </div>
-                <h3 className="text-2xl font-black text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug">
+                <h3 className="font-heading text-[24px] font-extrabold text-brand-ink tracking-[-0.02em] group-hover:text-sky-2 transition-colors leading-snug">
                   A/L Past Papers
                 </h3>
-                <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-3 text-[13.5px] text-brand-slate leading-relaxed">
                   Over 500+ structured and MCQ papers from 2000-2023 with step-by-step marking schemes and model answers.
                 </p>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div className="mt-8 pt-4 border-t border-[#E3E8EF] flex items-center justify-between">
                 <div>
-                  <p className="text-xl font-black text-emerald-600">500+ Papers</p>
-                  <p className="text-[11px] text-slate-400 font-semibold">2000 - 2023 Archive</p>
+                  <p className="font-heading text-xl font-extrabold text-brand-ink">500+ Papers</p>
+                  <p className="text-[11px] text-brand-slate font-semibold">2000 - 2023 Archive</p>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">
+                <div className="w-9 h-9 rounded-full bg-sky-2/10 flex items-center justify-center text-sky-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">
                   <ArrowUpRight size={18} />
                 </div>
               </div>
@@ -396,45 +352,45 @@ export default function Home() {
             {/* Bento 3: Revision Modules (Span 1) */}
             <Link
               to="/revision"
-              className="rounded-3xl bg-white p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 md:col-span-1 flex flex-col justify-between group min-h-[320px]"
+              className="rounded-[26px] bg-white p-8 border border-[#C3C6D7] shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 md:col-span-1 flex flex-col justify-between group min-h-[320px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-6 shadow-sm">
+                <div className="w-14 h-14 rounded-[13px] bg-sky-2/10 text-sky-2 flex items-center justify-center mb-6">
                   <Notebook size={26} />
                 </div>
-                <h3 className="text-2xl font-black text-slate-900 group-hover:text-amber-600 transition-colors leading-snug">
+                <h3 className="font-heading text-[24px] font-extrabold text-brand-ink tracking-[-0.02em] group-hover:text-sky-2 transition-colors leading-snug">
                   Smart Revision
                 </h3>
-                <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-3 text-[13.5px] text-brand-slate leading-relaxed">
                   Concise short notes, active recall flashcards, and essay blueprint guides designed for high-efficiency memory retention.
                 </p>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div className="mt-8 pt-4 border-t border-[#E3E8EF] flex items-center justify-between">
                 <div>
-                  <p className="text-xl font-black text-amber-600">25 Key Sets</p>
-                  <p className="text-[11px] text-slate-400 font-semibold">Active Recall Ready</p>
+                  <p className="font-heading text-xl font-extrabold text-brand-ink">25 Key Sets</p>
+                  <p className="text-[11px] text-brand-slate font-semibold">Active Recall Ready</p>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center text-amber-600 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">
+                <div className="w-9 h-9 rounded-full bg-sky-2/10 flex items-center justify-center text-sky-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">
                   <ArrowUpRight size={18} />
                 </div>
               </div>
             </Link>
 
             {/* Bento 4: Exam Simulator (Span 2) */}
-            <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-8 md:p-10 text-white shadow-xl md:col-span-2 flex flex-col justify-between min-h-[320px] relative overflow-hidden">
+            <div className="rounded-[26px] bg-white border border-[#C3C6D7] p-8 md:p-10 text-brand-ink shadow-sm md:col-span-2 flex flex-col justify-between min-h-[320px] relative overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center h-full relative z-10">
                 
                 {/* Left inside card */}
                 <div className="md:col-span-7 flex flex-col justify-between h-full">
                   <div>
-                    <div className="w-14 h-14 rounded-2xl bg-white/10 text-blue-400 flex items-center justify-center mb-6">
+                    <div className="w-14 h-14 rounded-[13px] bg-sky-2/10 text-sky-2 flex items-center justify-center mb-6">
                       <FileQuestion size={26} />
                     </div>
-                    <h3 className="text-2xl font-black leading-snug">
+                    <h3 className="font-heading text-[24px] font-extrabold tracking-[-0.02em] leading-snug">
                       Real-Time Exam Simulator
                     </h3>
-                    <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                    <p className="mt-3 text-[13.5px] text-brand-slate leading-relaxed">
                       Timed examination interface with automated countdowns, question flagging, and instant predicted Z-Scores to test your true potential before exam day.
                     </p>
                   </div>
@@ -442,7 +398,7 @@ export default function Home() {
                   <div className="mt-8">
                     <Link
                       to="/mcq-exam"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#0B56D2] hover:bg-[#094bc3] px-7 py-3.5 text-sm font-extrabold text-white transition-all shadow-lg shadow-blue-500/30 hover:shadow-xl"
+                      className="inline-flex items-center gap-2 rounded-full bg-brand-ink px-7 py-3.5 text-sm font-bold text-white transition-all shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
                     >
                       <span>Launch Exam Simulator</span>
                       <ArrowRight size={16} />
@@ -452,35 +408,32 @@ export default function Home() {
 
                 {/* Right inside card: Live interactive preview tile */}
                 <div className="md:col-span-5 flex flex-col gap-3">
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-5 backdrop-blur-md">
+                  <div className="rounded-[13px] bg-[#EEF1F5] border border-[#C3C6D7] p-5">
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-xs font-bold text-white">2023 Biology Model Paper #4</span>
-                      <span className="text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-brand-ink">2023 Biology Model Paper #4</span>
+                      <span className="text-[11px] font-bold uppercase bg-success-bg text-success-fg px-2 py-0.5 rounded-full">
                         LIVE
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
+                    <div className="flex items-center justify-between text-xs text-brand-slate mb-2">
                       <span>Question 14 of 50</span>
-                      <span className="font-mono text-blue-300">01:42:15 Left</span>
+                      <span className="font-mono text-sky-2">01:42:15 Left</span>
                     </div>
-                    <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                      <div className="bg-[#0B56D2] h-full rounded-full w-[68%]" />
+                    <div className="w-full bg-[#C3C6D7]/50 h-2 rounded-full overflow-hidden">
+                      <div className="bg-sky-2 h-full rounded-full w-[68%]" />
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-white/5 border border-white/5 p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-                      <Trophy size={14} className="text-amber-400" />
+                  <div className="rounded-[13px] bg-[#EEF1F5] border border-[#C3C6D7] p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-brand-slate">
+                      <Trophy size={14} className="text-[#B05E12]" />
                       <span>Island Leaderboard Tracked</span>
                     </div>
-                    <span className="text-xs font-bold text-blue-400">View Rank &gt;</span>
+                    <span className="text-xs font-bold text-sky-2">View Rank &gt;</span>
                   </div>
                 </div>
 
               </div>
-
-              {/* Decorative radial blur */}
-              <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
             </div>
 
           </div>
@@ -488,16 +441,16 @@ export default function Home() {
       </section>
 
       {/* ─── WHY CHOOSE LEARN STEER (4 PILLARS) ────────────────────────────────── */}
-      <section className="py-16 md:py-20 bg-white border-y border-slate-200/80">
+      <section className="py-16 md:py-20 bg-white border-y border-[#C3C6D7]">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-extrabold text-[#0B56D2] uppercase tracking-widest bg-blue-50 px-3.5 py-1 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold text-sky-2 uppercase tracking-[1.2px] bg-sky-2/10 px-3.5 py-1 rounded-full">
               Why Learn Steer
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
+            <h2 className="font-heading text-[26px] font-extrabold text-brand-ink mt-3 tracking-[-0.02em]">
               Engineered for Sri Lankan Exam Excellence
             </h2>
-            <p className="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
+            <p className="text-brand-slate font-medium mt-2 text-sm sm:text-base leading-relaxed">
               We remove the guesswork from your preparation with data-driven insights and verified academic materials.
             </p>
           </div>
@@ -508,16 +461,16 @@ export default function Home() {
               return (
                 <div
                   key={idx}
-                  className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 flex flex-col justify-between hover:bg-white hover:shadow-md transition-all duration-200"
+                  className="bg-white border border-[#C3C6D7] rounded-[26px] p-6 flex flex-col justify-between hover:shadow-md transition-all duration-200"
                 >
                   <div>
-                    <div className={`w-12 h-12 rounded-xl ${b.bg} ${b.text} flex items-center justify-center mb-5 shadow-sm`}>
+                    <div className={`w-12 h-12 rounded-[13px] ${b.bg} ${b.text} flex items-center justify-center mb-5`}>
                       <Icon size={22} />
                     </div>
-                    <h3 className="text-base font-extrabold text-slate-900 leading-snug">
+                    <h3 className="font-heading text-base font-extrabold text-brand-ink leading-snug">
                       {b.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                    <p className="text-[13.5px] text-brand-slate mt-2 leading-relaxed">
                       {b.desc}
                     </p>
                   </div>
@@ -529,17 +482,17 @@ export default function Home() {
       </section>
 
       {/* ─── STUDENT SUCCESS STORIES / TESTIMONIALS ────────────────────────────── */}
-      <section className="py-16 md:py-24 bg-[#F8F9FD]">
+      <section className="py-16 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-extrabold text-[#0B56D2] uppercase tracking-widest bg-blue-50 px-3.5 py-1 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold text-sky-2 uppercase tracking-[1.2px] bg-sky-2/10 px-3.5 py-1 rounded-full">
               Student Voices
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
+            <h2 className="font-heading text-[26px] font-extrabold text-brand-ink mt-3 tracking-[-0.02em]">
               Trusted by Top Island Rankers
             </h2>
-            <p className="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
+            <p className="text-brand-slate font-medium mt-2 text-sm sm:text-base leading-relaxed">
               Real feedback from students across Sri Lanka who transformed their study routines with Learn Steer.
             </p>
           </div>
@@ -548,25 +501,25 @@ export default function Home() {
             {testimonials.map((t, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition-all"
+                className="bg-white rounded-[26px] p-7 border border-[#C3C6D7] shadow-sm flex flex-col justify-between hover:shadow-md transition-all"
               >
                 <div>
-                  <div className="flex gap-1 text-amber-400 mb-4">
+                  <div className="flex gap-1 text-coral mb-4">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={15} fill="currentColor" />
                     ))}
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed italic">
+                  <p className="text-[15px] font-medium text-brand-ink leading-relaxed not-italic">
                     "{t.quote}"
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-6 pt-4 border-t border-[#E3E8EF] flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">{t.name}</h4>
-                    <p className="text-xs text-slate-400">{t.district} · {t.stream}</p>
+                    <h4 className="font-heading text-sm font-extrabold text-brand-ink">{t.name}</h4>
+                    <p className="text-[13px] font-medium text-brand-slate">{t.district} · {t.stream}</p>
                   </div>
-                  <span className="text-xs font-black text-[#0B56D2] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+                  <span className="text-xs font-bold text-sky-2 bg-sky-2/10 px-2.5 py-1 rounded-full">
                     {t.score}
                   </span>
                 </div>
@@ -579,35 +532,31 @@ export default function Home() {
 
       {/* ─── GRAND CTA BANNER ─────────────────────────────────────────────────── */}
       <section className="py-16 md:py-20 px-6">
-        <div className="max-w-5xl mx-auto bg-gradient-to-br from-[#0B56D2] via-[#094bc3] to-[#043387] rounded-3xl p-10 md:p-16 text-center text-white shadow-2xl relative overflow-hidden">
-          
-          {/* Subtle background circles */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="max-w-5xl mx-auto bg-white border border-[#C3C6D7] rounded-[26px] p-10 md:p-16 text-center text-brand-ink shadow-sm relative overflow-hidden">
 
           <div className="relative z-10 max-w-2xl mx-auto">
-            <span className="inline-block bg-white/15 border border-white/25 px-4 py-1 rounded-full text-xs font-extrabold tracking-widest uppercase mb-4">
+            <span className="inline-block bg-sky-2/10 text-sky-2 px-4 py-1 rounded-full text-[11px] font-bold tracking-[1.2px] uppercase mb-4">
               Join 10,000+ Students Today
             </span>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
+            <h2 className="font-heading font-extrabold text-brand-ink tracking-[-0.03em] leading-[1.02] text-[clamp(32px,5.4vw,48px)]">
               Ready to Ace Your A/L Examinations?
             </h2>
 
-            <p className="text-blue-100 mt-4 text-sm sm:text-base leading-relaxed">
+            <p className="text-brand-slate font-medium mt-4 text-sm sm:text-base leading-relaxed">
               Create your completely free student account now and immediately unlock syllabus video playlists, past paper wiwarana, and full mock exams.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4 justify-center">
               <Link
                 to="/register"
-                className="bg-white text-[#0B56D2] hover:bg-blue-50 px-8 py-4 rounded-full text-sm font-extrabold shadow-lg shadow-blue-900/30 transition-all hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0"
+                className="bg-brand-ink text-white px-8 py-4 rounded-full text-sm font-bold shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
               >
                 Create Free Account
               </Link>
               <Link
                 to="/subjectlist"
-                className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-8 py-4 rounded-full text-sm font-bold transition-all"
+                className="bg-white hover:bg-[#EEF1F5] text-brand-ink border border-[#C3C6D7] px-8 py-4 rounded-full text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
               >
                 Explore Subjects Catalog
               </Link>
