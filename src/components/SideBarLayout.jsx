@@ -7,10 +7,10 @@ import Navbar_2 from './Navbar_2'
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'My Subjects', path: '/subjectlist', icon: ClipboardList },
-  { label: 'Exams Hub', path: '/exam-results', icon: Zap },
-  { label: 'Mock Exams', path: '/mock-exams', icon: Calendar },
+  // { label: 'Exams Hub', path: '/exam-results', icon: Zap },
+  // { label: 'Mock Exams', path: '/mock-exams', icon: Calendar },
   { label: 'Progress & Achievements', path: '/progress', icon: BarChart3 },
-  { label: 'Rankings', path: '/rankings', icon: BarChart3 },
+  // { label: 'Rankings', path: '/rankings', icon: BarChart3 },
 
 ]
 
