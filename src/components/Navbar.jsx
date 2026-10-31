@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
+import logo from "../assets/learnsteer-mark.png"
 import { Search, Menu, X } from 'lucide-react';
 
 const Navbar = () => {
@@ -22,7 +23,7 @@ const Navbar = () => {
           {/* Logo / Brand Name */}
           <div className="flex-shrink-0 flex items-center">
             <Link to="/" className="text-xl sm:text-2xl font-bold text-brand-ink tracking-tight hover:opacity-90 transition-opacity flex gap-3 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md">
-               <img src='src/assets/learnsteer-mark.png' className='w-10 h-10 object-contain flex-shrink-0' ></img> <p className="flex flex-col leading-tight">
+               <img src={logo} className='w-10 h-10 object-contain flex-shrink-0' ></img> <p className="flex flex-col leading-tight">
                       <span className="text-[20px] font-extrabold tracking-[-0.4px] text-brand-ink"> Learn-Steer</span>
                       <span className="text-[11px] font-semibold text-brand-slate">by Sasnaka Sansada</span>
                      </p>

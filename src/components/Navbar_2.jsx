@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { FaTrophy, FaFire, FaBell, FaRightFromBracket } from "react-icons/fa6";
+import logo from "../assets/learnsteer-mark.png";
 import { api } from "../services/api";
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
@@ -97,7 +98,7 @@ const Navbar_2 = () => {
             className="flex items-center gap-3 py-2 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md"
           >
             <img
-              src="src/assets/learnsteer-mark.png"
+              src={logo}
               className="w-9 h-9 object-contain flex-shrink-0"
             ></img>{" "}
             <p className="flex flex-col leading-tight">
