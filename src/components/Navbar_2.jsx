@@ -90,7 +90,7 @@ const Navbar_2 = () => {
     (user?.email ? user.email.split("@")[0] : "Student User");
 
   return (
-    <header className="bg-white border-b border-[#C3C6D7] px-6 py-2 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+    <header className="w-full bg-white border-b border-[#C3C6D7] px-6 py-2 flex items-center justify-between sticky top-0 z-20 shadow-sm">
       <div className="flex items-center gap-8">
         <div className="logo flex">
           <Link
@@ -112,7 +112,7 @@ const Navbar_2 = () => {
             </p>
           </Link>
         </div>
-        <nav className="flex items-center gap-1">
+        <nav className="hidden md:flex items-center gap-1">
           {navItems.map((item) => (
             <NavLink
               key={item.name}
@@ -127,7 +127,7 @@ const Navbar_2 = () => {
         </nav>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="hidden md:flex items-center gap-3">
         <Link
           to="/progress"
           className="flex items-center gap-1.5 bg-[#FFB25A]/[0.16] text-[#B05E12] px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#FFB25A]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
