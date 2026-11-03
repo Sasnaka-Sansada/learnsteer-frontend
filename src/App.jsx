@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 
 // Importing Vercel Insights
 import { Analytics } from "@vercel/analytics/react";
@@ -75,13 +75,18 @@ function App() {
 
                 {/* Exams & Quizzes */}
                 <Route path="/mcq-exam" element={<MCQExamRoom />} />
-                <Route path="/exam/:examId" element={<ExamInterface />} />
                 <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
                 <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
 
                 {/* Progress & Rankings */}
                 <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
                 <Route path="/rankings" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
+
+                {/* Compatibility / Fallback Redirects */}
+                <Route path="/subjects" element={<Navigate to="/subjectlist" replace />} />
+                <Route path="/subjecthub" element={<Navigate to="/subjectlist" replace />} />
+                <Route path="/lessonlist" element={<Navigate to="/subjectlist" replace />} />
+                <Route path="/lessonview" element={<Navigate to="/subjectlist" replace />} />
 
                 {/* 404 Catch-All */}
                 <Route path="*" element={<NotFoundPage />} />
