@@ -15,6 +15,7 @@ import SideBarLayout from './components/SideBarLayout';
 
 // Importing Pages
 import Home from './pages/Home';
+import LandingPage from './pages/LandingPage';
 import UserRegister from './pages/UserRegister';
 import About from './pages/About';
 import ContactUs from './pages/ContactUs';
@@ -46,6 +47,7 @@ function App() {
             <Routes>
                 {/* Public & Landing Page */}
                 <Route path="/" element={<Home />} />
+                <Route path="/landing" element={<LandingPage />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/help" element={<ContactUs />} />
