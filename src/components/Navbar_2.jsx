@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { FaTrophy, FaFire, FaBell, FaRightFromBracket } from "react-icons/fa6";
-import logo from "../assets/learnsteer-mark.png";
 import { api } from "../services/api";
+import { Menu } from "lucide-react";
+import BrandCard from "./BrandCard";
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 const Avatar = ({
@@ -44,7 +45,7 @@ const Navbar_2 = () => {
       const cached = localStorage.getItem("sasnaka_user");
       return cached ? JSON.parse(cached) : null;
     } catch (e) {
-      return null;
+      return e;
     }
   });
 
@@ -90,27 +91,10 @@ const Navbar_2 = () => {
     (user?.email ? user.email.split("@")[0] : "Student User");
 
   return (
-    <header className="w-full bg-white border-b border-[#C3C6D7] px-6 py-2 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+    <header className="w-full bg-white border-b border-[#C3C6D7] px-6 py-2 md:py-7 flex items-center justify-between sticky top-0 z-20 shadow-sm">
       <div className="flex items-center gap-8">
         <div className="logo flex">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-3 py-2 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md"
-          >
-            <img
-              src={logo}
-              className="w-9 h-9 object-contain flex-shrink-0"
-            ></img>{" "}
-            <p className="flex flex-col leading-tight">
-              <span className="text-[20px] font-extrabold tracking-[-0.4px] text-brand-ink">
-                {" "}
-                Learn-Steer
-              </span>
-              <span className="text-[11px] font-semibold text-brand-slate">
-                by Sasnaka Sansada
-              </span>
-            </p>
-          </Link>
+          <BrandCard path="/dashboard"/>
         </div>
         <nav className="hidden md:flex items-center gap-1">
           {navItems.map((item) => (
@@ -169,6 +153,9 @@ const Navbar_2 = () => {
           <span>Logout</span>
         </button>
       </div>
+      <button className="md:hidden">
+        <Menu size={22}/>
+      </button>
     </header>
   );
 };
