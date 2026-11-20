@@ -32,7 +32,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/subjects" className="text-sm text-[#475569] hover:text-[#0B56D2] transition-colors duration-200">
+                <Link to="/subjectlist" className="text-sm text-[#475569] hover:text-[#0B56D2] transition-colors duration-200">
                   Subjects Catalog
                 </Link>
               </li>
