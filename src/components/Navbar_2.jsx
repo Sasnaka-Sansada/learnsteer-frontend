@@ -81,6 +81,7 @@ const Navbar_2 = () => {
     { name: "Dashboard", path: "/dashboard" },
     { name: "Subjects", path: "/subjectlist" },
     { name: "Exams", path: "/pastpapers" },
+    { name: "Quiz", path: "/quiz" },
     { name: "Resources", path: "/revision" },
   ];
 

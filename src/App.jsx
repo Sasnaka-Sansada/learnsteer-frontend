@@ -33,6 +33,7 @@ import ProgressAchievementsDashboard from './pages/ProgressAchievementsDashboard
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import Quiz from './pages/Quiz';
 
 function App() {
     const location = useLocation();
@@ -54,6 +55,7 @@ function App() {
                 <Route path="/forum" element={<ContactUs />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
+                <Route path="/quiz" element={<SideBarLayout><Quiz /></SideBarLayout>} />
 
                 {/* Authentication */}
                 <Route path="/login" element={<Login />} />
