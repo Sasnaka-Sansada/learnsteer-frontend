@@ -53,8 +53,8 @@ const SubjectCard = ({ subject, stream }) => {
 
   return (
     <div
-      style={{ borderTopColor: subject.color }}
-      className="bg-white rounded-[26px] border border-[#c3c6d7] hover:border-sky-2 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col p-6 gap-5"
+      style={{ "--accent": subject.color }}
+      className="bg-white rounded-[26px] border border-[#C3C6D7] hover:border-[var(--accent)] shadow-xl hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col p-6 gap-8 "
     >
       <div className="flex items-start justify-between">
         <div
@@ -74,7 +74,7 @@ const SubjectCard = ({ subject, stream }) => {
       </div>
 
       <div>
-        <h3 className="text-[15px] font-extrabold tracking-[-0.01em] text-brand-ink">
+        <h3 className="font-heading text-[17px] font-extrabold tracking-[-0.02em] text-brand-ink">
           {subject.name}
         </h3>
         <div className="flex items-center gap-3 mt-1 text-xs text-brand-slate font-medium">
@@ -113,7 +113,7 @@ const SubjectCard = ({ subject, stream }) => {
         state={{ subject: subjectData }}
         className="mt-auto"
       >
-        <button className="flex items-center gap-1.5 text-[13px] font-bold text-sky-2 hover:gap-2.5 transition-all duration-200 group">
+        <button className="flex items-center gap-1.5 text-[13px] font-bold text-sky-2 hover:gap-2.5 transition-all duration-200 group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1">
           {subject.action}
           <ArrowRight
             size={14}
@@ -235,7 +235,7 @@ export default function SubjectList() {
                                   {isLoading ? (
               <PageLoading message={"Subject Data is Loading Please Wait"} className="h-50" />
             ) : (
-              <><div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-6">
+              <><div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
                 {subjectList.map((subject) => (
                   <SubjectCard
                     key={subject.id}
