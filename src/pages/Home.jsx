@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import img1 from '../assets/images/home-img1.png';
 import bg from '../assets/images/LearnSteerNewHero.jpg';
 import {
   Sparkles,
@@ -181,7 +180,7 @@ export default function Home() {
           </div>
         </div>
 
-        <img src={bg} alt="" className="relative block w-full h-auto -mt-6 lg:-mt-96 md:-mt-32  sm:-mt-32 pointer-events-none select-none" />
+        <img src={bg} alt="" className="relative block w-full h-auto -mt-6 lg:-mt-64 md:-mt-40  sm:-mt-32 pointer-events-none select-none" />
         <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-white to-transparent z-10 pointer-events-none" />
       </section>
 
