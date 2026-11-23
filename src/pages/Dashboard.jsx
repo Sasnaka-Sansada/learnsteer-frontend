@@ -21,6 +21,17 @@ import {
   Award,
 } from "lucide-react";
 import SideBarLayout from "../components/SideBarLayout";
+import LottiePlayer from "../components/LottiePlayer";
+import readingAnimation from "../assets/lottie/reading.json";
+import gamingAnimation from "../assets/lottie/gaming.json";
+import sunGlazAnimation from "../assets/lottie/sun_glaz.json";
+
+// ─── Header Card Animated Lotties ─────────────────────────────────────────────
+const HEADER_ANIMATIONS = [
+  { id: "reading", data: readingAnimation, title: "Deep Focus Reading", badge: "Study Mode" },
+  { id: "gaming", data: gamingAnimation, title: "Interactive Gaming & Quizzes", badge: "Play & Practice" },
+  { id: "sunglaz", data: sunGlazAnimation, title: "Exam Mastery & Vision", badge: "Smart Focus" },
+];
 
 // ─── Circular Progress ────────────────────────────────────────────────────────
 const CircularProgress = ({ pct = 68, color = "#10b981", trackColor = "#EEF1F5", size = 68 }) => {
@@ -83,59 +94,131 @@ const DashboardHeaderCard = ({ user }) => {
   const stream = user?.stream && user.stream !== "N/A" ? user.stream : "Science Stream";
   const batchYear = user?.al_year || user?.exam_year || user?.al_batch || "2024";
 
+  const [activeAnimIndex, setActiveAnimIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveAnimIndex((prev) => (prev + 1) % HEADER_ANIMATIONS.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
   return (
     <div className="header-card w-full p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[26px] bg-brand-ink relative overflow-hidden shadow-pill-lg text-white animate-modal-in transition-all duration-300">
       {/* Decorative background glow */}
       <div className="absolute -top-24 -right-24 w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-br from-sky-2/20 via-sky-1/10 to-transparent rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-20 -left-20 w-64 sm:w-80 h-64 sm:h-80 bg-brand-navy/60 rounded-full blur-2xl pointer-events-none" />
 
-      <div className="relative z-10">
-        {/* Progress pill matching SubjectHub */}
-        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full pl-2 pr-3.5 sm:pr-4 py-1.5 mb-3 sm:mb-4 border border-white/10 max-w-full">
-          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
-            <Check size={11} className="text-white" strokeWidth={3} />
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
+        <div className="flex-1 min-w-0 max-w-2xl">
+          {/* Progress pill matching SubjectHub */}
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full pl-2 pr-3.5 sm:pr-4 py-1.5 mb-3 sm:mb-4 border border-white/10 max-w-full">
+            <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
+              <Check size={11} className="text-white" strokeWidth={3} />
+            </div>
+            <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
+              68% Syllabus Covered · On Schedule
+            </span>
           </div>
-          <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
-            68% Syllabus Covered · On Schedule
-          </span>
+
+          {/* Stream badge */}
+          <div>
+            <span
+              className="inline-block rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-white mb-3 sm:mb-3.5 shadow-xs"
+              style={{ backgroundColor: "#1E78C8" }}
+            >
+              {stream} · {batchYear} Batch
+            </span>
+          </div>
+
+          {/* Heading */}
+          <h1 className="font-heading font-extrabold mb-2.5 sm:mb-3 text-white tracking-tight leading-[1.12] text-2xl sm:text-3xl lg:text-[40px]">
+            <span className="text-white">Welcome back, {displayName}!</span>
+            <br />
+            <span className="text-sky-1">Empower Your A/L Exam Journey</span>
+          </h1>
+
+          {/* Quote / Subtitle */}
+          <p className="text-xs sm:text-[14px] md:text-[15px] font-medium leading-[1.6] text-white/80 max-w-[560px] mb-5 sm:mb-7">
+            “The expert in anything was once a beginner.” Continue your structured preparation with today’s recommended goals and practice papers.
+          </p>
+
+          {/* Actions */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5">
+            <Link to="/subjectlist" className="w-full sm:w-auto">
+              <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                <span>Continue learning</span>
+                <ArrowUpRight size={15} />
+              </button>
+            </Link>
+            <Link to="/revision" className="w-full sm:w-auto">
+              <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                <RotateCcw size={14} />
+                <span>Smart Revision</span>
+              </button>
+            </Link>
+          </div>
         </div>
 
-        {/* Stream badge */}
-        <div>
-          <span
-            className="inline-block rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-white mb-3 sm:mb-3.5 shadow-xs"
-            style={{ backgroundColor: "#1E78C8" }}
+        {/* Responsive Lottie Carousel with Smooth Transition */}
+        <div
+          className="flex-shrink-0 flex flex-col items-center justify-center self-center lg:self-auto -my-2 sm:-my-4 lg:-my-6 group select-none"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {/* Main animated container with gentle float & interactive click-to-cycle */}
+          <div
+            onClick={() => setActiveAnimIndex((prev) => (prev + 1) % HEADER_ANIMATIONS.length)}
+            title="Click to switch animation"
+            className="animate-float-gentle cursor-pointer relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72 xl:w-80 xl:h-80 flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
           >
-            {stream} · {batchYear} Batch
-          </span>
-        </div>
+            {HEADER_ANIMATIONS.map((anim, idx) => {
+              const isActive = idx === activeAnimIndex;
+              return (
+                <div
+                  key={anim.id}
+                  className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
+                    isActive
+                      ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+                      : "opacity-0 scale-90 translate-y-3 pointer-events-none"
+                  }`}
+                >
+                  <LottiePlayer
+                    animationData={anim.data}
+                    className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+                    loop={true}
+                    autoplay={true}
+                  />
+                </div>
+              );
+            })}
+          </div>
 
-        {/* Heading */}
-        <h1 className="font-heading font-extrabold mb-2.5 sm:mb-3 text-white tracking-tight leading-[1.12] text-2xl sm:text-3xl lg:text-[40px]">
-          <span className="text-white">Welcome back, {displayName}!</span>
-          <br />
-          <span className="text-sky-1">Empower Your A/L Exam Journey</span>
-        </h1>
-
-        {/* Quote / Subtitle */}
-        <p className="text-xs sm:text-[14px] md:text-[15px] font-medium leading-[1.6] text-white/80 max-w-[560px] mb-5 sm:mb-7">
-          “The expert in anything was once a beginner.” Continue your structured preparation with today’s recommended goals and practice papers.
-        </p>
-
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5">
-          <Link to="/subjectlist" className="w-full sm:w-auto">
-            <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
-              <span>Continue learning</span>
-              <ArrowUpRight size={15} />
-            </button>
-          </Link>
-          <Link to="/revision" className="w-full sm:w-auto">
-            <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
-              <RotateCcw size={14} />
-              <span>Smart Revision</span>
-            </button>
-          </Link>
+          {/* Smooth Indicator Dots */}
+          <div className="flex items-center justify-center gap-2 mt-1 sm:mt-2 z-20">
+            {HEADER_ANIMATIONS.map((anim, idx) => {
+              const isActive = idx === activeAnimIndex;
+              return (
+                <button
+                  key={anim.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveAnimIndex(idx);
+                  }}
+                  className={`transition-all duration-300 rounded-full h-1.5 cursor-pointer ${
+                    isActive
+                      ? "w-6 bg-sky-1 shadow-[0_0_10px_rgba(59,169,224,0.7)]"
+                      : "w-1.5 bg-white/30 hover:bg-white/70"
+                  }`}
+                  title={`${anim.badge} · ${anim.title}`}
+                  aria-label={anim.badge}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
