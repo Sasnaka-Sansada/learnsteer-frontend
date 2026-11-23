@@ -23,34 +23,34 @@ import {
 import SideBarLayout from "../components/SideBarLayout";
 
 // ─── Circular Progress ────────────────────────────────────────────────────────
-const CircularProgress = ({ pct = 68, color = "#10b981", trackColor = "#EEF1F5", size = 80 }) => {
-  const r = 32;
+const CircularProgress = ({ pct = 68, color = "#10b981", trackColor = "#EEF1F5", size = 68 }) => {
+  const r = 28;
   const circ = 2 * Math.PI * r;
   const offset = circ - (pct / 100) * circ;
   return (
     <div className="relative flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox="0 0 88 88" className="-rotate-90">
-        <circle cx="44" cy="44" r={r} fill="none" stroke={trackColor} strokeWidth="7" />
+      <svg width={size} height={size} viewBox="0 0 76 76" className="-rotate-90">
+        <circle cx="38" cy="38" r={r} fill="none" stroke={trackColor} strokeWidth="6" />
         <circle
-          cx="44"
-          cy="44"
+          cx="38"
+          cy="38"
           r={r}
           fill="none"
           stroke={color}
-          strokeWidth="7"
+          strokeWidth="6"
           strokeDasharray={circ}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          className="transition-all duration-700 ease-out"
+          className="transition-all duration-1000 ease-out"
         />
       </svg>
-      <span className="absolute text-[15px] font-extrabold text-brand-ink">{pct}%</span>
+      <span className="absolute text-[13.5px] font-extrabold text-brand-ink">{pct}%</span>
     </div>
   );
 };
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
-const Avatar = ({ name = "Student User", picture, size = "w-9 h-9", textSize = "text-xs", bg = "bg-sky-2/15 text-sky-2" }) => {
+const Avatar = ({ name = "Student User", picture, size = "w-8 h-8", textSize = "text-xs", bg = "bg-sky-2/15 text-sky-2" }) => {
   if (picture) {
     return (
       <img
@@ -84,26 +84,26 @@ const DashboardHeaderCard = ({ user }) => {
   const batchYear = user?.al_year || user?.exam_year || user?.al_batch || "2024";
 
   return (
-    <div className="header-card w-full p-8 pt-9 sm:p-10 rounded-[26px] bg-brand-ink relative overflow-hidden shadow-pill-lg text-white">
+    <div className="header-card w-full p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[26px] bg-brand-ink relative overflow-hidden shadow-pill-lg text-white animate-modal-in transition-all duration-300">
       {/* Decorative background glow */}
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-gradient-to-br from-sky-2/20 via-sky-1/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-brand-navy/60 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -top-24 -right-24 w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-br from-sky-2/20 via-sky-1/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 -left-20 w-64 sm:w-80 h-64 sm:h-80 bg-brand-navy/60 rounded-full blur-2xl pointer-events-none" />
 
       <div className="relative z-10">
         {/* Progress pill matching SubjectHub */}
-        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full pl-2 pr-4 py-1.5 mb-4 border border-white/10">
-          <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full pl-2 pr-3.5 sm:pr-4 py-1.5 mb-3 sm:mb-4 border border-white/10 max-w-full">
+          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
             <Check size={11} className="text-white" strokeWidth={3} />
           </div>
-          <span className="text-xs font-semibold text-white">
-            68% Syllabus Covered · On Schedule for Exam
+          <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
+            68% Syllabus Covered · On Schedule
           </span>
         </div>
 
         {/* Stream badge */}
         <div>
           <span
-            className="inline-block rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[1.2px] text-white mb-3.5 shadow-xs"
+            className="inline-block rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-white mb-3 sm:mb-3.5 shadow-xs"
             style={{ backgroundColor: "#1E78C8" }}
           >
             {stream} · {batchYear} Batch
@@ -111,36 +111,29 @@ const DashboardHeaderCard = ({ user }) => {
         </div>
 
         {/* Heading */}
-        <h1
-          className="font-heading font-extrabold mb-3 text-white tracking-tight"
-          style={{
-            letterSpacing: "-0.03em",
-            lineHeight: 1.05,
-            fontSize: "clamp(28px, 4.5vw, 42px)",
-          }}
-        >
+        <h1 className="font-heading font-extrabold mb-2.5 sm:mb-3 text-white tracking-tight leading-[1.12] text-2xl sm:text-3xl lg:text-[40px]">
           <span className="text-white">Welcome back, {displayName}!</span>
           <br />
           <span className="text-sky-1">Empower Your A/L Exam Journey</span>
         </h1>
 
         {/* Quote / Subtitle */}
-        <p className="text-[15px] font-medium leading-[1.6] text-white/80 max-w-[560px] mb-7">
+        <p className="text-xs sm:text-[14px] md:text-[15px] font-medium leading-[1.6] text-white/80 max-w-[560px] mb-5 sm:mb-7">
           “The expert in anything was once a beginner.” Continue your structured preparation with today’s recommended goals and practice papers.
         </p>
 
         {/* Actions */}
-        <div className="flex items-center gap-3.5 flex-wrap">
-          <Link to="/subjectlist">
-            <button className="inline-flex items-center gap-2 bg-white text-brand-ink rounded-full py-3 px-6 font-bold text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all">
-              Continue learning
-              <ArrowUpRight size={16} />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5">
+          <Link to="/subjectlist" className="w-full sm:w-auto">
+            <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+              <span>Continue learning</span>
+              <ArrowUpRight size={15} />
             </button>
           </Link>
-          <Link to="/revision">
-            <button className="inline-flex items-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-3 px-5 font-bold text-sm border border-white/20 backdrop-blur-sm active:scale-[0.98] transition-all">
-              <RotateCcw size={15} />
-              Smart Revision
+          <Link to="/revision" className="w-full sm:w-auto">
+            <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+              <RotateCcw size={14} />
+              <span>Smart Revision</span>
             </button>
           </Link>
         </div>
@@ -153,39 +146,39 @@ const DashboardHeaderCard = ({ user }) => {
 const SyllabusCard = () => (
   <div
     style={{ borderTopColor: "#10B981" }}
-    className="module-card rounded-[26px] p-6 pt-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 transition-all duration-200"
+    className="module-card rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
   >
     <div>
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-3.5 sm:mb-4">
         <div
-          className="icon rounded-[13px] flex justify-center items-center h-12 w-12"
+          className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 group-hover:scale-110 transition-transform duration-300"
           style={{ backgroundColor: "#10B98126" }}
         >
           <CheckCircle2 size={22} style={{ color: "#10B981" }} />
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.2px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
           Overall
         </span>
       </div>
 
-      <h3 className="text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
+      <h3 className="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
         Syllabus Coverage
       </h3>
-      <p className="text-[13.5px] font-medium text-brand-slate leading-relaxed mb-4">
+      <p className="text-xs sm:text-[13.5px] font-medium text-brand-slate leading-relaxed mb-3.5 sm:mb-4">
         Biology, Chemistry, and Physics topic mastery across all core A/L units.
       </p>
 
-      <div className="flex items-center justify-between bg-[#F8FAFC] rounded-2xl p-3.5 border border-[#E2E8F0] mb-5">
+      <div className="flex items-center justify-between bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3 sm:p-3.5 border border-[#E2E8F0] mb-4 sm:mb-5">
         <div>
-          <p className="text-2xl font-extrabold text-brand-ink leading-none">68%</p>
-          <p className="text-[12px] font-bold text-brand-slate mt-1">Modules Finished</p>
+          <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">68%</p>
+          <p className="text-[11.5px] sm:text-[12px] font-bold text-brand-slate mt-1">Modules Finished</p>
         </div>
-        <CircularProgress pct={68} color="#10B981" size={68} />
+        <CircularProgress pct={68} color="#10B981" size={62} />
       </div>
     </div>
 
     <Link to="/subjectlist" className="block w-full mt-auto">
-      <button className="w-full bg-brand-ink text-white rounded-full py-3 px-4 font-bold text-sm shadow-pill-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+      <button className="w-full bg-brand-ink hover:bg-brand-navy text-white rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
         <span>View Details</span>
         <ArrowRight size={14} />
       </button>
@@ -197,42 +190,42 @@ const SyllabusCard = () => (
 const MockExamCard = () => (
   <div
     style={{ borderTopColor: "#8B5CF6" }}
-    className="module-card rounded-[26px] p-6 pt-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 transition-all duration-200"
+    className="module-card rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
   >
     <div>
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-3.5 sm:mb-4">
         <div
-          className="icon rounded-[13px] flex justify-center items-center h-12 w-12"
+          className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 group-hover:scale-110 transition-transform duration-300"
           style={{ backgroundColor: "#8B5CF626" }}
         >
           <GraduationCap size={22} style={{ color: "#8B5CF6" }} />
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.2px] text-[#B05E12] bg-[#FF8A6518] px-2.5 py-1 rounded-full border border-coral/20">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-[#B05E12] bg-[#FF8A6518] px-2.5 py-1 rounded-full border border-coral/20">
           <span className="w-1.5 h-1.5 rounded-full bg-coral animate-soft-pulse" />
           High Priority
         </span>
       </div>
 
-      <h3 className="text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
+      <h3 className="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
         Mock Exam #04
       </h3>
-      <p className="text-[13.5px] font-medium text-brand-slate leading-relaxed mb-4">
-        Next exam: <span className="font-semibold text-brand-ink">Organic Chemistry</span>. Test your speed and structured question depth.
+      <p className="text-xs sm:text-[13.5px] font-medium text-brand-slate leading-relaxed mb-3.5 sm:mb-4">
+        Next exam: <span className="font-semibold text-brand-ink">Organic Chemistry</span>. Test your speed and depth.
       </p>
 
-      <div className="bg-[#F8FAFC] rounded-2xl p-4 border border-[#E2E8F0] mb-5">
+      <div className="bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-[#E2E8F0] mb-4 sm:mb-5">
         <div className="flex justify-between items-center text-xs font-bold text-brand-ink mb-2">
           <span>Readiness Target</span>
           <span className="text-[#8B5CF6]">3 of 4 Units Ready</span>
         </div>
         <div className="w-full bg-[#E2E8F0] rounded-full h-2 overflow-hidden">
-          <div className="bg-[#8B5CF6] h-full rounded-full transition-all duration-500" style={{ width: "75%" }} />
+          <div className="bg-[#8B5CF6] h-full rounded-full transition-all duration-700 ease-out" style={{ width: "75%" }} />
         </div>
       </div>
     </div>
 
     <Link to="/mock-exams" className="block w-full mt-auto">
-      <button className="w-full bg-brand-ink text-white rounded-full py-3 px-4 font-bold text-sm shadow-pill-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+      <button className="w-full bg-brand-ink hover:bg-brand-navy text-white rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
         <span>Take Mock Paper</span>
         <ArrowRight size={14} />
       </button>
@@ -244,41 +237,41 @@ const MockExamCard = () => (
 const StudyTargetCard = () => (
   <div
     style={{ borderTopColor: "#FF6F47" }}
-    className="module-card rounded-[26px] p-6 pt-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 transition-all duration-200"
+    className="module-card rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
   >
     <div>
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-3.5 sm:mb-4">
         <div
-          className="icon rounded-[13px] flex justify-center items-center h-12 w-12"
+          className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 group-hover:scale-110 transition-transform duration-300"
           style={{ backgroundColor: "#FF6F4726" }}
         >
           <Flame size={22} style={{ color: "#FF6F47" }} />
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.2px] text-coral bg-[#FF8A6518] px-2.5 py-1 rounded-full border border-coral/20">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-coral bg-[#FF8A6518] px-2.5 py-1 rounded-full border border-coral/20">
           5-Day Streak 🔥
         </span>
       </div>
 
-      <h3 className="text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
+      <h3 className="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
         Weekly Study Goal
       </h3>
-      <p className="text-[13.5px] font-medium text-brand-slate leading-relaxed mb-4">
+      <p className="text-xs sm:text-[13.5px] font-medium text-brand-slate leading-relaxed mb-3.5 sm:mb-4">
         You have achieved <span className="font-semibold text-brand-ink">14 of 18 hours</span> planned for this week's revision cycles.
       </p>
 
-      <div className="bg-[#F8FAFC] rounded-2xl p-4 border border-[#E2E8F0] mb-5">
+      <div className="bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-[#E2E8F0] mb-4 sm:mb-5">
         <div className="flex justify-between items-center text-xs font-bold text-brand-ink mb-2">
           <span>Weekly Target</span>
           <span className="text-coral">78% Complete</span>
         </div>
         <div className="w-full bg-[#E2E8F0] rounded-full h-2 overflow-hidden">
-          <div className="bg-coral h-full rounded-full transition-all duration-500" style={{ width: "78%" }} />
+          <div className="bg-coral h-full rounded-full transition-all duration-700 ease-out" style={{ width: "78%" }} />
         </div>
       </div>
     </div>
 
     <Link to="/mcq-exam" className="block w-full mt-auto">
-      <button className="w-full bg-brand-ink text-white rounded-full py-3 px-4 font-bold text-sm shadow-pill-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+      <button className="w-full bg-brand-ink hover:bg-brand-navy text-white rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
         <span>Start Daily Quiz</span>
         <ArrowRight size={14} />
       </button>
@@ -319,60 +312,60 @@ const SubjectProgressCard = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-[26px] p-6 sm:p-7 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-7 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
+      <div className="flex items-center justify-between mb-5 sm:mb-6 flex-wrap gap-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">
             <TrendingUp size={18} />
           </div>
           <div>
-            <h3 className="text-[18px] sm:text-[20px] font-extrabold text-brand-ink tracking-tight">
+            <h3 className="text-[17px] sm:text-[20px] font-extrabold text-brand-ink tracking-tight">
               Subject Progress & Hubs
             </h3>
-            <p className="text-xs font-semibold text-brand-slate">
+            <p className="text-[11.5px] sm:text-xs font-semibold text-brand-slate">
               Active learning pathways across core subjects
             </p>
           </div>
         </div>
         <Link
           to="/subjectlist"
-          className="inline-flex items-center gap-1.5 text-[13px] font-bold text-sky-2 hover:text-sky-deep transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-sky-2 hover:text-sky-deep transition-colors"
         >
           View All Subjects
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={14} />
         </Link>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {subjects.map(({ name, pct, lessons, color, icon: Icon, path, nextTopic }) => (
           <div
             key={name}
-            className="group p-4 sm:p-5 rounded-[20px] border border-[#E2E8F0] hover:border-sky-2/50 bg-[#F8FAFC] hover:bg-white transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
+            className="group p-3.5 sm:p-5 rounded-xl sm:rounded-[20px] border border-[#E2E8F0] hover:border-sky-2/50 bg-[#F8FAFC] hover:bg-white hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className="w-11 h-11 rounded-[14px] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform"
                 style={{ backgroundColor: `${color}20` }}
               >
                 <Icon size={20} style={{ color }} />
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h4 className="text-[15px] font-extrabold text-brand-ink tracking-tight">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="text-[14.5px] sm:text-[15px] font-extrabold text-brand-ink tracking-tight">
                     {name}
                   </h4>
-                  <span className="text-[11px] font-bold text-brand-slate">
+                  <span className="text-[10.5px] sm:text-[11px] font-bold text-brand-slate">
                     • {lessons}
                   </span>
                 </div>
-                <p className="text-[12.5px] font-medium text-brand-slate mt-0.5 truncate">
+                <p className="text-[12px] sm:text-[12.5px] font-medium text-brand-slate mt-0.5 truncate">
                   Next: <span className="font-semibold text-brand-ink">{nextTopic}</span>
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 min-w-[200px]">
-              <div className="flex-1">
+            <div className="flex items-center gap-3 w-full sm:w-auto sm:min-w-[220px]">
+              <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-center mb-1 text-xs font-bold">
                   <span className="text-brand-slate uppercase tracking-wider text-[10px]">
                     Mastery
@@ -381,15 +374,15 @@ const SubjectProgressCard = () => {
                 </div>
                 <div className="w-full bg-[#E2E8F0] rounded-full h-2 overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-700 ease-out"
                     style={{ width: `${pct}%`, backgroundColor: color }}
                   />
                 </div>
               </div>
 
-              <Link to={path}>
+              <Link to={path} className="flex-shrink-0">
                 <button
-                  className="px-4 py-2 rounded-full font-bold text-xs text-white flex items-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity"
+                  className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-xs text-white flex items-center gap-1.5 shadow-xs hover:opacity-90 active:scale-95 transition-all duration-150 cursor-pointer"
                   style={{ backgroundColor: color }}
                 >
                   <span>Hub</span>
@@ -414,18 +407,18 @@ const WeeklyLeaderboard = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-[26px] p-6 shadow-pill-sm">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
             <Trophy size={16} />
           </div>
-          <h3 className="text-[16px] font-extrabold text-brand-ink tracking-tight">
+          <h3 className="text-[15px] sm:text-[16px] font-extrabold text-brand-ink tracking-tight">
             Weekly Leaderboard
           </h3>
         </div>
-        <span className="text-[11px] font-bold text-coral flex items-center gap-1">
-          <Flame size={13} />
+        <span className="text-[11px] font-bold text-coral flex items-center gap-1 bg-coral/10 px-2 py-0.5 rounded-full">
+          <Flame size={12} />
           XP Race
         </span>
       </div>
@@ -434,33 +427,33 @@ const WeeklyLeaderboard = () => {
         {entries.map(({ rank, name, xp, isGold, isUser, bg, border, rankColor }) => (
           <div
             key={rank}
-            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[16px] border ${bg} ${border} transition-all`}
+            className={`flex items-center gap-2.5 sm:gap-3 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-[16px] border ${bg} ${border} hover:scale-[1.01] transition-transform duration-200`}
           >
-            <span className={`text-[12px] font-extrabold w-6 text-center ${rankColor}`}>
+            <span className={`text-[12px] font-extrabold w-5 text-center flex-shrink-0 ${rankColor}`}>
               #{rank}
             </span>
             <Avatar
               name={name}
-              size="w-8 h-8"
-              textSize="text-[11px]"
+              size="w-7 h-7 sm:w-8 sm:h-8"
+              textSize="text-[10px] sm:text-[11px]"
               bg={isUser ? "bg-sky-2 text-white" : isGold ? "bg-amber-200 text-amber-900" : "bg-[#EEF2F6] text-brand-slate"}
             />
             <div className="flex-1 min-w-0">
-              <p className={`text-[13px] font-bold truncate ${isUser ? "text-sky-2" : "text-brand-ink"}`}>
+              <p className={`text-[12.5px] sm:text-[13px] font-bold truncate ${isUser ? "text-sky-2" : "text-brand-ink"}`}>
                 {name}
               </p>
-              <p className="text-[11px] font-semibold text-brand-slate mt-0.5">
+              <p className="text-[10.5px] sm:text-[11px] font-semibold text-brand-slate mt-0.5">
                 {xp.toLocaleString()} XP
               </p>
             </div>
-            {isGold && <Award size={18} className="text-amber-500 flex-shrink-0" />}
+            {isGold && <Award size={16} className="text-amber-500 flex-shrink-0" />}
           </div>
         ))}
       </div>
 
       <Link
         to="/progress"
-        className="w-full mt-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF1F5] text-brand-ink rounded-full py-2.5 text-[12px] font-bold transition-all block text-center shadow-2xs"
+        className="w-full mt-3.5 sm:mt-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-[#EEF1F5] hover:border-slate-300 text-brand-ink rounded-full py-2.5 text-xs font-bold transition-all block text-center shadow-2xs active:scale-[0.98]"
       >
         View Full Leaderboard
       </Link>
@@ -470,25 +463,25 @@ const WeeklyLeaderboard = () => {
 
 // ─── Smart Revision Card ──────────────────────────────────────────────────────
 const SmartRevision = () => (
-  <div className="bg-brand-ink text-white rounded-[26px] p-6 shadow-pill-sm relative overflow-hidden">
+  <div className="bg-brand-ink text-white rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm relative overflow-hidden group hover:shadow-pill-lg transition-all duration-300">
     <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-emerald-500/20 to-transparent rounded-full blur-2xl pointer-events-none" />
 
     <div className="relative z-10">
       <div className="flex items-center gap-2 mb-3">
-        <div className="w-8 h-8 rounded-xl bg-white/10 text-emerald-400 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-xl bg-white/10 text-emerald-400 flex items-center justify-center flex-shrink-0">
           <RotateCcw size={16} />
         </div>
-        <h3 className="font-heading font-extrabold text-white text-[16px] tracking-tight">
+        <h3 className="font-heading font-extrabold text-white text-[15px] sm:text-[16px] tracking-tight">
           Smart Revision
         </h3>
       </div>
 
-      <p className="text-[13px] font-medium text-white/80 leading-relaxed mb-5">
+      <p className="text-xs sm:text-[13px] font-medium text-white/80 leading-relaxed mb-4 sm:mb-5">
         Target <span className="text-emerald-400 font-bold">Cell Biology</span> today. Your last quiz indicated 42% accuracy in Mitochondria questions.
       </p>
 
       <Link to="/revision" className="block w-full">
-        <button className="w-full bg-white text-brand-ink rounded-full py-2.5 px-4 font-bold text-xs shadow-pill-sm hover:opacity-95 transition-opacity flex items-center justify-center gap-2">
+        <button className="w-full bg-white text-brand-ink hover:bg-sky-50 rounded-full py-2.5 px-4 font-bold text-xs shadow-pill-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
           <span>Resume Revision</span>
           <ArrowRight size={13} />
         </button>
@@ -505,13 +498,13 @@ const UpcomingDeadlines = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-[26px] p-6 shadow-pill-sm">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">
             <CalendarDays size={16} />
           </div>
-          <h3 className="text-[16px] font-extrabold text-brand-ink tracking-tight">
+          <h3 className="text-[15px] sm:text-[16px] font-extrabold text-brand-ink tracking-tight">
             Upcoming Deadlines
           </h3>
         </div>
@@ -523,28 +516,28 @@ const UpcomingDeadlines = () => {
         </Link>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2.5 sm:space-y-3">
         {items.map(({ month, day, title, time, place }) => (
           <Link
             key={day}
             to="/mock-exams"
-            className="flex gap-3 items-center hover:bg-[#F8FAFC] p-2.5 rounded-[16px] border border-[#E2E8F0] transition-colors block group"
+            className="flex gap-2.5 sm:gap-3 items-center hover:bg-[#F8FAFC] p-2.5 rounded-xl sm:rounded-[16px] border border-[#E2E8F0] hover:border-sky-2/40 hover:translate-x-0.5 transition-all duration-200 block group"
           >
-            <div className="flex-shrink-0 text-center bg-[#EEF2F6] border border-[#E2E8F0] rounded-[13px] px-3 py-1.5 min-w-[50px] group-hover:border-sky-2 transition-colors">
-              <p className="text-[9.5px] text-brand-slate font-extrabold tracking-wider">
+            <div className="flex-shrink-0 text-center bg-[#EEF2F6] border border-[#E2E8F0] rounded-[13px] px-2.5 sm:px-3 py-1.5 min-w-[46px] sm:min-w-[50px] group-hover:border-sky-2 transition-colors">
+              <p className="text-[9px] sm:text-[9.5px] text-brand-slate font-extrabold tracking-wider">
                 {month}
               </p>
-              <p className="text-[17px] font-heading font-extrabold text-brand-ink leading-tight">
+              <p className="text-[15px] sm:text-[17px] font-heading font-extrabold text-brand-ink leading-tight">
                 {day}
               </p>
             </div>
-            <div className="min-w-0">
-              <p className="text-[13px] font-bold text-brand-ink leading-snug truncate group-hover:text-sky-2 transition-colors">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] sm:text-[13px] font-bold text-brand-ink leading-snug truncate group-hover:text-sky-2 transition-colors">
                 {title}
               </p>
-              <p className="text-[11.5px] font-medium text-brand-slate mt-0.5 flex items-center gap-1.5">
-                <Clock size={11} />
-                <span>{time} · {place}</span>
+              <p className="text-[10.5px] sm:text-[11.5px] font-medium text-brand-slate mt-0.5 flex items-center gap-1.5 truncate">
+                <Clock size={11} className="flex-shrink-0" />
+                <span className="truncate">{time} · {place}</span>
               </p>
             </div>
           </Link>
@@ -564,22 +557,22 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="border-t border-[#C3C6D7] pt-6 pb-4 mt-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
+    <footer className="border-t border-[#C3C6D7] pt-5 sm:pt-6 pb-4 mt-4 sm:mt-6">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-center sm:text-left">
         <div>
           <p className="text-sky-2 font-extrabold text-sm tracking-tight">
             Learn Steer 2.0
           </p>
-          <p className="text-[11.5px] text-brand-slate mt-0.5">
+          <p className="text-[11px] sm:text-[11.5px] text-brand-slate mt-0.5">
             © 2026 Learn Steer. Empowering Sri Lankan A/L Students.
           </p>
         </div>
-        <nav className="flex items-center gap-5">
+        <nav className="flex items-center flex-wrap justify-center sm:justify-end gap-3.5 sm:gap-5">
           {links.map((link) => (
             <Link
               key={link.name}
               to={link.path}
-              className="text-[12px] font-semibold text-brand-slate hover:text-sky-2 transition-colors"
+              className="text-[11.5px] sm:text-[12px] font-semibold text-brand-slate hover:text-sky-2 transition-colors"
             >
               {link.name}
             </Link>
@@ -597,7 +590,7 @@ export default function Dashboard() {
     try {
       const cached = localStorage.getItem("sasnaka_user");
       return cached ? JSON.parse(cached) : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   });
@@ -622,11 +615,11 @@ export default function Dashboard() {
   }, [navigate]);
 
   return (
-    <div className="w-full text-brand-navy">
+    <div className="w-full text-brand-navy selection:bg-sky-1/25 selection:text-sky-deep">
       <SideBarLayout>
-        <div className="main-content-area w-full text-base flex flex-col gap-8">
+        <div className="main-content-area w-full text-base flex flex-col gap-5 sm:gap-8 animate-modal-in">
           {/* Breadcrumb matching SubjectHub */}
-          <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate">
+          <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-brand-slate">
             <Link to="/dashboard" className="hover:text-sky-2 transition-colors">
               Dashboard
             </Link>
@@ -638,11 +631,11 @@ export default function Dashboard() {
           <DashboardHeaderCard user={user} />
 
           {/* Main Grid: Left Column + Right Sidebar */}
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-6 w-full">
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-5 sm:gap-6 w-full">
             {/* Left Column */}
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
               {/* Stat / Module Cards Row */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 <SyllabusCard />
                 <MockExamCard />
                 <StudyTargetCard />
@@ -653,7 +646,7 @@ export default function Dashboard() {
             </div>
 
             {/* Right Sidebar */}
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
               <WeeklyLeaderboard />
               <SmartRevision />
               <UpcomingDeadlines />
@@ -666,4 +659,4 @@ export default function Dashboard() {
       </SideBarLayout>
     </div>
   );
-}
+}

@@ -71,32 +71,6 @@ const SideBarLayout = ({ children }) => {
             )}
           </button>
 
-          {/* Blue Header */}
-          <Link
-            to="/dashboard"
-            title="Student Portal - A/L Batch 2024"
-            className="bg-brand-ink p-4 block transition-colors overflow-hidden"
-          >
-            <div
-              className={`flex items-center ${
-                isCollapsed ? 'justify-center' : 'gap-3'
-              } transition-all duration-300`}
-            >
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-sm">
-                <LayoutDashboard size={20} />
-              </div>
-              <div
-                className={`overflow-hidden transition-all duration-300 whitespace-nowrap ${
-                  isCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[160px] opacity-100'
-                }`}
-              >
-                <p className="text-xs font-semibold text-blue-100 uppercase tracking-widest truncate">
-                  Student Portal
-                </p>
-                <h2 className="text-sm font-bold text-white truncate">A/L Batch 2024</h2>
-              </div>
-            </div>
-          </Link>
 
           {/* Navigation */}
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-x-hidden">
@@ -233,7 +207,7 @@ const SideBarLayout = ({ children }) => {
         </aside>
 
         {/* Main Content */}
-        <section className="flex-1 p-6 lg:p-8 min-w-0 transition-all duration-300">
+        <section className="flex-1 p-3.5 sm:p-6 lg:p-8 min-w-0 transition-all duration-300">
           {children}
         </section>
       </div>

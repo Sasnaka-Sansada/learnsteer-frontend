@@ -22,10 +22,9 @@ export default function SocialProof() {
         ))}
       </div>
       <span className="text-[11.5px] sm:text-[13px] font-semibold text-brand-slate whitespace-nowrap">
-        <b className="text-brand-ink font-extrabold">1,000+</b>{' '}
-        Students on the waitlist
+        <b className="text-brand-ink font-extrabold">2,500+</b>{' '}
+        Sri Lankan Students Enrolled
       </span>
     </div>
   );
 }
-
