@@ -58,6 +58,7 @@ function App() {
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/quiz" element={<SideBarLayout><Quiz /></SideBarLayout>} />
+                <Route path="/quiz/:subjectId" element={<SideBarLayout><Quiz /></SideBarLayout>} />
 
                 {/* Authentication */}
                 <Route path="/login" element={<Login />} />
