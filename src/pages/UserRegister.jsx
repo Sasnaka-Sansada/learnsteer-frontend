@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, TrendingUp, Award, BookOpen, BarChart3, AlertCircle } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  ArrowRight,
+  TrendingUp,
+  Award,
+  BookOpen,
+  BarChart3,
+  AlertCircle,
+} from 'lucide-react';
 import Navbar from '../components/Navbar';
 import studentsImg from '../assets/images/students-register.png';
 import Footer_2 from '../components/Footer_2';
@@ -57,7 +66,7 @@ const UserRegister = () => {
 
     try {
       const res = await api.register(formData);
-      
+
       // Auto-login: If token exists in response or stored by api.register
       const token = res?.token || res?.access_token || localStorage.getItem('sasnaka_token');
       if (token) {
@@ -75,12 +84,12 @@ const UserRegister = () => {
           return;
         }
       } catch (loginErr) {
-        console.warn("Auto-login post registration notice:", loginErr);
+        console.warn('Auto-login post registration notice:', loginErr);
       }
 
       navigate('/login');
     } catch (err) {
-      console.error("Registration error:", err);
+      console.error('Registration error:', err);
       setServerError(err.message || 'Registration failed. Please check details or try again.');
     } finally {
       setIsLoading(false);
@@ -92,110 +101,128 @@ const UserRegister = () => {
       icon: <BookOpen size={20} />,
       title: 'Free forever',
       description: 'No hidden fees. Quality education accessible to every Sri Lankan student.',
-      color: '#0B56D2',
-      bg: '#EEF4FF',
+      color: '#009FDF',
+      bg: '#E0F5FF',
     },
     {
       icon: <TrendingUp size={20} />,
       title: 'Expert Content',
       description: 'Materials curated by top university students and experienced lecturers.',
-      color: '#059669',
-      bg: '#ECFDF5',
+      color: '#0C7A43',
+      bg: '#E7F7EE',
     },
     {
       icon: <BarChart3 size={20} />,
       title: 'Z-Score Track',
       description: 'Real-time Z-score predictions based on your performance metrics.',
-      color: '#7C3AED',
-      bg: '#F3EEFF',
+      color: '#1E78C8',
+      bg: '#EEF4FF',
     },
     {
       icon: <Award size={20} />,
-      title: 'Leaderboard',
+      title: 'Island Ranking',
       description: 'Compete with peers across the island and climb the rankings.',
-      color: '#DC6B15',
-      bg: '#FFF7ED',
+      color: '#B05E12',
+      bg: '#FFF4E5',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD]">
+    <div className="min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
       <Navbar />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 items-start">
-          
+      <main className="flex-1 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-12 w-full">
+        <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-14 items-start">
           {/* ===== LEFT SIDE — Branding & Features ===== */}
-          <div className="w-full lg:w-[45%] xl:w-[42%]">
+          <div className="w-full lg:w-[45%] xl:w-[42%] animate-modal-in order-2 lg:order-1">
             {/* Heading */}
-            <div className="mb-8">
-              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 italic leading-tight">
-                Join Learn Steer
+            <div className="mb-6 sm:mb-8 text-center lg:text-left">
+              <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-brand-ink tracking-tight leading-tight">
+                Join <span className="text-sky-2">Learn-Steer</span>
               </h1>
-              <p className="mt-3 text-slate-500 text-sm sm:text-base leading-relaxed max-w-md">
-                Your Free A/L learning journey starts here. Empower your future with the best resources in Sri Lanka.
+              <p className="mt-2 sm:mt-3.5 text-brand-slate text-xs sm:text-base leading-relaxed max-w-md mx-auto lg:mx-0">
+                Your free A/L learning platform. Practice past papers, track your progress, and prepare for your exams with confidence.
               </p>
             </div>
 
             {/* Feature Cards Grid */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="group relative bg-white rounded-xl p-4 sm:p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300 cursor-default"
-                  style={{ borderLeftColor: feature.color, borderLeftWidth: '3px' }}
+                  className="group relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3E8EF] shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 transform hover:-translate-y-1 cursor-default flex items-start sm:block gap-3.5 sm:gap-0"
+                  style={{ borderLeftColor: feature.color, borderLeftWidth: '4px' }}
                 >
                   <div
-                    className="flex h-9 w-9 items-center justify-center rounded-lg mb-3 transition-transform duration-300 group-hover:scale-110"
+                    className="flex h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0 items-center justify-center rounded-xl sm:mb-3 transition-transform duration-300 group-hover:scale-110 shadow-xs"
                     style={{ backgroundColor: feature.bg, color: feature.color }}
                   >
                     {feature.icon}
                   </div>
-                  <h3 className="font-semibold text-slate-800 text-sm sm:text-base">
-                    {feature.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                    {feature.description}
-                  </p>
+                  <div>
+                    <h3 className="font-bold text-brand-ink text-sm sm:text-base">
+                      {feature.title}
+                    </h3>
+                    <p className="text-xs text-brand-slate mt-1 sm:mt-1.5 leading-relaxed font-normal">
+                      {feature.description}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
 
-            {/* Illustration */}
-            <div className="relative rounded-2xl overflow-hidden shadow-lg hidden sm:block">
+            {/* Illustration Card */}
+            <div className="relative rounded-[22px] overflow-hidden shadow-lg border border-[#E3E8EF] hidden sm:block group">
               <img
                 src={studentsImg}
                 alt="Students collaborating together"
-                className="w-full h-48 sm:h-56 object-cover"
+                className="w-full h-44 sm:h-56 object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/30 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5">
-                <p className="text-white/90 text-sm italic font-medium">
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/90 via-brand-ink/40 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
+                <p className="text-white text-xs sm:text-sm font-medium italic">
                   "Steering your way to university success."
                 </p>
+                <p className="text-white/70 text-[11px] sm:text-xs mt-0.5">Sasnaka Sansada</p>
               </div>
             </div>
           </div>
 
-          {/* ===== RIGHT SIDE — Registration Form ===== */}
-          <div className="w-full lg:w-[55%] xl:w-[58%] flex justify-center lg:justify-end">
-            <div className="w-full max-w-[520px] bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 p-6 sm:p-8 lg:p-10">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-8">
-                Create Account
-              </h2>
+          {/* ===== RIGHT SIDE — Registration Form Card ===== */}
+          <div className="w-full lg:w-[55%] xl:w-[58%] flex justify-center lg:justify-end order-1 lg:order-2">
+            <div className="w-full max-w-[540px] bg-white rounded-2xl sm:rounded-[26px] shadow-modal border border-[#E3E8EF] p-4.5 sm:p-7 md:p-8 lg:p-10 transition-all duration-300 animate-modal-in">
+              <div className="mb-5 sm:mb-7">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-brand-ink tracking-tight">
+                  Create Account
+                </h2>
+                <p className="text-brand-slate text-xs sm:text-sm mt-1">
+                  Create your free student account to get started.
+                </p>
+              </div>
 
               {serverError && (
-                <div className="mb-5 p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-3 text-rose-700 text-xs font-semibold">
-                  <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-                  <span>{serverError}</span>
+                <div className="mb-4 sm:mb-5 p-3 sm:p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2.5 sm:gap-3 text-error text-xs font-semibold animate-pulse">
+                  <AlertCircle className="w-4 h-4 text-error flex-shrink-0" />
+                  <span className="flex-1">{serverError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setServerError('')}
+                    className="text-red-400 hover:text-red-600 font-bold ml-1 cursor-pointer p-1"
+                    aria-label="Dismiss error"
+                  >
+                    ✕
+                  </button>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
+              <form onSubmit={handleSubmit} autoComplete="off" className="space-y-3.5 sm:space-y-4 md:space-y-5">
                 {/* First & Last Name Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
-                    <label htmlFor="register-first-name" className="block text-sm font-medium text-slate-700 mb-1.5">
+                    <label
+                      htmlFor="register-first-name"
+                      className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                    >
                       First Name
                     </label>
                     <input
@@ -204,18 +231,23 @@ const UserRegister = () => {
                       name="firstName"
                       value={formData.firstName}
                       onChange={handleChange}
-                      placeholder="John"
-                      className={`w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] ${
-                        errors.firstName ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500' : 'border-slate-200 hover:border-slate-300'
+                      placeholder="Kasun"
+                      className={`w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 ${
+                        errors.firstName
+                          ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
+                          : 'border-[#C3C6D7] hover:border-slate-400'
                       }`}
                       autoComplete="new-password"
                     />
                     {errors.firstName && (
-                      <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>
+                      <p className="text-error text-xs mt-1 font-medium">{errors.firstName}</p>
                     )}
                   </div>
                   <div>
-                    <label htmlFor="register-last-name" className="block text-sm font-medium text-slate-700 mb-1.5">
+                    <label
+                      htmlFor="register-last-name"
+                      className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                    >
                       Last Name
                     </label>
                     <input
@@ -224,21 +256,26 @@ const UserRegister = () => {
                       name="lastName"
                       value={formData.lastName}
                       onChange={handleChange}
-                      placeholder="Silva"
-                      className={`w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] ${
-                        errors.lastName ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500' : 'border-slate-200 hover:border-slate-300'
+                      placeholder="Perera"
+                      className={`w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 ${
+                        errors.lastName
+                          ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
+                          : 'border-[#C3C6D7] hover:border-slate-400'
                       }`}
                       autoComplete="new-password"
                     />
                     {errors.lastName && (
-                      <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>
+                      <p className="text-error text-xs mt-1 font-medium">{errors.lastName}</p>
                     )}
                   </div>
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label htmlFor="register-email" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label
+                    htmlFor="register-email"
+                    className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                  >
                     Email Address
                   </label>
                   <input
@@ -247,24 +284,29 @@ const UserRegister = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="john.silva@example.com"
-                    className={`w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] ${
-                      errors.email ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500' : 'border-slate-200 hover:border-slate-300'
+                    placeholder="kasun.perera@example.com"
+                    className={`w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 ${
+                      errors.email
+                        ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
+                        : 'border-[#C3C6D7] hover:border-slate-400'
                     }`}
                     autoComplete="new-password"
                   />
                   {errors.email && (
-                    <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+                    <p className="text-error text-xs mt-1 font-medium">{errors.email}</p>
                   )}
                 </div>
 
                 {/* Phone / WhatsApp Number */}
                 <div>
-                  <label htmlFor="register-phone" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label
+                    htmlFor="register-phone"
+                    className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                  >
                     Phone / WhatsApp Number
                   </label>
                   <div className="flex">
-                    <span className="inline-flex items-center px-3.5 rounded-l-lg border border-r-0 border-slate-200 bg-slate-50 text-sm text-slate-500 font-medium">
+                    <span className="inline-flex items-center px-3 sm:px-3.5 rounded-l-xl border border-r-0 border-[#C3C6D7] bg-[#EEF1F5] text-xs sm:text-sm text-brand-slate font-semibold flex-none">
                       +94
                     </span>
                     <input
@@ -274,21 +316,26 @@ const UserRegister = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="712345678"
-                      className={`flex-1 px-4 py-2.5 rounded-r-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] ${
-                        errors.phone ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500' : 'border-slate-200 hover:border-slate-300'
+                      className={`flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 rounded-r-xl border text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 ${
+                        errors.phone
+                          ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
+                          : 'border-[#C3C6D7] hover:border-slate-400'
                       }`}
                       autoComplete="new-password"
                     />
                   </div>
                   {errors.phone && (
-                    <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+                    <p className="text-error text-xs mt-1 font-medium">{errors.phone}</p>
                   )}
                 </div>
 
                 {/* Stream & Medium Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
-                    <label htmlFor="register-stream" className="block text-sm font-medium text-slate-700 mb-1.5">
+                    <label
+                      htmlFor="register-stream"
+                      className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                    >
                       A/L Stream
                     </label>
                     <select
@@ -296,7 +343,7 @@ const UserRegister = () => {
                       name="stream"
                       value={formData.stream}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] border-slate-200 hover:border-slate-300 cursor-pointer"
+                      className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-base sm:text-sm text-brand-ink bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 border-[#C3C6D7] hover:border-slate-400 cursor-pointer"
                     >
                       <option value="Physical Science">Physical Science (Maths)</option>
                       <option value="Bio Science">Bio Science</option>
@@ -306,7 +353,10 @@ const UserRegister = () => {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="register-medium" className="block text-sm font-medium text-slate-700 mb-1.5">
+                    <label
+                      htmlFor="register-medium"
+                      className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                    >
                       Study Medium
                     </label>
                     <select
@@ -314,7 +364,7 @@ const UserRegister = () => {
                       name="medium"
                       value={formData.medium}
                       onChange={handleChange}
-                      className="w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] border-slate-200 hover:border-slate-300 cursor-pointer"
+                      className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-base sm:text-sm text-brand-ink bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 border-[#C3C6D7] hover:border-slate-400 cursor-pointer"
                     >
                       <option value="Sinhala">Sinhala Medium</option>
                       <option value="English">English Medium</option>
@@ -326,10 +376,15 @@ const UserRegister = () => {
                 {/* NIC / Student ID (Optional) */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="register-nic" className="block text-sm font-medium text-slate-700">
+                    <label
+                      htmlFor="register-nic"
+                      className="block text-xs font-bold uppercase tracking-wider text-brand-slate"
+                    >
                       NIC / Student ID
                     </label>
-                    <span className="text-[11px] text-slate-400 font-medium">Optional</span>
+                    <span className="text-[10px] sm:text-[11px] text-brand-slate/70 font-semibold bg-[#EEF1F5] px-2 py-0.5 rounded-full">
+                      Optional
+                    </span>
                   </div>
                   <input
                     id="register-nic"
@@ -338,17 +393,20 @@ const UserRegister = () => {
                     value={formData.nic}
                     onChange={handleChange}
                     placeholder="e.g. 200512345678 or 991234567V"
-                    className="w-full px-4 py-2.5 rounded-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] border-slate-200 hover:border-slate-300"
+                    className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 border-[#C3C6D7] hover:border-slate-400"
                     autoComplete="off"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-brand-slate/70 mt-1">
                     Used for exam identity. A unique ID will be created if not provided.
                   </p>
                 </div>
 
                 {/* Password */}
                 <div>
-                  <label htmlFor="register-password" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label
+                    htmlFor="register-password"
+                    className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+                  >
                     Password
                   </label>
                   <div className="relative">
@@ -359,22 +417,24 @@ const UserRegister = () => {
                       value={formData.password}
                       onChange={handleChange}
                       placeholder="••••••••"
-                      className={`w-full px-4 py-2.5 pr-11 rounded-lg border text-sm text-slate-800 placeholder-slate-400 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0B56D2] ${
-                        errors.password ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500' : 'border-slate-200 hover:border-slate-300'
+                      className={`w-full px-3.5 sm:px-4 py-2.5 pr-11 rounded-xl border text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 ${
+                        errors.password
+                          ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
+                          : 'border-[#C3C6D7] hover:border-slate-400'
                       }`}
                       autoComplete="new-password"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-brand-slate hover:text-brand-ink active:scale-95 transition-transform cursor-pointer"
                       aria-label="Toggle password visibility"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
-                  <p className={`text-xs mt-1.5 ${errors.password ? 'text-red-500' : 'text-slate-400'}`}>
-                    {errors.password || 'Must be at least 8 characters long.'}
+                  <p className={`text-xs mt-1.5 font-medium ${errors.password ? 'text-error' : 'text-brand-slate/70'}`}>
+                    {errors.password || 'Must be at least 6 characters long.'}
                   </p>
                 </div>
 
@@ -388,17 +448,22 @@ const UserRegister = () => {
                       setAgreedToTerms(e.target.checked);
                       if (errors.terms) setErrors((prev) => ({ ...prev, terms: '' }));
                     }}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0B56D2] focus:ring-[#0B56D2] cursor-pointer"
+                    className="mt-0.5 h-4 w-4 rounded border-[#C3C6D7] text-sky-2 focus:ring-sky-1 cursor-pointer accent-[#1E78C8] flex-shrink-0"
                   />
-                  <label htmlFor="register-terms" className="text-sm text-slate-600 cursor-pointer">
+                  <label htmlFor="register-terms" className="text-xs sm:text-sm text-brand-slate cursor-pointer select-none leading-snug">
                     I agree to the{' '}
-                    <Link to="/terms" className="text-[#0B56D2] hover:underline font-medium">Terms of Service</Link>{' '}
+                    <Link to="/terms" className="text-sky-2 hover:text-sky-deep font-semibold underline">
+                      Terms of Service
+                    </Link>{' '}
                     and{' '}
-                    <Link to="/privacy" className="text-[#0B56D2] hover:underline font-medium">Privacy Policy</Link>.
+                    <Link to="/privacy" className="text-sky-2 hover:text-sky-deep font-semibold underline">
+                      Privacy Policy
+                    </Link>
+                    .
                   </label>
                 </div>
                 {errors.terms && (
-                  <p className="text-red-500 text-xs -mt-2">{errors.terms}</p>
+                  <p className="text-error text-xs -mt-1 font-medium">{errors.terms}</p>
                 )}
 
                 {/* Submit Button */}
@@ -406,28 +471,25 @@ const UserRegister = () => {
                   id="register-submit-btn"
                   type="submit"
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center gap-2 bg-[#0B56D2] hover:bg-[#094bc3] text-white py-3 rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 transform hover:-translate-y-[1px] active:translate-y-[0px] transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                  className="w-full flex items-center justify-center gap-2 bg-brand-ink hover:bg-brand-navy text-white min-h-[48px] py-3 sm:py-3.5 rounded-full text-sm font-bold shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer group"
                 >
                   {isLoading ? (
-                    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
+                    <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
                   ) : (
                     <>
-                      Create Free Account
-                      <ArrowRight size={16} />
+                      <span>Create Free Account</span>
+                      <ArrowRight size={16} className="transition-transform group-hover:translate-x-1 duration-200" />
                     </>
                   )}
                 </button>
 
                 {/* Divider */}
-                <div className="relative py-2">
+                <div className="relative py-1.5 sm:py-2">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200" />
+                    <div className="w-full border-t border-[#E3E8EF]" />
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="bg-white px-3 text-slate-400">Already have an account?</span>
+                    <span className="bg-white px-3 text-brand-slate font-medium">Already have an account?</span>
                   </div>
                 </div>
 
@@ -435,7 +497,7 @@ const UserRegister = () => {
                 <Link
                   to="/login"
                   id="register-login-link"
-                  className="w-full flex items-center justify-center py-2.5 rounded-xl text-sm font-semibold text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200"
+                  className="w-full flex items-center justify-center min-h-[44px] py-2.5 sm:py-3 rounded-full text-sm font-bold text-brand-ink border border-[#C3C6D7] bg-white hover:bg-[#EEF1F5] hover:border-slate-300 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 shadow-xs"
                 >
                   Log In to Learn Steer
                 </Link>
@@ -443,7 +505,8 @@ const UserRegister = () => {
             </div>
           </div>
         </div>
-      </div>
+      </main>
+
       <Footer_2 />
     </div>
   );

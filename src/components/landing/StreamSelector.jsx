@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useModalCtx } from './JoinWaitlistModal';
+import { Link } from 'react-router-dom';
 
 function CompassIcon({ className = 'w-4 h-4' }) {
   return (
@@ -120,7 +120,6 @@ const STREAMS_DATA = [
 
 export default function StreamSelector() {
   const [activeTab, setActiveTab] = useState(0);
-  const { open } = useModalCtx();
   const current = STREAMS_DATA[activeTab];
 
   return (
@@ -204,16 +203,15 @@ export default function StreamSelector() {
               <div className="text-xs text-brand-slate font-medium">
                 <b className="text-brand-ink">100% Free Forever</b> • No credit cards or tuition fees
               </div>
-              <button
-                type="button"
-                onClick={() => open(current.id)}
-                className="btn-fill-hover inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sky-1 via-sky-2 to-blue-600 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg active:scale-[0.98] cursor-pointer"
+              <Link
+                to="/register"
+                className="btn-fill-hover inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sky-1 via-sky-2 to-blue-600 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-2">
-                  <span>Join Early Access for {current.name}</span>
+                  <span>Start Learning in {current.name}</span>
                   <span aria-hidden>→</span>
                 </span>
-              </button>
+              </Link>
             </div>
           </div>
 

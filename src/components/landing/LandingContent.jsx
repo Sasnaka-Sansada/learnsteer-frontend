@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { useModalCtx } from './JoinWaitlistModal';
+import { Link } from 'react-router-dom';
 import StreamSelector from './StreamSelector';
+import TeamSection from './TeamSection';
 
 /* =========================================================================
    MODERN BESPOKE VECTOR SVG ICONS (NO RAW EMOJIS)
@@ -158,8 +159,6 @@ function CheckIcon({ className = 'w-3.5 h-3.5' }) {
 }
 
 export default function LandingContent() {
-  const { open } = useModalCtx();
-
   useEffect(() => {
     // 1. Smooth scroll reveal observer for dynamic entrance animations
     const elements = document.querySelectorAll('.reveal-on-scroll');
@@ -674,7 +673,10 @@ export default function LandingContent() {
         </div>
       </section>
 
-      {/* 4. HIGH-ENERGY INSPIRATIONAL STUDENT CTA */}
+      {/* 4. LEARN-STEER TEAM SECTION */}
+      <TeamSection />
+
+      {/* 5. HIGH-ENERGY INSPIRATIONAL STUDENT CTA */}
       <section className="py-12 sm:py-20 md:py-28 px-3.5 sm:px-6 md:px-8 bg-white relative">
         <div className="max-w-5xl mx-auto rounded-2xl sm:rounded-3xl bg-gradient-to-br from-brand-ink via-[#0B192C] to-[#0F2A44] text-white p-5 sm:p-8 md:p-12 lg:p-14 text-center relative overflow-hidden shadow-[0_25px_60px_-15px_rgba(15,42,68,0.6),0_0_50px_rgba(59,169,224,0.15)] border border-sky-1/30">
           {/* Ambient Lighting Accents */}
@@ -737,17 +739,16 @@ export default function LandingContent() {
 
             {/* Prominent Glowing Button */}
             <div className="pt-2 sm:pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => open()}
-                className="btn-fill-hover w-full sm:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 px-5 sm:px-9 py-3.5 sm:py-4.5 rounded-full bg-gradient-to-r from-sky-1 via-sky-2 to-blue-600 text-white font-extrabold text-sm sm:text-base shadow-[0_12px_35px_rgba(30,120,200,0.55),0_0_25px_rgba(59,169,224,0.35)] hover:shadow-[0_18px_50px_rgba(30,120,200,0.75),0_0_35px_rgba(59,169,224,0.5)] hover:-translate-y-1 active:scale-[0.98] cursor-pointer"
+              <Link
+                to="/register"
+                className="btn-fill-hover w-full sm:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 px-6 sm:px-10 py-3.5 sm:py-4.5 rounded-full bg-gradient-to-r from-sky-1 via-sky-2 to-blue-600 text-white font-extrabold text-sm sm:text-base shadow-[0_12px_35px_rgba(30,120,200,0.55),0_0_25px_rgba(59,169,224,0.35)] hover:shadow-[0_18px_50px_rgba(30,120,200,0.75),0_0_35px_rgba(59,169,224,0.5)] hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-2 sm:gap-3">
-                  <span className="hidden sm:inline">Join Sasnaka Sansada Waitlist &amp; Survey (Free)</span>
-                  <span className="sm:hidden">Join Free Waitlist &amp; Survey</span>
+                  <span className="hidden sm:inline">Create Free Account &amp; Start Learning</span>
+                  <span className="sm:hidden">Get Started Free</span>
                   <span aria-hidden className="text-lg sm:text-xl">→</span>
                 </span>
-              </button>
+              </Link>
             </div>
 
             {/* Student Trust Proof */}
@@ -919,6 +920,11 @@ export default function LandingContent() {
                 <li>
                   <a href="#mission" className="hover:text-sky-deep hover:underline transition-colors duration-200">
                     About Us
+                  </a>
+                </li>
+                <li>
+                  <a href="#team" className="hover:text-sky-deep hover:underline transition-colors duration-200">
+                    Our Team
                   </a>
                 </li>
                 <li>

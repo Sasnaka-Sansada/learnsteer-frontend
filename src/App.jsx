@@ -33,6 +33,8 @@ import ProgressAchievementsDashboard from './pages/ProgressAchievementsDashboard
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import Quiz from './pages/Quiz';
+import ComingSoon from './pages/ComingSoon';
 
 function App() {
     const location = useLocation();
@@ -46,7 +48,8 @@ function App() {
 
             <Routes>
                 {/* Public & Landing Page */}
-                <Route path="/" element={<Home />} />
+                {/* <Route path="/" element={<Home />} /> */}
+                <Route path="/" element={<LandingPage />} />   { }
                 <Route path="/landing" element={<LandingPage />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<ContactUs />} />
@@ -54,6 +57,8 @@ function App() {
                 <Route path="/forum" element={<ContactUs />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
+                <Route path="/quiz" element={<SideBarLayout><Quiz /></SideBarLayout>} />
+                <Route path="/quiz/:subjectId" element={<SideBarLayout><Quiz /></SideBarLayout>} />
 
                 {/* Authentication */}
                 <Route path="/login" element={<Login />} />
@@ -69,9 +74,12 @@ function App() {
                 <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
                 <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<LessonView />} />
-                <Route path="/revision" element={<RevisionPage />} />
-                <Route path="/pastpapers" element={<PastPaperPage />} />
-                <Route path="/past-papers" element={<PastPaperPage />} />
+                {/* <Route path="/revision" element={<RevisionPage />} /> */}
+                 <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                {/* <Route path="/pastpapers" element={<PastPaperPage />} /> */}
+                <Route path="/pastpapers" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+
+                {/* <Route path="/past-papers" element={<PastPaperPage />} /> */}
 
                 {/* Exams & Quizzes */}
                 <Route path="/mcq-exam" element={<MCQExamRoom />} />
@@ -79,8 +87,12 @@ function App() {
                 <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
 
                 {/* Progress & Rankings */}
-                <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
-                <Route path="/rankings" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
+                {/* <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} /> */}
+                {/* <Route path="/rankings" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} /> */}
+                <Route path="/progress" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+
+                {/* Coming Soon / Under Development Page */}
+                <Route path="/coming-soon" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
 
                 {/* Compatibility / Fallback Redirects */}
                 <Route path="/subjects" element={<Navigate to="/subjectlist" replace />} />

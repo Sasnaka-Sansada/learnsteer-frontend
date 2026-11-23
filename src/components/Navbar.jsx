@@ -31,23 +31,6 @@ const Navbar = () => {
             <BrandCard path="/"/>
           </div>
 
-          {/* Center Links - Desktop */}
-          <div className="hidden md:flex space-x-8 items-center justify-center flex-1">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.name}
-                to={link.path}
-                className={({ isActive }) =>
-                  `text-sm font-semibold transition-all duration-300 relative py-1 hover:text-sky-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${isActive
-                    ? 'text-sky-2 border-b-2 border-sky-2 pb-1'
-                    : 'text-brand-slate'
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </div>
 
           {/* Right Section - Search & Login (Desktop) */}
           <div className="hidden md:flex items-center space-x-6">
@@ -65,56 +48,26 @@ const Navbar = () => {
                   className="w-full text-[14.5px] bg-white border border-[#C3C6D7] rounded-full px-4 py-1.5 focus:outline-none focus:border-sky-2 focus:ring-2 focus:ring-sky-1/30 text-brand-ink placeholder:text-brand-slate"
                 />
               </div>
-              <button
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="text-brand-slate hover:text-sky-2 transition-colors p-1.5 rounded-full hover:bg-[#EEF1F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
-                aria-label="Search"
-              >
-                <Search size={20} className="stroke-[2.5]" />
-              </button>
             </div>
 
             {/* Login Button */}
             <Link
-              to="/login"
-              className="text-sm font-bold text-brand-ink px-5 py-2 rounded-full border border-[#C3C6D7] bg-white hover:bg-[#EEF1F5] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+              to="/"
+              className="text-sm font-bold text-sky-2 px-5 py-2 rounded-full border border-[#C3C6D7] bg-white hover:bg-[#EEF1F5] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
-              Login
+              Home 
             </Link>
 
             {/* Signup Button */}
             <Link
-              to="/register"
+              to="/dashboard"
               className="bg-brand-ink text-white px-7 py-2.5 rounded-full text-sm font-bold shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
-              Sign Up
+             Dashboard
             </Link>
           </div>
 
-          {/* Mobile Buttons */}
-          <div className="flex md:hidden items-center space-x-4">
-            {/* Search Mobile */}
-            <button
-              onClick={() => {
-                setSearchOpen(!searchOpen);
-                if (isOpen) setIsOpen(false);
-              }}
-              className="text-brand-slate hover:text-sky-2 transition-colors p-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
-            >
-              <Search size={20} className="stroke-[2.5]" />
-            </button>
 
-            {/* Hamburger Menu */}
-            <button
-              onClick={() => {
-                setIsOpen(!isOpen);
-                if (searchOpen) setSearchOpen(false);
-              }}
-              className="text-brand-ink hover:text-sky-2 transition-colors p-1.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
         </div>
       </div>
 
@@ -135,39 +88,6 @@ const Navbar = () => {
           </div>
         </div>
       )}
-
-      {/* Mobile Drawer Menu */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-[#C3C6D7] bg-white ${isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
-          }`}
-      >
-        <div className="px-4 pt-2 pb-4 space-y-2">
-          {navLinks.map((link) => (
-            <NavLink
-              key={link.name}
-              to={link.path}
-              onClick={() => setIsOpen(false)}
-              className={({ isActive }) =>
-                `block px-3 py-2 rounded-[13px] text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${isActive
-                  ? 'text-sky-2 bg-sky-2/10 font-bold'
-                  : 'text-brand-slate hover:text-sky-2 hover:bg-[#EEF1F5]'
-                }`
-              }
-            >
-              {link.name}
-            </NavLink>
-          ))}
-          <div className="pt-2 border-t border-[#C3C6D7]">
-            <Link
-              to="/login"
-              onClick={() => setIsOpen(false)}
-              className="block w-full text-center bg-brand-ink text-white px-4 py-2.5 rounded-full text-sm font-bold shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
-            >
-              Login
-            </Link>
-          </div>
-        </div>
-      </div>
     </nav>
   );
 };
