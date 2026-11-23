@@ -51,7 +51,7 @@ const Navbar = () => {
 
             {/* Login Button */}
             <Link
-              to="/login"
+              to="/"
               className="text-sm font-bold text-sky-2 px-5 py-2 rounded-full border border-[#C3C6D7] bg-white hover:bg-[#EEF1F5] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
               Home 
@@ -59,7 +59,7 @@ const Navbar = () => {
 
             {/* Signup Button */}
             <Link
-              to="/register"
+              to="/dashboard"
               className="bg-brand-ink text-white px-7 py-2.5 rounded-full text-sm font-bold shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
             >
              Dashboard

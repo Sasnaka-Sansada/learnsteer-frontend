@@ -147,7 +147,7 @@ const Navbar_2 = () => {
   return (
     <>
       <header className="bg-white/95 backdrop-blur-md border-b border-[#C3C6D7] px-3.5 sm:px-6 py-2 sticky top-0 z-30 shadow-xs transition-all duration-300">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-8xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Brand Logo & Desktop Nav */}
           <div className="flex items-center gap-4 lg:gap-8 min-w-0">
             <div className="logo flex flex-shrink-0">

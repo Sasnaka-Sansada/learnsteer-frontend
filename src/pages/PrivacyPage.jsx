@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import Footer from '../components/Footer_2';
 import { Shield, Lock, Eye, FileText, CheckCircle2, ChevronRight } from 'lucide-react';
 
 export default function PrivacyPage() {
