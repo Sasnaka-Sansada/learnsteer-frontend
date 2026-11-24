@@ -1,8 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  Menu,
+  X,
+  LayoutDashboard,
+  BookOpen,
+  FileText,
+  Sparkles,
+  Layers,
+  BarChart3,
+  Settings,
+  HelpCircle,
+  ChevronRight,
+} from "lucide-react";
 import { FaTrophy, FaFire, FaBell, FaRightFromBracket } from "react-icons/fa6";
 import { api } from "../services/api";
-import { Menu } from "lucide-react";
 import BrandCard from "./BrandCard";
 
 // ─── Avatar Component ──────────────────────────────────────────────────────────
@@ -46,8 +58,8 @@ const Navbar_2 = () => {
     try {
       const cached = localStorage.getItem("sasnaka_user");
       return cached ? JSON.parse(cached) : null;
-    } catch (e) {
-      return e;
+    } catch {
+      return null;
     }
   });
 
@@ -130,72 +142,258 @@ const Navbar_2 = () => {
   const userEmail = user?.email || "student@learnsteer.lk";
 
   return (
-    <header className="w-full bg-white border-b border-[#C3C6D7] px-6 py-2 md:py-7 flex items-center justify-between sticky top-0 z-20 shadow-sm">
-      <div className="flex items-center gap-8">
-        <div className="logo flex">
-          <BrandCard path="/dashboard"/>
+    <>
+      <header className="w-full bg-white border-b border-[#C3C6D7] px-4 sm:px-6 h-16 md:h-[70px] flex items-center justify-between sticky top-0 z-20 shadow-xs">
+        <div className="flex items-center gap-6 lg:gap-8 min-w-0">
+          <div className="logo flex flex-shrink-0">
+            <BrandCard path="/dashboard" />
+          </div>
+          <nav className="hidden md:flex items-center gap-1">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.name}
+                to={item.path}
+                className={({ isActive }) =>
+                  `px-3.5 py-1.5 rounded-full text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${
+                    isActive
+                      ? "text-sky-2 font-bold bg-sky-2/10"
+                      : "text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5]"
+                  }`
+                }
+              >
+                {item.name}
+              </NavLink>
+            ))}
+          </nav>
         </div>
-        <nav className="hidden md:flex items-center gap-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              className={({ isActive }) =>
-                `px-4 py-4 text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${isActive ? "text-sky-2" : "text-brand-slate hover:text-brand-ink"}`
-              }
-            >
-              {item.name}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
 
-      <div className="hidden md:flex items-center gap-3">
-        <Link
-          to="/progress"
-          className="flex items-center gap-1.5 bg-[#FFB25A]/[0.16] text-[#B05E12] px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#FFB25A]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
-        >
-          <FaTrophy className="w-3.5 h-3.5" /> Island Rank #24
-        </Link>
-        <Link
-          to="/progress"
-          className="flex items-center gap-1.5 bg-[#EEF1F5] text-brand-ink px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#E3E8EF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
-        >
-          <FaFire className="w-3.5 h-3.5" /> 12-day Streak
-        </Link>
-        <button className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1">
-          <FaBell className="w-4 h-4" />
-        </button>
+        {/* Desktop User Section */}
+        <div className="hidden md:flex items-center gap-3">
+          <Link
+            to="/progress"
+            className="flex items-center gap-1.5 bg-[#FFB25A]/[0.16] text-[#B05E12] px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#FFB25A]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+          >
+            <FaTrophy className="w-3.5 h-3.5" /> Island Rank #24
+          </Link>
+          <Link
+            to="/progress"
+            className="flex items-center gap-1.5 bg-[#EEF1F5] text-brand-ink px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#E3E8EF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+          >
+            <FaFire className="w-3.5 h-3.5" /> 12-day Streak
+          </Link>
+          <button
+            type="button"
+            className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 cursor-pointer"
+            aria-label="Notifications"
+          >
+            <FaBell className="w-4 h-4" />
+          </button>
 
-        <Link
-          to="/profile"
-          className="flex items-center gap-2 pl-2 border-l border-[#C3C6D7] hover:opacity-80 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md"
-        >
-          <Avatar
-            name={userName}
-            picture={user?.picture}
-            size="w-8 h-8"
-            textSize="text-xs"
-            bg="bg-brand-ink"
-          />
-          <span className="text-sm font-semibold text-brand-ink max-w-[120px] truncate">
-            {userName}
-          </span>
-        </Link>
+          <Link
+            to="/profile"
+            className="flex items-center gap-2 pl-2 border-l border-[#C3C6D7] hover:opacity-80 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 rounded-md"
+          >
+            <Avatar
+              name={userName}
+              picture={user?.picture}
+              size="w-8 h-8"
+              textSize="text-xs"
+              bg="bg-brand-ink"
+            />
+            <span className="text-sm font-semibold text-brand-ink max-w-[120px] truncate">
+              {userName}
+            </span>
+          </Link>
 
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Logout"
+            className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#D9492F] bg-[#D9492F]/10 hover:bg-[#D9492F]/15 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+          >
+            <FaRightFromBracket className="w-3.5 h-3.5" />
+            <span>Logout</span>
+          </button>
+        </div>
+
+        {/* Mobile Hamburger Button */}
         <button
-          onClick={handleLogout}
-          title="Logout"
-          className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#D9492F] bg-[#D9492F]/10 hover:bg-[#D9492F]/15 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+          type="button"
+          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-xl md:hidden transition-colors cursor-pointer"
+          aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
         >
-          <FaRightFromBracket className="w-3.5 h-3.5" />
-          <span>Logout</span>
+          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-      </div>
-      <button className="md:hidden">
-        <Menu size={22}/>
-      </button>
-    </header>
+      </header>
+
+      {/* Mobile Backdrop Overlay */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity duration-300"
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Drawer Menu */}
+      <aside
+        className={`fixed top-0 right-0 bottom-0 w-[290px] sm:w-[320px] bg-white z-50 md:hidden shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${
+          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        {/* Drawer Header */}
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+          <BrandCard path="/dashboard" />
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="p-2 text-slate-500 hover:text-brand-ink hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            aria-label="Close menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Drawer Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-5">
+          {/* User Profile Card */}
+          <Link
+            to="/profile"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-100 transition-colors"
+          >
+            <Avatar
+              name={userName}
+              picture={user?.picture}
+              size="w-10 h-10"
+              textSize="text-sm"
+              bg="bg-brand-ink"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-brand-ink truncate">{userName}</p>
+              <p className="text-xs text-brand-slate truncate">{userEmail}</p>
+            </div>
+            <ChevronRight size={16} className="text-slate-400" />
+          </Link>
+
+          {/* Quick Stats: Rank & Streak */}
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              to="/progress"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex flex-col items-center justify-center p-2.5 bg-[#FFB25A]/[0.14] rounded-xl text-center hover:bg-[#FFB25A]/25 transition-colors"
+            >
+              <FaTrophy className="w-4 h-4 text-[#B05E12] mb-1" />
+              <span className="text-[10px] uppercase font-bold text-[#B05E12]/80 tracking-wider">
+                Island Rank
+              </span>
+              <span className="text-sm font-extrabold text-[#B05E12]">#24</span>
+            </Link>
+
+            <Link
+              to="/progress"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex flex-col items-center justify-center p-2.5 bg-[#EEF1F5] rounded-xl text-center hover:bg-[#E3E8EF] transition-colors"
+            >
+              <FaFire className="w-4 h-4 text-orange-500 mb-1" />
+              <span className="text-[10px] uppercase font-bold text-brand-slate tracking-wider">
+                Daily Streak
+              </span>
+              <span className="text-sm font-extrabold text-brand-ink">12 Days</span>
+            </Link>
+          </div>
+
+          {/* Primary Navigation List */}
+          <div>
+            <p className="px-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              Main Menu
+            </p>
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.name}
+                    to={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                        isActive
+                          ? "bg-brand-ink text-white shadow-md shadow-blue-500/15"
+                          : "text-slate-700 hover:bg-slate-100 hover:text-brand-ink"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <div className="flex items-center gap-3">
+                          <Icon
+                            className={`w-4 h-4 ${
+                              isActive ? "text-white" : "text-slate-500"
+                            }`}
+                          />
+                          <span>{item.name}</span>
+                        </div>
+                        <ChevronRight
+                          className={`w-4 h-4 ${
+                            isActive ? "text-white/70" : "text-slate-400"
+                          }`}
+                        />
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Secondary Navigation (Account & Help) */}
+          <div className="pt-2 border-t border-slate-100">
+            <p className="px-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              Account & Help
+            </p>
+            <nav className="space-y-1">
+              {drawerSecondaryNav.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.name}
+                    to={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                        isActive
+                          ? "bg-slate-100 text-brand-ink font-bold"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-brand-ink"
+                      }`
+                    }
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4 text-slate-400" />
+                      <span>{item.name}</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300" />
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        {/* Drawer Bottom Actions: Logout */}
+        <div className="p-4 border-t border-slate-200 bg-slate-50/50">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold text-[#D9492F] bg-[#D9492F]/10 hover:bg-[#D9492F]/15 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+          >
+            <FaRightFromBracket className="w-3.5 h-3.5" />
+            <span>Log Out</span>
+          </button>
+        </div>
+      </aside>
+    </>
   );
 };
 

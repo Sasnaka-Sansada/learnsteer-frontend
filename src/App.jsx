@@ -68,8 +68,8 @@ function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/dash" element={<Dashboard />} />
                 <Route path="/profile" element={<Profile />} />
-                <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
-                <Route path="/exam/:examId" element={<ExamInterface />} />
+                {/* <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} /> */}
+                {/* <Route path="/exam/:examId" element={<ExamInterface />} /> */}
                 <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
                 <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
                 <Route path="/subjectlist" element={<SubjectList />} />
