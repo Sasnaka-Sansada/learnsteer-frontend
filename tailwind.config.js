@@ -6,6 +6,9 @@ export default {
     ],
     theme: {
         extend: {
+            screens: {
+                'nav-desktop': '1350px',
+            },
             colors: {
                 sasnaka: {
                     // The specific blue from sasnaka.org (approx #009FDF)

@@ -34,8 +34,21 @@ export const api = {
             }),
         });
         const data = await handleResponse(response);
-        if (data.user) {
-            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+        if (user && typeof user === 'object') {
+            const resolvedPicture =
+                user.picture ||
+                user.profile_picture ||
+                user.avatar ||
+                user.avatar_url ||
+                user.profile_image ||
+                user.photo_url ||
+                '';
+            const userObj = { ...user, picture: resolvedPicture };
+            localStorage.setItem('sasnaka_user', JSON.stringify(userObj));
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new Event('sasnaka_user_updated'));
+            }
         }
         return data;
     },
@@ -110,8 +123,21 @@ export const api = {
             body: JSON.stringify({ id_token: idToken }),
         });
         const data = await handleResponse(response);
-        if (data.user) {
-            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+        if (user && typeof user === 'object') {
+            const resolvedPicture =
+                user.picture ||
+                user.profile_picture ||
+                user.avatar ||
+                user.avatar_url ||
+                user.profile_image ||
+                user.photo_url ||
+                '';
+            const userObj = { ...user, picture: resolvedPicture };
+            localStorage.setItem('sasnaka_user', JSON.stringify(userObj));
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new Event('sasnaka_user_updated'));
+            }
         }
         return data;
     },
@@ -126,7 +152,27 @@ export const api = {
             const data = await handleResponse(response);
             const user = data.data || data.user || data;
             if (user && typeof user === 'object' && (user.email || user.student_id || user.first_name)) {
-                localStorage.setItem('sasnaka_user', JSON.stringify(user));
+                let cached = {};
+                try {
+                    cached = JSON.parse(localStorage.getItem('sasnaka_user') || '{}');
+                } catch (e) {}
+                const resolvedPicture =
+                    user.picture ||
+                    user.profile_picture ||
+                    user.avatar ||
+                    user.avatar_url ||
+                    user.profile_image ||
+                    user.photo_url ||
+                    cached.picture ||
+                    cached.avatar ||
+                    '';
+                const merged = {
+                    ...cached,
+                    ...user,
+                    picture: resolvedPicture,
+                };
+                localStorage.setItem('sasnaka_user', JSON.stringify(merged));
+                return merged;
             }
             return user;
         } catch (err) {

@@ -24,6 +24,7 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [imgError, setImgError] = useState(false);
 
   const [formData, setFormData] = useState(() => {
     try {
@@ -79,6 +80,15 @@ const Profile = () => {
         setLoading(true);
         const user = await api.getMe();
         if (user) {
+          const resolvedPic =
+            user.picture ||
+            user.profile_picture ||
+            user.avatar ||
+            user.avatar_url ||
+            user.profile_image ||
+            user.photo_url ||
+            formData.picture ||
+            '';
           setFormData({
             first_name: user.first_name || '',
             last_name: user.last_name || '',
@@ -94,8 +104,9 @@ const Profile = () => {
             al_batch: user.al_batch || user.al_year || (user.exam_year ? String(user.exam_year) : '2025'),
             al_attempt: user.al_attempt || '1',
             role: user.role || 'student',
-            picture: user.picture || ''
+            picture: resolvedPic
           });
+          setImgError(false);
           setErrorMessage('');
         }
       } catch (err) {
@@ -144,6 +155,28 @@ const Profile = () => {
       const res = await api.updateProfile(payload);
       const updatedUser = res?.user || res?.data || res;
       if (updatedUser && typeof updatedUser === 'object') {
+        let cached = {};
+        try {
+          cached = JSON.parse(localStorage.getItem('sasnaka_user') || '{}');
+        } catch (e) {}
+
+        const resolvedPic =
+          updatedUser.picture ||
+          updatedUser.profile_picture ||
+          updatedUser.avatar ||
+          updatedUser.avatar_url ||
+          formData.picture ||
+          cached.picture ||
+          '';
+
+        const mergedUser = {
+          ...cached,
+          ...updatedUser,
+          picture: resolvedPic,
+        };
+        localStorage.setItem('sasnaka_user', JSON.stringify(mergedUser));
+        window.dispatchEvent(new Event('sasnaka_user_updated'));
+
         setFormData((prev) => ({
           ...prev,
           first_name: updatedUser.first_name || prev.first_name,
@@ -155,7 +188,8 @@ const Profile = () => {
           stream: updatedUser.stream || prev.stream,
           medium: updatedUser.medium || prev.medium,
           al_year: updatedUser.al_year || prev.al_year,
-          al_attempt: updatedUser.al_attempt || prev.al_attempt
+          al_attempt: updatedUser.al_attempt || prev.al_attempt,
+          picture: resolvedPic,
         }));
       }
       setSuccessMessage("Profile updated successfully!");
@@ -188,7 +222,7 @@ const Profile = () => {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link to="/dash" className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all">
+            <Link to="/dashboard" className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <h1 className="font-bold text-lg text-slate-800 tracking-tight">Student Profile</h1>
@@ -225,8 +259,13 @@ const Profile = () => {
         {/* Top Profile Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm mb-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
           <div className="relative">
-            {formData.picture ? (
-              <img src={formData.picture} alt={fullName} className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md" />
+            {formData.picture && !imgError ? (
+              <img
+                src={formData.picture}
+                alt={fullName}
+                onError={() => setImgError(true)}
+                className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
+              />
             ) : (
               <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-lg shadow-blue-500/20">
                 {initials}
