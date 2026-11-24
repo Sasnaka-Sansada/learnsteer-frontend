@@ -3,6 +3,15 @@ import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import { api } from "../services/api";
 import LottiePlayer from "../components/LottiePlayer";
 import gamingAnimation from "../assets/lottie/gaming.json";
+import readingAnimation from "../assets/lottie/reading.json";
+import sunGlazAnimation from "../assets/lottie/sun_glaz.json";
+
+// ─── Quiz Arena Hero Animated Lotties ─────────────────────────────────────────
+const QUIZ_HERO_ANIMATIONS = [
+    { id: "gaming", data: gamingAnimation, title: "Interactive MCQ Arena", badge: "Live Quizzes" },
+    { id: "reading", data: readingAnimation, title: "Comprehensive Paper Study", badge: "Past Papers" },
+    { id: "sunglaz", data: sunGlazAnimation, title: "Exam Mastery & Vision", badge: "Speed Recall" },
+];
 import {
     ChevronRight,
     ChevronLeft,
@@ -211,6 +220,18 @@ export default function Quiz() {
     const [apiQuizzes, setApiQuizzes] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [formatFilter, setFormatFilter] = useState("All");
+
+    // Animated Lottie Carousel State
+    const [activeAnimIndex, setActiveAnimIndex] = useState(0);
+    const [isAnimPaused, setIsAnimPaused] = useState(false);
+
+    useEffect(() => {
+        if (isAnimPaused) return;
+        const timer = setInterval(() => {
+            setActiveAnimIndex((prev) => (prev + 1) % QUIZ_HERO_ANIMATIONS.length);
+        }, 5500);
+        return () => clearInterval(timer);
+    }, [isAnimPaused]);
 
     // Fetch API subjects & profile
     useEffect(() => {
@@ -423,15 +444,15 @@ export default function Quiz() {
         const Icon = currentSubject.icon;
 
         return (
-            <div className="w-full min-h-screen text-brand-ink pb-12 font-sans">
+            <div className="w-full min-h-screen text-brand-ink pb-12 font-sans animate-modal-in">
                 {/* Navigation Breadcrumbs & Back Button */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                     <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-brand-slate">
-                        <Link to="/dashboard" className="hover:text-sky-2 transition-colors">
+                        <Link to="/dashboard" className="hover:text-sky-2 transition-colors duration-200">
                             Dashboard
                         </Link>
                         <ChevronRight size={12} className="text-slate-400" />
-                        <Link to="/quiz" className="hover:text-sky-2 transition-colors">
+                        <Link to="/quiz" className="hover:text-sky-2 transition-colors duration-200">
                             Quiz Arena
                         </Link>
                         <ChevronRight size={12} className="text-slate-400" />
@@ -440,9 +461,9 @@ export default function Quiz() {
 
                     <Link
                         to="/quiz"
-                        className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-[#C3C6D7] hover:border-sky-2 text-brand-ink text-xs font-bold transition-all shadow-2xs hover:shadow-pill-sm cursor-pointer"
+                        className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-[#C3C6D7] hover:border-sky-2 text-brand-ink text-xs font-bold transition-all duration-200 shadow-2xs hover:shadow-pill-sm hover:-translate-x-0.5 active:scale-95 cursor-pointer"
                     >
-                        <ChevronLeft size={14} />
+                        <ChevronLeft size={14} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
                         <span>Back to All Subjects</span>
                     </Link>
                 </div>
@@ -450,12 +471,12 @@ export default function Quiz() {
                 {/* Subject Header Banner */}
                 <div
                     style={{ borderTopColor: currentSubject.color }}
-                    className="bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-pill-sm p-6 sm:p-8 mb-8 border-t-4"
+                    className="bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-pill-sm p-6 sm:p-8 mb-8 border-t-4 transition-all duration-300"
                 >
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#EEF2F6]">
                         <div className="flex items-center gap-4">
                             <div
-                                className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-2xs"
+                                className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-2xs transition-transform duration-300 hover:scale-105"
                                 style={{ backgroundColor: `${currentSubject.color}1E` }}
                             >
                                 <Icon size={28} style={{ color: currentSubject.color }} />
@@ -463,7 +484,7 @@ export default function Quiz() {
                             <div>
                                 <div className="flex items-center gap-2 mb-1">
                                     <span
-                                        className="text-[10.5px] font-extrabold uppercase tracking-[1.2px] px-2.5 py-0.5 rounded-full border"
+                                        className="text-[10.5px] font-extrabold uppercase tracking-[1.2px] px-2.5 py-0.5 rounded-full border transition-colors duration-200"
                                         style={{
                                             color: currentSubject.color,
                                             backgroundColor: `${currentSubject.color}10`,
@@ -487,13 +508,13 @@ export default function Quiz() {
 
                         {/* Search Input */}
                         <div className="relative min-w-[240px]">
-                            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-slate" />
+                            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-slate transition-colors duration-200" />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder={`Search ${currentSubject.name} quizzes...`}
-                                className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-[13px] rounded-full border border-[#C3C6D7] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:border-sky-2 focus:ring-2 focus:ring-sky-2/15 transition-all text-brand-ink placeholder:text-brand-slate/60"
+                                className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-[13px] rounded-full border border-[#C3C6D7] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:border-sky-2 focus:ring-4 focus:ring-sky-2/15 transition-all duration-200 text-brand-ink placeholder:text-brand-slate/60"
                             />
                         </div>
                     </div>
@@ -505,7 +526,7 @@ export default function Quiz() {
                                 key={fmt}
                                 type="button"
                                 onClick={() => setFormatFilter(fmt)}
-                                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${formatFilter === fmt
+                                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${formatFilter === fmt
                                     ? "bg-brand-ink text-white shadow-xs"
                                     : "bg-[#F1F5F9] text-brand-slate hover:bg-[#E2E8F0] hover:text-brand-ink"
                                     }`}
@@ -521,7 +542,7 @@ export default function Quiz() {
 
                 {/* Quizzes Grid */}
                 {currentSubjectQuizzes.length === 0 ? (
-                    <div className="text-center py-16 px-4 border border-dashed border-[#C3C6D7] rounded-2xl sm:rounded-[26px] bg-white">
+                    <div className="text-center py-16 px-4 border border-dashed border-[#C3C6D7] rounded-2xl sm:rounded-[26px] bg-white animate-modal-in">
                         <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-brand-slate mx-auto mb-3">
                             <HelpCircle size={24} />
                         </div>
@@ -537,7 +558,7 @@ export default function Quiz() {
                                 setSearchQuery("");
                                 setFormatFilter("All");
                             }}
-                            className="px-5 py-2.5 bg-brand-ink text-white rounded-full text-xs font-bold hover:bg-brand-navy transition-all shadow-pill-sm cursor-pointer"
+                            className="px-5 py-2.5 bg-brand-ink text-white rounded-full text-xs font-bold hover:bg-brand-navy transition-all duration-200 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-95 cursor-pointer"
                         >
                             Reset Filters
                         </button>
@@ -557,7 +578,7 @@ export default function Quiz() {
                                 <div
                                     key={quiz.id}
                                     style={{ borderTopColor: currentSubject.color }}
-                                    className="module-card group bg-white rounded-2xl sm:rounded-[26px] p-6 border border-[#C3C6D7] hover:border-sky-2 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between border-t-4"
+                                    className="module-card group bg-white rounded-2xl sm:rounded-[26px] p-6 border border-[#C3C6D7] hover:border-sky-2 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out flex flex-col justify-between border-t-4"
                                 >
                                     <div>
                                         {/* Badges */}
@@ -571,7 +592,7 @@ export default function Quiz() {
                                         </div>
 
                                         {/* Title & Unit */}
-                                        <h4 className="font-heading font-extrabold text-[17px] sm:text-[18px] text-brand-ink group-hover:text-sky-2 transition-colors leading-snug mb-1 tracking-tight">
+                                        <h4 className="font-heading font-extrabold text-[17px] sm:text-[18px] text-brand-ink group-hover:text-sky-2 transition-colors duration-200 leading-snug mb-1 tracking-tight">
                                             {quiz.title}
                                         </h4>
                                         <p className="text-xs font-bold text-brand-slate mb-3 line-clamp-1">
@@ -586,7 +607,7 @@ export default function Quiz() {
 
                                     <div>
                                         {/* Meta Info */}
-                                        <div className="flex items-center justify-between py-2.5 px-3.5 rounded-xl sm:rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-brand-slate mb-4">
+                                        <div className="flex items-center justify-between py-2.5 px-3.5 rounded-xl sm:rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-brand-slate mb-4 transition-colors duration-200 group-hover:bg-slate-50">
                                             <div className="flex items-center gap-1.5">
                                                 <Clock size={13} className="text-sky-2" />
                                                 <span>{quiz.duration} mins</span>
@@ -605,7 +626,7 @@ export default function Quiz() {
                                         >
                                             <Play size={12} className="fill-current" />
                                             <span>Start Quiz</span>
-                                            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                                            <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform duration-200" />
                                         </button>
                                     </div>
                                 </div>
@@ -621,10 +642,10 @@ export default function Quiz() {
     // VIEW 1: ALL SUBJECTS VIEW (Route: /quiz)
     // ═══════════════════════════════════════════════════════════════════════════
     return (
-        <div className="w-full min-h-screen text-brand-ink pb-12 font-sans">
+        <div className="w-full min-h-screen text-brand-ink pb-12 font-sans animate-modal-in">
             {/* Breadcrumbs */}
             <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-brand-slate mb-4 sm:mb-6">
-                <Link to="/dashboard" className="hover:text-sky-2 transition-colors">
+                <Link to="/dashboard" className="hover:text-sky-2 transition-colors duration-200">
                     Dashboard
                 </Link>
                 <ChevronRight size={12} className="text-slate-400" />
@@ -634,14 +655,14 @@ export default function Quiz() {
             </div>
 
             {/* Hero Arena Banner */}
-            <div className="relative overflow-hidden rounded-2xl sm:rounded-[26px] bg-gradient-to-br from-[#0F1E36] via-[#122A4D] to-[#0A1628] text-white p-6 sm:p-8 lg:p-10 shadow-pill-lg border border-white/10 mb-8 sm:mb-10">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-[26px] bg-gradient-to-br from-[#0F1E36] via-[#122A4D] to-[#0A1628] text-white p-6 sm:p-8 lg:p-10 shadow-pill-lg border border-white/10 mb-8 sm:mb-10 animate-modal-in transition-all duration-300">
                 <div className="absolute -top-20 -right-20 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-24 -left-16 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
                     <div className="flex-1 min-w-0 max-w-2xl">
                         {/* Profile Stream Tag */}
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-bold text-sky-2 mb-3 sm:mb-4">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-bold text-sky-2 mb-3 sm:mb-4 transition-transform duration-200 hover:scale-105">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                             <span>{streamName}</span>
                             <span className="text-white/40">·</span>
@@ -660,30 +681,77 @@ export default function Quiz() {
 
                         {/* Stats Strip */}
                         <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 pt-1">
-                            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.07] border border-white/10 backdrop-blur-sm text-xs font-semibold">
+                            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 backdrop-blur-sm text-xs font-semibold transition-all duration-200 hover:scale-105">
                                 <BarChart3 size={15} className="text-sky-400" />
                                 <span>{subjectsList.length} Enrolled Subjects</span>
                             </div>
-                            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.07] border border-white/10 backdrop-blur-sm text-xs font-semibold">
+                            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 backdrop-blur-sm text-xs font-semibold transition-all duration-200 hover:scale-105">
                                 <Clock size={15} className="text-emerald-400" />
                                 <span>Timed Past Paper Simulations</span>
                             </div>
-                            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.07] border border-white/10 backdrop-blur-sm text-xs font-semibold">
+                            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 backdrop-blur-sm text-xs font-semibold transition-all duration-200 hover:scale-105">
                                 <Flame size={15} className="text-amber-400" />
                                 <span>Instant Score & Wiwarana</span>
                             </div>
                         </div>
                     </div>
 
-                    {/* Lottie Animation */}
-                    <div className="flex-shrink-0 flex items-center justify-center self-center lg:self-auto w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 pointer-events-none">
-                        <div className="w-full h-full animate-float-gentle">
-                            <LottiePlayer
-                                animationData={gamingAnimation}
-                                className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
-                                loop={true}
-                                autoplay={true}
-                            />
+                    {/* Responsive Lottie Carousel with Smooth Transition */}
+                    <div
+                        className="flex-shrink-0 flex flex-col items-center justify-center self-center lg:self-auto -my-2 sm:-my-4 lg:-my-6 group select-none"
+                        onMouseEnter={() => setIsAnimPaused(true)}
+                        onMouseLeave={() => setIsAnimPaused(false)}
+                    >
+                        {/* Main animated container with gentle float & interactive click-to-cycle */}
+                        <div
+                            onClick={() => setActiveAnimIndex((prev) => (prev + 1) % QUIZ_HERO_ANIMATIONS.length)}
+                            title="Click to switch animation"
+                            className="animate-float-gentle cursor-pointer relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72 flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                        >
+                            {QUIZ_HERO_ANIMATIONS.map((anim, idx) => {
+                                const isActive = idx === activeAnimIndex;
+                                return (
+                                    <div
+                                        key={anim.id}
+                                        className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
+                                            isActive
+                                                ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+                                                : "opacity-0 scale-90 translate-y-3 pointer-events-none"
+                                        }`}
+                                    >
+                                        <LottiePlayer
+                                            animationData={anim.data}
+                                            className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
+                                            loop={true}
+                                            autoplay={true}
+                                        />
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Smooth Indicator Dots */}
+                        <div className="flex items-center justify-center gap-2 mt-1 sm:mt-2 z-20">
+                            {QUIZ_HERO_ANIMATIONS.map((anim, idx) => {
+                                const isActive = idx === activeAnimIndex;
+                                return (
+                                    <button
+                                        key={anim.id}
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveAnimIndex(idx);
+                                        }}
+                                        className={`transition-all duration-300 rounded-full h-1.5 cursor-pointer ${
+                                            isActive
+                                                ? "w-6 bg-sky-1 shadow-[0_0_10px_rgba(59,169,224,0.7)]"
+                                                : "w-1.5 bg-white/30 hover:bg-white/70"
+                                        }`}
+                                        title={`${anim.badge} · ${anim.title}`}
+                                        aria-label={anim.badge}
+                                    />
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
@@ -694,7 +762,7 @@ export default function Quiz() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
                     <div>
                         <h2 className="font-heading font-extrabold text-[20px] sm:text-[24px] text-brand-ink tracking-tight flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">
+                            <div className="w-8 h-8 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0 transition-transform duration-300 hover:rotate-6">
                                 <Layers size={18} />
                             </div>
                             <span>Select a Subject to Open Quizzes</span>
@@ -703,7 +771,7 @@ export default function Quiz() {
                             Click any subject to open its complete assessments, past paper models, and timed quizzes.
                         </p>
                     </div>
-                    <span className="text-xs font-bold text-sky-2 bg-sky-2/10 px-3 py-1 rounded-full border border-sky-2/20 self-start sm:self-auto">
+                    <span className="text-xs font-bold text-sky-2 bg-sky-2/10 px-3 py-1 rounded-full border border-sky-2/20 self-start sm:self-auto transition-transform duration-200 hover:scale-105">
                         {subjectsList.length} Subjects Enrolled
                     </span>
                 </div>
@@ -711,7 +779,7 @@ export default function Quiz() {
                 {/* Subjects Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                     {isLoading ? (
-                        <div className="col-span-full py-16 text-center text-brand-slate flex flex-col items-center justify-center gap-3 bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-pill-sm">
+                        <div className="col-span-full py-16 text-center text-brand-slate flex flex-col items-center justify-center gap-3 bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-pill-sm animate-pulse">
                             <div className="w-7 h-7 border-2 border-sky-2 border-t-transparent rounded-full animate-spin" />
                             <span className="text-xs sm:text-sm font-semibold">Loading your enrolled subjects...</span>
                         </div>
@@ -727,29 +795,29 @@ export default function Quiz() {
                                         navigate(`/quiz/${subject.id}`, { state: { subject: { ...subject, palette } } })
                                     }
                                     onMouseEnter={(e) => {
-                                        e.currentTarget.style.boxShadow = `0 20px 38px -10px ${palette.glow}, 0 4px 14px -2px rgba(0,0,0,0.05)`;
-                                        e.currentTarget.style.borderColor = `${palette.color}55`;
+                                        e.currentTarget.style.boxShadow = `0 22px 42px -10px ${palette.glow}, 0 6px 16px -2px rgba(0,0,0,0.06)`;
+                                        e.currentTarget.style.borderColor = `${palette.color}65`;
                                     }}
                                     onMouseLeave={(e) => {
                                         e.currentTarget.style.boxShadow = '';
                                         e.currentTarget.style.borderColor = '#E2E8F0';
                                     }}
-                                    className="group relative bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-[26px] p-6 sm:p-7 shadow-pill-sm hover:-translate-y-2 hover:scale-[1.015] transition-all duration-300 ease-out cursor-pointer flex flex-col justify-between overflow-hidden select-none"
+                                    className="group relative bg-white border border-[#E2E8F0] rounded-2xl sm:rounded-[26px] p-6 sm:p-7 shadow-pill-sm hover:-translate-y-2.5 hover:scale-[1.02] transition-all duration-300 ease-out cursor-pointer flex flex-col justify-between overflow-hidden select-none"
                                 >
-                                    {/* Top Accent Color Bar */}
+                                    {/* Top Accent Color Bar with smooth scale expansion */}
                                     <div
-                                        className="absolute top-0 left-0 right-0 h-1.5 transition-all duration-300"
+                                        className="absolute top-0 left-0 right-0 h-1.5 group-hover:h-2 transition-all duration-300"
                                         style={{ backgroundColor: palette.color }}
                                     />
 
                                     {/* Hover Ambient Tint Overlay */}
                                     <div
-                                        className={`absolute inset-0 bg-gradient-to-br ${palette.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`}
+                                        className={`absolute inset-0 bg-gradient-to-br ${palette.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none`}
                                     />
 
                                     {/* Ambient Glow Orb */}
                                     <div
-                                        className="absolute -top-14 -right-14 w-36 h-36 rounded-full blur-3xl opacity-0 group-hover:opacity-50 transition-all duration-500 pointer-events-none"
+                                        className="absolute -top-14 -right-14 w-36 h-36 rounded-full blur-3xl opacity-0 group-hover:opacity-60 group-hover:scale-125 transition-all duration-500 ease-out pointer-events-none"
                                         style={{ backgroundColor: palette.color }}
                                     />
 
@@ -757,17 +825,17 @@ export default function Quiz() {
                                         {/* Top Row: Floating Icon + Subject Code Pill */}
                                         <div className="flex items-center justify-between mb-5">
                                             <div
-                                                className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-2 shadow-2xs"
+                                                className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:scale-115 group-hover:rotate-3 shadow-2xs group-hover:shadow-md"
                                                 style={{
                                                     backgroundColor: `${palette.color}15`,
                                                     color: palette.color,
                                                 }}
                                             >
-                                                <Icon size={26} strokeWidth={2.2} />
+                                                <Icon size={26} strokeWidth={2.2} className="transition-transform duration-300" />
                                             </div>
 
                                             <div
-                                                className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-[1.2px] border transition-all duration-300 shadow-2xs"
+                                                className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-[1.2px] border transition-all duration-300 shadow-2xs group-hover:shadow-xs group-hover:scale-105"
                                                 style={{
                                                     color: palette.color,
                                                     backgroundColor: palette.codeBg,
@@ -783,7 +851,7 @@ export default function Quiz() {
                                         </div>
 
                                         {/* Subject Title */}
-                                        <h3 className="font-heading font-extrabold text-[20px] sm:text-[22px] text-brand-ink transition-colors duration-200 tracking-tight leading-snug mb-2 group-hover:translate-x-0.5 transform">
+                                        <h3 className="font-heading font-extrabold text-[20px] sm:text-[22px] text-brand-ink transition-colors duration-200 tracking-tight leading-snug mb-2 group-hover:translate-x-1 transition-transform duration-200">
                                             {subject.name}
                                         </h3>
                                         <p className="text-xs sm:text-[13px] text-brand-slate font-medium leading-relaxed mb-4 line-clamp-2">
@@ -792,13 +860,13 @@ export default function Quiz() {
 
                                         {/* Feature Highlights Strip */}
                                         <div className="flex flex-wrap items-center gap-1.5 mb-5">
-                                            <span className="text-[10.5px] font-bold text-brand-slate bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg">
+                                            <span className="text-[10.5px] font-bold text-brand-slate bg-[#F8FAFC] group-hover:bg-white border border-[#E2E8F0] group-hover:border-slate-300 px-2.5 py-1 rounded-lg transition-colors duration-200">
                                                 Exam MCQs
                                             </span>
-                                            <span className="text-[10.5px] font-bold text-brand-slate bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg">
+                                            <span className="text-[10.5px] font-bold text-brand-slate bg-[#F8FAFC] group-hover:bg-white border border-[#E2E8F0] group-hover:border-slate-300 px-2.5 py-1 rounded-lg transition-colors duration-200">
                                                 Timed Sprints
                                             </span>
-                                            <span className="text-[10.5px] font-bold text-brand-slate bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg">
+                                            <span className="text-[10.5px] font-bold text-brand-slate bg-[#F8FAFC] group-hover:bg-white border border-[#E2E8F0] group-hover:border-slate-300 px-2.5 py-1 rounded-lg transition-colors duration-200">
                                                 Model Papers
                                             </span>
                                         </div>
@@ -807,16 +875,16 @@ export default function Quiz() {
                                     {/* Bottom Action Footer with Vibrant Hover Button */}
                                     <div className="relative z-10 pt-4 border-t border-[#F1F5F9] flex items-center justify-between mt-auto">
                                         <span
-                                            className="text-xs sm:text-[13px] font-extrabold tracking-wide flex items-center gap-1.5 transition-colors duration-200"
+                                            className="text-xs sm:text-[13px] font-extrabold tracking-wide flex items-center gap-1.5 transition-all duration-200 group-hover:translate-x-0.5"
                                             style={{ color: palette.color }}
                                         >
                                             <span>Explore Quizzes</span>
-                                            <span className="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 text-xs">
+                                            <span className="opacity-0 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all duration-300 text-xs font-black">
                                                 →
                                             </span>
                                         </span>
                                         <div
-                                            className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-110 shadow-2xs group-hover:shadow-md text-white"
+                                            className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-115 shadow-2xs group-hover:shadow-md text-white"
                                             style={{ backgroundColor: palette.color }}
                                         >
                                             <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform duration-300" />

@@ -19,6 +19,7 @@ import {
   TrendingUp,
   RotateCcw,
   Award,
+  Shapes,
 } from "lucide-react";
 import SideBarLayout from "../components/SideBarLayout";
 import LottiePlayer from "../components/LottiePlayer";
@@ -62,26 +63,36 @@ const CircularProgress = ({ pct = 68, color = "#10b981", trackColor = "#EEF1F5",
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 const Avatar = ({ name = "Student User", picture, size = "w-8 h-8", textSize = "text-xs", bg = "bg-sky-2/15 text-sky-2" }) => {
-  if (picture) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [picture]);
+
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "ST";
+
+  if (picture && !imgError) {
     return (
       <img
         src={picture}
         alt={name}
+        onError={() => setImgError(true)}
         className={`${size} rounded-full object-cover border border-[#C3C6D7] flex-shrink-0`}
       />
     );
   }
-  const initials = name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+
   return (
     <div
       className={`${size} ${bg} rounded-full flex items-center justify-center font-bold ${textSize} flex-shrink-0 shadow-2xs`}
     >
-      {initials || "ST"}
+      {initials}
     </div>
   );
 };
@@ -147,16 +158,16 @@ const DashboardHeaderCard = ({ user }) => {
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5">
-            <Link to="/subjectlist" className="w-full sm:w-auto">
+            <Link to="/quiz" className="w-full sm:w-auto">
               <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
-                <span>Continue learning</span>
+                <span>Start Quiz</span>
                 <ArrowUpRight size={15} />
               </button>
             </Link>
-            <Link to="/revision" className="w-full sm:w-auto">
+            <Link to="/resources" className="w-full sm:w-auto">
               <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
-                <RotateCcw size={14} />
-                <span>Smart Revision</span>
+                <Shapes size={14} />
+                <span>Learning Resources</span>
               </button>
             </Link>
           </div>
@@ -695,6 +706,19 @@ export default function Dashboard() {
     };
 
     fetchUser();
+    const syncUser = () => {
+      try {
+        const cached = localStorage.getItem("sasnaka_user");
+        if (cached) setUser(JSON.parse(cached));
+      } catch (e) {}
+    };
+
+    window.addEventListener("storage", syncUser);
+    window.addEventListener("sasnaka_user_updated", syncUser);
+    return () => {
+      window.removeEventListener("storage", syncUser);
+      window.removeEventListener("sasnaka_user_updated", syncUser);
+    };
   }, [navigate]);
 
   return (

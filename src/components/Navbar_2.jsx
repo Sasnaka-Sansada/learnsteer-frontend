@@ -24,16 +24,14 @@ const Avatar = ({
   size = "w-8 h-8",
   textSize = "text-xs",
   bg = "bg-brand-ink",
+  ring = "border-2 border-sky-2 ring-2 ring-sky-1/30 ring-offset-1 ring-offset-white",
 }) => {
-  if (picture) {
-    return (
-      <img
-        src={picture}
-        alt={name}
-        className={`${size} rounded-full object-cover border border-[#C3C6D7] flex-shrink-0 transition-transform duration-200 hover:scale-105`}
-      />
-    );
-  }
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [picture]);
+
   const initials =
     name
       .split(" ")
@@ -41,9 +39,21 @@ const Avatar = ({
       .slice(0, 2)
       .join("")
       .toUpperCase() || "ST";
+
+  if (picture && !imgError) {
+    return (
+      <img
+        src={picture}
+        alt={name}
+        onError={() => setImgError(true)}
+        className={`${size} rounded-full object-cover ${ring} flex-shrink-0 transition-transform duration-200 hover:scale-105`}
+      />
+    );
+  }
+
   return (
     <div
-      className={`${size} ${bg} rounded-full flex items-center justify-center font-bold text-white ${textSize} flex-shrink-0 shadow-sm transition-transform duration-200 hover:scale-105`}
+      className={`${size} ${bg} rounded-full flex items-center justify-center font-bold text-white ${textSize} ${ring} flex-shrink-0 shadow-sm transition-transform duration-200 hover:scale-105`}
     >
       {initials}
     </div>
@@ -63,20 +73,61 @@ const Navbar_2 = () => {
     }
   });
 
-  // Fetch logged in user profile
+  // Fetch logged in user profile and persist to localStorage on first load
   useEffect(() => {
     const fetchUser = async () => {
       try {
         const token = localStorage.getItem("sasnaka_token");
         if (token) {
           const profile = await api.getMe();
-          if (profile) setUser(profile);
+          if (profile && typeof profile === "object") {
+            let cachedUser = {};
+            try {
+              cachedUser = JSON.parse(localStorage.getItem("sasnaka_user") || "{}");
+            } catch (e) {}
+
+            const resolvedPicture =
+              profile.picture ||
+              profile.avatar ||
+              profile.profile_picture ||
+              profile.avatar_url ||
+              profile.profile_image ||
+              cachedUser.picture ||
+              cachedUser.avatar ||
+              "";
+
+            const merged = {
+              ...cachedUser,
+              ...profile,
+              picture: resolvedPicture,
+            };
+
+            setUser(merged);
+            localStorage.setItem("sasnaka_user", JSON.stringify(merged));
+          }
         }
       } catch (err) {
         console.warn("Navbar_2 could not fetch user profile:", err);
       }
     };
     fetchUser();
+  }, []);
+
+  // Sync profile changes from localStorage and custom events
+  useEffect(() => {
+    const syncUser = () => {
+      try {
+        const cached = localStorage.getItem("sasnaka_user");
+        if (cached) setUser(JSON.parse(cached));
+      } catch (e) {}
+    };
+
+    window.addEventListener("storage", syncUser);
+    window.addEventListener("sasnaka_user_updated", syncUser);
+    return () => {
+      window.removeEventListener("storage", syncUser);
+      window.removeEventListener("sasnaka_user_updated", syncUser);
+    };
   }, []);
 
   // Close mobile menu on route change
@@ -141,6 +192,15 @@ const Navbar_2 = () => {
 
   const userEmail = user?.email || "student@learnsteer.lk";
 
+  const userPicture =
+    user?.picture ||
+    user?.profile_picture ||
+    user?.avatar ||
+    user?.avatar_url ||
+    user?.profile_image ||
+    user?.photo_url ||
+    "";
+
   return (
     <>
       <header className="w-full bg-white border-b border-[#C3C6D7] px-4 sm:px-6 h-16 md:h-[70px] flex items-center justify-between sticky top-0 z-20 shadow-xs">
@@ -167,8 +227,8 @@ const Navbar_2 = () => {
           </nav>
         </div>
 
-        {/* Desktop User Section */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Desktop User Section - Only visible on desktop >= 1350px */}
+        <div className="hidden min-[1350px]:flex items-center gap-3">
           <Link
             to="/progress"
             className="flex items-center gap-1.5 bg-[#FFB25A]/[0.16] text-[#B05E12] px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#FFB25A]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
@@ -195,7 +255,7 @@ const Navbar_2 = () => {
           >
             <Avatar
               name={userName}
-              picture={user?.picture}
+              picture={userPicture}
               size="w-8 h-8"
               textSize="text-xs"
               bg="bg-brand-ink"
@@ -216,29 +276,48 @@ const Navbar_2 = () => {
           </button>
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-xl md:hidden transition-colors cursor-pointer"
-          aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-        >
-          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        {/* Right Section for screens < 1350px (Profile Link + Drawer Hamburger) */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-[1350px]:hidden">
+          <Link
+            to="/profile"
+            className="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1 hover:bg-blue-100 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+          >
+            <Avatar
+              name={userName}
+              picture={userPicture}
+              size="w-8 h-8"
+              textSize="text-xs"
+              bg="bg-brand-ink"
+            />
+            <span className="hidden sm:inline text-sm font-semibold text-brand-ink max-w-[120px] truncate">
+              {userName}
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-xl transition-colors cursor-pointer"
+            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      
       </header>
 
-      {/* Mobile Backdrop Overlay */}
+      {/* Backdrop Overlay for screens < 1350px */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 min-[1350px]:hidden transition-opacity duration-300"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Mobile Drawer Menu */}
+      {/* Side Drawer Navigation for screens < 1350px */}
       <aside
-        className={`fixed top-0 right-0 bottom-0 w-[290px] sm:w-[320px] bg-white z-50 md:hidden shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 right-0 bottom-0 w-[290px] sm:w-[320px] bg-white z-50 min-[1350px]:hidden shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${
           isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -255,9 +334,9 @@ const Navbar_2 = () => {
           </button>
         </div>
 
-        {/* Drawer Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-5">
-          {/* User Profile Card */}
+        {/* Drawer Scrollable Content: 5 items (Profile, Island Rank, Streak, Notifications, Logout) + Mobile nav */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* 1. Profile Icon & Details */}
           <Link
             to="/profile"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -265,7 +344,7 @@ const Navbar_2 = () => {
           >
             <Avatar
               name={userName}
-              picture={user?.picture}
+              picture={userPicture}
               size="w-10 h-10"
               textSize="text-sm"
               bg="bg-brand-ink"
@@ -277,7 +356,7 @@ const Navbar_2 = () => {
             <ChevronRight size={16} className="text-slate-400" />
           </Link>
 
-          {/* Quick Stats: Rank & Streak */}
+          {/* 2 & 3. Island Rank & Day Streak */}
           <div className="grid grid-cols-2 gap-2">
             <Link
               to="/progress"
@@ -304,8 +383,24 @@ const Navbar_2 = () => {
             </Link>
           </div>
 
-          {/* Primary Navigation List */}
-          <div>
+          {/* 4. Notification Icon / Banner */}
+          <div className="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-100 transition-colors">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center flex-shrink-0">
+                <FaBell className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-brand-ink">Notifications</p>
+                <p className="text-xs text-brand-slate">No new alerts</p>
+              </div>
+            </div>
+            <span className="px-2 py-0.5 text-[10px] font-bold bg-sky-100 text-sky-700 rounded-full">
+              Active
+            </span>
+          </div>
+
+          {/* Main Navigation - ONLY visible on mobile (< 768px) where top bar is hidden */}
+          <div className="md:hidden pt-2 border-t border-slate-100">
             <p className="px-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
               Main Menu
             </p>
@@ -347,41 +442,9 @@ const Navbar_2 = () => {
               })}
             </nav>
           </div>
-
-          {/* Secondary Navigation (Account & Help) */}
-          <div className="pt-2 border-t border-slate-100">
-            <p className="px-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Account & Help
-            </p>
-            <nav className="space-y-1">
-              {drawerSecondaryNav.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.name}
-                    to={item.path}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                        isActive
-                          ? "bg-slate-100 text-brand-ink font-bold"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-brand-ink"
-                      }`
-                    }
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 text-slate-400" />
-                      <span>{item.name}</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300" />
-                  </NavLink>
-                );
-              })}
-            </nav>
-          </div>
         </div>
 
-        {/* Drawer Bottom Actions: Logout */}
+        {/* 5. Logout Button */}
         <div className="p-4 border-t border-slate-200 bg-slate-50/50">
           <button
             type="button"

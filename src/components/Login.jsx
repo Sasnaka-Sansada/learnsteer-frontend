@@ -18,7 +18,7 @@ const Login = () => {
   useEffect(() => {
     api.wakeup();
     if (localStorage.getItem('sasnaka_token')) {
-      navigate('/dash');
+      navigate('/dashboard');
     }
   }, [navigate]);
 
@@ -36,10 +36,20 @@ const Login = () => {
         const token = data.token || data.access_token;
         if (!token) throw new Error('No authentication token received from server');
         localStorage.setItem('sasnaka_token', token);
-        if (data.user) {
-          localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+        if (user) {
+          const resolvedPicture =
+            user.picture ||
+            user.profile_picture ||
+            user.avatar ||
+            user.avatar_url ||
+            user.profile_image ||
+            user.photo_url ||
+            '';
+          localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+          window.dispatchEvent(new Event('sasnaka_user_updated'));
         }
-        navigate('/dash');
+        navigate('/dashboard');
       } catch (err) {
         console.error('Google Login Error:', err);
         setError(err.message || 'Google authentication failed');
@@ -87,10 +97,20 @@ const Login = () => {
       if (!token) throw new Error('No token received from server');
 
       localStorage.setItem('sasnaka_token', token);
-      if (data.user) {
-        localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+      const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+      if (user) {
+        const resolvedPicture =
+          user.picture ||
+          user.profile_picture ||
+          user.avatar ||
+          user.avatar_url ||
+          user.profile_image ||
+          user.photo_url ||
+          '';
+        localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+        window.dispatchEvent(new Event('sasnaka_user_updated'));
       }
-      navigate('/dash');
+      navigate('/dashboard');
     } catch (err) {
       console.error('Login Error:', err);
       setError(err.message || 'Invalid email/phone or password');
@@ -116,10 +136,20 @@ const Login = () => {
             const token = data.token || data.access_token;
             if (!token) throw new Error('No authentication token received from server');
             localStorage.setItem('sasnaka_token', token);
-            if (data.user) {
-              localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+            const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+            if (user) {
+              const resolvedPicture =
+                user.picture ||
+                user.profile_picture ||
+                user.avatar ||
+                user.avatar_url ||
+                user.profile_image ||
+                user.photo_url ||
+                '';
+              localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+              window.dispatchEvent(new Event('sasnaka_user_updated'));
             }
-            navigate('/dash');
+            navigate('/dashboard');
           } catch (err) {
             console.error('Google Login Error:', err);
             setError(err.message || 'Google authentication failed');

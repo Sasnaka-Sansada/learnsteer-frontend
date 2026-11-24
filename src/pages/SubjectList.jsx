@@ -187,7 +187,6 @@ export default function SubjectList() {
       )
     : 0;
   return (
-    <SideBarLayout>
       <div className="min-h-[85vh] flex flex-col h-full font-sans">
         <div className=" px-2 py-2 flex flex-1 flex-col gap-6  ">
 
@@ -251,6 +250,5 @@ export default function SubjectList() {
           <MotivationalBanner />
         </div>
       </div>
-    </SideBarLayout>
   );
 }

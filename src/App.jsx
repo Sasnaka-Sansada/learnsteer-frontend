@@ -44,7 +44,7 @@ function App() {
         <>
             <Analytics />
             <SpeedInsights />
-            {!isTakingExam && <FloatingWhatsApp />}
+            {/* {!isTakingExam && <FloatingWhatsApp />} */}
 
             <Routes>
                 {/* Public & Landing Page */}
@@ -66,16 +66,26 @@ function App() {
 
                 {/* Dashboard & Profile */}
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/dash" element={<Dashboard />} />
                 <Route path="/profile" element={<Profile />} />
+                
                 {/* <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} /> */}
                 {/* <Route path="/exam/:examId" element={<ExamInterface />} /> */}
-                <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
-                <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
-                <Route path="/subjectlist" element={<SubjectList />} />
-                <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<LessonView />} />
+
+                {/* Subject and SubjectHub */}
+                 
+                {/* <Route path="/subjecthub/:subjectId" element={<SubjectHub />} /> */}
+                {/* <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} /> */}
+                {/* <Route path="/subjectlist" element={<SubjectList />} /> */}
+                <Route path="/subjectlist" element={<SideBarLayout><ComingSoon/></SideBarLayout>} />
+                {/* <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<LessonView />} /> */}
+                
+                {/* Revision */}
                 {/* <Route path="/revision" element={<RevisionPage />} /> */}
                  <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+
+                {/* Resources  */}
+                 <Route path="/resources" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                
                 {/* <Route path="/pastpapers" element={<PastPaperPage />} /> */}
                 <Route path="/pastpapers" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
 

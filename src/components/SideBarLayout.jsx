@@ -115,23 +115,6 @@ const SideBarLayout = ({ children }) => {
 
           {/* Bottom Section */}
           <div className="px-3 pb-5 mt-auto space-y-3 overflow-x-hidden">
-            {/* Start Daily Quiz Button */}
-            <NavLink
-              to="/mcq-exam"
-              title="Start Daily Quiz"
-              className={`flex items-center justify-center bg-brand-ink hover:-translate-y-0.5 text-white text-sm font-semibold rounded-full shadow-md shadow-blue-500/15 hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300 active:scale-[0.98] ${
-                isCollapsed ? 'h-10 w-10 mx-auto p-0' : 'w-full gap-2 py-2.5 px-3'
-              }`}
-            >
-              <Zap size={16} className="fill-white flex-shrink-0" />
-              <span
-                className={`overflow-hidden transition-all duration-300 whitespace-nowrap ${
-                  isCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[150px] opacity-100'
-                }`}
-              >
-                Start Daily Quiz
-              </span>
-            </NavLink>
 
             <div className="h-px bg-slate-100" />
 
