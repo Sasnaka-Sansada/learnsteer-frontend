@@ -196,12 +196,14 @@ const DashboardHeaderCard = ({ user }) => {
                       : "opacity-0 scale-90 translate-y-3 pointer-events-none"
                   }`}
                 >
-                  <LottiePlayer
-                    animationData={anim.data}
-                    className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
-                    loop={true}
-                    autoplay={true}
-                  />
+                  {isActive && (
+                    <LottiePlayer
+                      animationData={anim.data}
+                      className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+                      loop={true}
+                      autoplay={true}
+                    />
+                  )}
                 </div>
               );
             })}
@@ -501,7 +503,7 @@ const WeeklyLeaderboard = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
@@ -592,7 +594,7 @@ const UpcomingDeadlines = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">

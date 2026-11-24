@@ -2,20 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Optional: Set a global base font size or color */
-body {
-    @apply bg-slate-50 text-slate-900;
+/* Base optimization for smooth rendering and font clarity */
+html {
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  @apply bg-slate-50 text-slate-900;
+  overscroll-behavior-y: none;
+}
+
+/* Hardware accelerated gentle float animation */
 @keyframes float-gentle {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translate3d(0, 0px, 0);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translate3d(0, -8px, 0);
   }
 }
 
 .animate-float-gentle {
   animation: float-gentle 4.5s ease-in-out infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Off-screen rendering containment for long lists & cards on low-end devices */
+.content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 450px;
+}
+
+/* Disable expensive continuous animations when reduced-motion is requested or power saving */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

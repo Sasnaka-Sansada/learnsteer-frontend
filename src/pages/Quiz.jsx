@@ -578,7 +578,7 @@ export default function Quiz() {
                                 <div
                                     key={quiz.id}
                                     style={{ borderTopColor: currentSubject.color }}
-                                    className="module-card group bg-white rounded-2xl sm:rounded-[26px] p-6 border border-[#C3C6D7] hover:border-sky-2 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out flex flex-col justify-between border-t-4"
+                                    className="module-card group bg-white rounded-2xl sm:rounded-[26px] p-6 border border-[#C3C6D7] hover:border-sky-2 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300 ease-out flex flex-col justify-between border-t-4 content-auto"
                                 >
                                     <div>
                                         {/* Badges */}
@@ -719,12 +719,14 @@ export default function Quiz() {
                                                 : "opacity-0 scale-90 translate-y-3 pointer-events-none"
                                         }`}
                                     >
-                                        <LottiePlayer
-                                            animationData={anim.data}
-                                            className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
-                                            loop={true}
-                                            autoplay={true}
-                                        />
+                                        {isActive && (
+                                            <LottiePlayer
+                                                animationData={anim.data}
+                                                className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
+                                                loop={true}
+                                                autoplay={true}
+                                            />
+                                        )}
                                     </div>
                                 );
                             })}

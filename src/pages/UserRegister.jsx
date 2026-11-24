@@ -11,7 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import studentsImg from '../assets/images/students-register.png';
+import studentsImg from '../assets/images/students-register.webp';
 import Footer_2 from '../components/Footer_2';
 import { api } from '../services/api';
 
@@ -176,6 +176,8 @@ const UserRegister = () => {
               <img
                 src={studentsImg}
                 alt="Students collaborating together"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-44 sm:h-56 object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/90 via-brand-ink/40 to-transparent" />

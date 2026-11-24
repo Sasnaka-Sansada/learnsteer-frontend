@@ -19,7 +19,7 @@ import {
   Check,
   CalendarDays
 } from "lucide-react";
-import strategyBanner from "../assets/images/exam-strategy-banner.png";
+import strategyBanner from "../assets/images/exam-strategy-banner.webp";
 
 // Mock data for exams
 const mockExamsData = [
@@ -444,6 +444,8 @@ const MockExamSchedullingPage = () => {
               <img
                 src={strategyBanner}
                 alt="Strategy study"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover opacity-45 group-hover:scale-105 transition-transform duration-700"
               />
             </div>
