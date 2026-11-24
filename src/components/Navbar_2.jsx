@@ -442,6 +442,38 @@ const Navbar_2 = () => {
               })}
             </nav>
           </div>
+
+          {/* Secondary Navigation (Account & Help) */}
+          <div className="pt-2 border-t border-slate-100">
+            <p className="px-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              Account & Help
+            </p>
+            <nav className="space-y-1">
+              {drawerSecondaryNav.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.name}
+                    to={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                        isActive
+                          ? "bg-slate-100 text-brand-ink font-bold"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-brand-ink"
+                      }`
+                    }
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4 text-slate-400" />
+                      <span>{item.name}</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300" />
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
         </div>
 
         {/* 5. Logout Button */}
