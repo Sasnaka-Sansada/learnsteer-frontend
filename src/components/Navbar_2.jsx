@@ -143,7 +143,7 @@ const Navbar_2 = () => {
 
   return (
     <>
-      <header className="w-full bg-white border-b border-[#C3C6D7] px-4 sm:px-6 h-16 md:h-[70px] flex items-center justify-between sticky top-0 z-20 shadow-xs">
+      <header className="w-full bg-white border-b border-[#C3C6D7] px-4 sm:px-6 h-16 md:h-[70px] flex items-center justify-between sticky top-0 z-50 shadow-xs">
         <div className="flex items-center gap-6 lg:gap-8 min-w-0">
           <div className="logo flex flex-shrink-0">
             <BrandCard path="/dashboard" />

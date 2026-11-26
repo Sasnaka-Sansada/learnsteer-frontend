@@ -182,8 +182,8 @@ export const api = {
     },
 
     // 2. GET QUIZZES (Dashboard)
-    getQuizzes: async (page = 1, limit = 10) => {
-        const response = await fetch(`${BASE_URL}/quizzes?page=${page}&limit=${limit}`, {
+    getQuizzes: async () => {
+        const response = await fetch(`${BASE_URL}/quizzes`, {
             method: 'GET',
             headers: getHeaders(),
         });
@@ -240,8 +240,8 @@ export const api = {
     },
 
     // 8. Get lessonById for lessonView Page
-    lessonView: async(id) => {
-        const response = await fetch(`${BASE_URL}/lessons/${id}`,{
+    lessonView: async (id) => {
+        const response = await fetch(`${BASE_URL}/lessons/${id}`, {
             method: 'GET',
             headers: getHeaders(),
         })

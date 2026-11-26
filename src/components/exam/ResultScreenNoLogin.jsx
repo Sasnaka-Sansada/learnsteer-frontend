@@ -1,0 +1,379 @@
+import {
+  CheckCircle, ArrowRight, Lock, Sparkles, Lightbulb, FileText,
+  Users, TrendingUp, Trophy, Target, Check, X, GraduationCap, UserPlus,
+} from "lucide-react";
+import Sticker from "../../../public/StickerAnime.webp";
+import CircularProgress from "../CircularProgress";
+import { btnBase, btn, insetBox, pillBadge } from "../../styles/examTokens";
+import BrandCard from "../BrandCard";
+
+// ─── Shared: dashboard-style section card with icon header ────────────────────
+const SectionCard = ({ icon: Icon, title, subtitle, children }) => (
+  <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-7 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 text-left">
+    <div className="flex items-center gap-2.5 mb-5 sm:mb-6">
+      <div className="w-9 h-9 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">
+        <Icon size={18} />
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-[17px] sm:text-[20px] font-extrabold text-brand-ink tracking-tight leading-tight">{title}</h3>
+        {subtitle && <p className="text-[11.5px] sm:text-xs font-semibold text-brand-slate">{subtitle}</p>}
+      </div>
+    </div>
+    {children}
+  </div>
+);
+
+// ─── 1. Hero text (sits on the dark header card) ──────────────────────────────
+const ResultHero = ({ examTitle = "2026 G.C.E. A/L Biology - MCQ" }) => (
+  <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+    <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full pl-2 pr-3.5 sm:pr-4 py-1.5 mb-3 sm:mb-4 border border-white/10 max-w-full">
+      <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
+        <CheckCircle size={11} className="text-white" strokeWidth={3} />
+      </div>
+      <span className="text-[11px] sm:text-xs font-semibold text-white truncate">Submitted · Answers saved</span>
+    </div>
+
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-white mb-3 sm:mb-3.5 shadow-xs max-w-full"
+      style={{ backgroundColor: "#1E78C8" }}
+    >
+      <GraduationCap size={12} className="flex-shrink-0" />
+      <span className="truncate">{examTitle}</span>
+    </span>
+
+    <h1 className="font-heading font-extrabold mb-2.5 sm:mb-3 text-white tracking-tight leading-[1.12] text-2xl sm:text-3xl lg:text-[40px]">
+      Test complete!
+      <br />
+      <span className="text-sky-1 ">Here&apos;s how you did</span>
+    </h1>
+    <p className="text-xs sm:text-[14px] md:text-[15px] font-medium leading-[1.6] text-white/80 max-w-[520px]">
+      Your answers are saved. Review your score below and see what you can unlock next.
+    </p>
+  </div>
+);
+
+// ─── 2. Score ─────────────────────────────────────────────────────────────────
+const scoreTier = (pct) => {
+  if (pct >= 80) return { label: "Outstanding", color: "text-emerald-700 bg-emerald-50 border-emerald-100" };
+  if (pct >= 60) return { label: "Solid work", color: "text-sky-2 bg-sky-2/10 border-sky-2/20" };
+  if (pct >= 40) return { label: "Good start", color: "text-[#B05E12] bg-[#FFB25A]/20 border-[#B05E12]/20" };
+  return { label: "Room to grow", color: "text-[#D9492F] bg-[#D9492F]/10 border-[#D9492F]/20" };
+};
+
+const ScoreSummary = ({ correctCount, answeredCount, totalQuestions }) => {
+  const pct = Math.round((correctCount / totalQuestions) * 100);
+  const tier = scoreTier(pct);
+  return (
+    <div className={`${insetBox} p-3.5 sm:p-4 w-full flex items-center justify-between gap-3`}>
+      <div className="text-left min-w-0">
+        <span className={`${pillBadge} ${tier.color} mb-2`}>{tier.label}</span>
+        <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">{correctCount} correct</p>
+        <p className="text-[11.5px] sm:text-[12px] font-bold text-brand-slate mt-1">
+          Answered {answeredCount} / {totalQuestions}
+        </p>
+      </div>
+      <CircularProgress pct={pct} color="#10B981" size={72} />
+    </div>
+  );
+};
+
+// ─── 3. Unlock banner (dark sidebar card) ─────────────────────────────────────
+const UnlockBanner = ({ wrongCount, totalQuestions }) => (
+  <div className="relative overflow-hidden rounded-2xl sm:rounded-[26px] bg-brand-ink text-white shadow-pill-lg hover:shadow-pill-lg transition-all duration-300 p-5 sm:p-6 text-left">
+    <div className="absolute -top-16 -right-16 w-52 h-52 bg-gradient-to-br from-sky-2/25 via-sky-1/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+    <div className="absolute -bottom-12 -left-12 w-44 h-44 bg-brand-navy/60 rounded-full blur-2xl pointer-events-none" />
+    <div className="relative z-10">
+      <div className="flex items-center gap-2 mb-3">
+        <div className="w-8 h-8 rounded-xl bg-white/10 text-sky-1 flex items-center justify-center flex-shrink-0">
+          <Lock size={16} />
+        </div>
+        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-white/80">Free account</span>
+      </div>
+      <h3 className="font-heading font-extrabold text-[19px] sm:text-[22px] tracking-tight leading-tight mb-2">
+        {wrongCount > 0
+          ? `You missed ${wrongCount} question${wrongCount > 1 ? "s" : ""}. Find out why.`
+          : "Perfect run. Keep the momentum going."}
+      </h3>
+      <p className="text-xs sm:text-[13px] font-medium text-white/80 leading-relaxed">
+        Create a free account to unlock explanations for every answer, the full past paper library, and a community of A/L students.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/10 rounded-full px-3 py-1.5 text-[11.5px] font-bold">
+          <Lock className="w-3.5 h-3.5 text-sky-1" />
+          {totalQuestions} explanations waiting
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-sky-1">
+          <Sparkles className="w-3.5 h-3.5" />
+          Under a minute. No tuition fees.
+        </span>
+      </div>
+    </div>
+  </div>
+);
+
+// ─── 4. Locked explanation preview ────────────────────────────────────────────
+const LockedExplanationPreview = ({
+  question = "Which organelle is responsible for cellular respiration and ATP generation?",
+  onRegister,
+}) => (
+  <SectionCard icon={Lightbulb} title="Sneak peek: explanations" subtitle="See what you unlock after signing up">
+    <div className="relative bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl sm:rounded-[20px] overflow-hidden">
+      <div className="p-3.5 sm:p-5">
+        <p className="text-[13.5px] font-bold text-brand-ink mb-3">{question}</p>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 select-none" aria-hidden="true">
+          <div className="flex items-center gap-2 mb-2 text-amber-600">
+            <Lightbulb className="w-4 h-4" />
+            <span className="text-xs font-extrabold uppercase tracking-wider">Explanation</span>
+          </div>
+          <p className="text-[13px] font-medium text-brand-slate leading-relaxed blur-[5px]">
+            The mitochondrion carries out aerobic respiration, using oxygen to turn glucose into ATP across its inner membrane.
+            The other organelles listed are involved in different processes.
+          </p>
+        </div>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 top-[44%] bg-gradient-to-t from-[#F8FAFC] via-[#F8FAFC]/90 to-transparent flex flex-col items-center justify-end pb-4 gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-slate">
+          <Lock className="w-3.5 h-3.5" />
+          Locked for guests
+        </span>
+        <button onClick={onRegister} className={`${btnBase} ${btn.primary} px-5 py-2.5`}>
+          <span>Register to unlock</span>
+          <ArrowRight size={14} />
+        </button>
+      </div>
+    </div>
+  </SectionCard>
+);
+
+// ─── 5. Benefit card ──────────────────────────────────────────────────────────
+const BenefitCard = ({ icon: Icon, title, description, color = "#1E78C8" }) => (
+  <div className="group p-3.5 sm:p-4 rounded-xl sm:rounded-[20px] border border-[#E2E8F0] hover:border-sky-2/50 bg-[#F8FAFC] hover:bg-white hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 text-left">
+    <div className="flex items-start justify-between mb-3">
+      <div
+        className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] flex items-center justify-center group-hover:scale-105 transition-transform"
+        style={{ backgroundColor: `${color}20` }}
+      >
+        <Icon size={20} style={{ color }} />
+      </div>
+      <Lock className="w-3.5 h-3.5 text-brand-slate/60" />
+    </div>
+    <h4 className="text-[14.5px] sm:text-[15px] font-extrabold text-brand-ink tracking-tight leading-tight mb-1">{title}</h4>
+    <p className="text-[12px] sm:text-[12.5px] font-medium text-brand-slate leading-relaxed">{description}</p>
+  </div>
+);
+
+// ─── 6. Benefits grid ─────────────────────────────────────────────────────────
+const BENEFITS = [
+  { icon: Lightbulb,  color: "#F59E0B", title: "Answer explanations",     description: "Understand why each option is right or wrong, question by question." },
+  { icon: FileText,   color: "#1E78C8", title: "Full past paper library", description: "Practice every year's MCQ and essay papers, not just this one." },
+  { icon: Users,      color: "#8B5CF6", title: "Peer circles",            description: "Connect with other A/L students, share notes and study together." },
+  { icon: Target,     color: "#10B981", title: "Z-score estimate",        description: "See where your marks could place you island-wide." },
+  { icon: TrendingUp, color: "#FF6F47", title: "Progress tracking",       description: "Track weak topics and improvement across every attempt." },
+  { icon: Trophy,     color: "#EAB308", title: "Weekly leaderboard",      description: "Earn XP, keep your streak and climb the weekly rankings." },
+];
+
+const BenefitsGrid = () => (
+  <SectionCard icon={Sparkles} title="What you unlock for free" subtitle="Everything included, no tuition fees">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      {BENEFITS.map((b) => (
+        <BenefitCard key={b.title} {...b} />
+      ))}
+    </div>
+  </SectionCard>
+);
+
+// ─── 7. Guest vs member table ─────────────────────────────────────────────────
+const COMPARE_ROWS = [
+  { label: "Your score",              guest: true,  member: true },
+  { label: "Answer explanations",     guest: false, member: true },
+  { label: "Full past paper library", guest: false, member: true },
+  { label: "Progress tracking",       guest: false, member: true },
+  { label: "Peer circles",            guest: false, member: true },
+  { label: "Z-score estimate",        guest: false, member: true },
+  { label: "Weekly leaderboard",      guest: false, member: true },
+];
+
+const CompareCell = ({ on }) =>
+  on ? (
+    <span className="inline-flex w-6 h-6 rounded-full bg-emerald-500 items-center justify-center">
+      <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+    </span>
+  ) : (
+    <span className="inline-flex w-6 h-6 rounded-full bg-[#EEF1F5] items-center justify-center">
+      <X className="w-3.5 h-3.5 text-brand-slate/60" strokeWidth={3} />
+    </span>
+  );
+
+const GuestVsMemberTable = () => (
+  <SectionCard icon={Check} title="Guest vs free member" subtitle="What changes when you create an account">
+    <div className="border border-[#E2E8F0] rounded-xl sm:rounded-2xl overflow-hidden">
+      <div className="grid grid-cols-[1fr_56px_56px] sm:grid-cols-[1fr_72px_72px] bg-[#F8FAFC] border-b border-[#E2E8F0] px-3.5 py-2.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-brand-slate">
+        <span>Feature</span>
+        <span className="text-center">Guest</span>
+        <span className="text-center text-sky-2">Member</span>
+      </div>
+      {COMPARE_ROWS.map((r, i) => (
+        <div
+          key={r.label}
+          className={`grid grid-cols-[1fr_56px_56px] sm:grid-cols-[1fr_72px_72px] items-center px-3.5 py-3 ${i % 2 ? "bg-[#F8FAFC]/60" : ""}`}
+        >
+          <span className="text-[12.5px] sm:text-[13px] font-bold text-brand-ink">{r.label}</span>
+          <span className="text-center"><CompareCell on={r.guest} /></span>
+          <span className="text-center"><CompareCell on={r.member} /></span>
+        </div>
+      ))}
+    </div>
+  </SectionCard>
+);
+
+// ─── 8. How it works ──────────────────────────────────────────────────────────
+const STEPS = [
+  { icon: UserPlus,  title: "Sign up free",        text: "Create your account in under a minute." },
+  { icon: Lightbulb, title: "Learn from mistakes", text: "Unlock explanations and every past paper." },
+  { icon: Users,     title: "Rise with peers",     text: "Join peer circles and climb the leaderboard." },
+];
+
+const HowItWorks = () => (
+  <SectionCard icon={Target} title="Three steps to your best score" subtitle="From sign-up to better marks">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      {STEPS.map(({ icon: Icon, title, text }, i) => (
+        <div
+          key={title}
+          className="group p-3.5 sm:p-4 rounded-xl sm:rounded-[20px] border border-[#E2E8F0] hover:border-sky-2/50 bg-[#F8FAFC] hover:bg-white hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 flex sm:flex-col gap-3 items-start"
+        >
+          <div className="relative shrink-0">
+            <div className="w-11 h-11 rounded-[14px] bg-sky-2/10 text-sky-2 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Icon size={20} />
+            </div>
+            <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-brand-ink text-white text-[10.5px] font-extrabold flex items-center justify-center">
+              {i + 1}
+            </span>
+          </div>
+          <div>
+            <h4 className="text-[14.5px] sm:text-[15px] font-extrabold text-brand-ink tracking-tight leading-tight mb-1">{title}</h4>
+            <p className="text-[12px] sm:text-[12.5px] font-medium text-brand-slate leading-relaxed">{text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </SectionCard>
+);
+
+// ─── 9. Register CTA ──────────────────────────────────────────────────────────
+const RegisterCTA = ({ onRegister, onLogin, onSkip }) => (
+  <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 p-4.5 sm:p-6 w-full flex flex-col items-center gap-2.5">
+    <h3 className="font-heading font-extrabold text-[18px] sm:text-[20px] text-brand-ink tracking-tight text-center leading-tight">
+      Ready to turn this score into a better one?
+    </h3>
+    <p className="text-[12.5px] sm:text-[13px] font-medium text-brand-slate text-center mb-1">
+      Free account. No credit card. No tuition fees.
+    </p>
+    <button onClick={onRegister} className={`${btnBase} ${btn.primary} w-full py-3.5 px-5`}>
+      <span>Unlock my explanations, free</span>
+      <ArrowRight size={14} />
+    </button>
+    <button onClick={onLogin} className={`${btnBase} ${btn.neutral} w-full py-3.5 px-5`}>
+      I already have an account
+    </button>
+    <button
+      onClick={onSkip}
+      className="text-[12px] font-bold text-brand-slate hover:text-sky-2 transition-colors mt-1 cursor-pointer"
+    >
+      Maybe later
+    </button>
+  </div>
+);
+
+// ─── Mobile sticky register bar ───────────────────────────────────────────────
+const MobileRegisterBar = ({ onRegister }) => (
+  <div className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-white/90 backdrop-blur-md border-t border-[#C3C6D7] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <button onClick={onRegister} className={`${btnBase} ${btn.primary} w-full py-3.5 px-5`}>
+      <span>Unlock my explanations, free</span>
+      <ArrowRight size={14} />
+    </button>
+  </div>
+);
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
+export default function ResultScreenNoLogin({
+  correctCount, answeredCount, totalQuestions, navigate,
+  isLoggedIn = false,
+}) {
+  const wrongCount = totalQuestions - correctCount;
+  const goRegister = () => navigate("/register");
+  const goLogin = () => navigate("/login");
+
+  return (
+    <div className="fixed inset-0 bg-page z-50 overflow-y-auto selection:bg-sky-1/25 selection:text-sky-deep">
+      <div className="max-w-2xl lg:max-w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 lg:pt-10 pb-28 md:pb-10 flex flex-col gap-5 sm:gap-6 lg:gap-8 anim-pop">
+        {/* Brand */}
+        <BrandCard />
+
+        {/* Header card */}
+        <div className="header-card w-full p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[26px] bg-brand-ink relative overflow-hidden shadow-pill-lg text-white">
+          <div className="absolute -top-24 -right-24 w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-br from-sky-2/20 via-sky-1/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 w-64 sm:w-80 h-64 sm:h-80 bg-brand-navy/60 rounded-full blur-2xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
+            <div className="flex-1 min-w-0">
+              <ResultHero />
+
+              {isLoggedIn && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 mt-5 sm:mt-7">
+                  <button
+                    onClick={() => navigate("/exam-results")}
+                    className="inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                  >
+                    <span>Review results</span>
+                    <ArrowRight size={15} />
+                  </button>
+                  <button
+                    onClick={() => navigate("/pastpapers")}
+                    className="inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                  >
+                    Back to past papers
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="w-full lg:w-[360px] shrink-0 flex flex-col items-center gap-3">
+              <img
+                src={Sticker}
+                alt=""
+                className="w-24 sm:w-28 lg:w-32 object-contain animate-float-gentle filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+              />
+              <div className="w-full bg-white rounded-2xl sm:rounded-[22px] p-2 shadow-pill-lg">
+                <ScoreSummary correctCount={correctCount} answeredCount={answeredCount} totalQuestions={totalQuestions} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Guest upsell: main column + sticky sidebar (mirrors dashboard layout) */}
+        {!isLoggedIn && (
+          <div className="flex flex-col gap-5 sm:gap-6 xl:grid xl:grid-cols-[1fr_360px] xl:grid-rows-[auto_1fr] xl:items-start">
+            <div className="xl:col-start-2 xl:row-start-1 min-w-0">
+              <UnlockBanner wrongCount={wrongCount} totalQuestions={totalQuestions} />
+            </div>
+
+            <div className="flex flex-col gap-5 sm:gap-6 min-w-0 xl:col-start-1 xl:row-start-1 xl:row-span-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-start">
+                <LockedExplanationPreview onRegister={goRegister} />
+                <GuestVsMemberTable />
+              </div>
+              <HowItWorks />
+              <BenefitsGrid />
+            </div>
+
+            <div className="min-w-0 xl:col-start-2 xl:row-start-2 xl:sticky xl:top-6">
+              <RegisterCTA onRegister={goRegister} onLogin={goLogin} onSkip={() => navigate("/")} />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {!isLoggedIn && <MobileRegisterBar onRegister={goRegister} />}
+    </div>
+  );
+}
