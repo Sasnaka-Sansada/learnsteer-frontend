@@ -23,15 +23,12 @@ import {
 } from "lucide-react";
 import SideBarLayout from "../components/SideBarLayout";
 import LottiePlayer from "../components/LottiePlayer";
-import readingAnimation from "../assets/lottie/reading.json";
-import gamingAnimation from "../assets/lottie/gaming.json";
-import sunGlazAnimation from "../assets/lottie/sun_glaz.json";
 
-// ─── Header Card Animated Lotties ─────────────────────────────────────────────
+// ─── Header Card Animated Lotties (Lazy Loaded) ─────────────────────────────
 const HEADER_ANIMATIONS = [
-  { id: "reading", data: readingAnimation, title: "Deep Focus Reading", badge: "Study Mode" },
-  { id: "gaming", data: gamingAnimation, title: "Interactive Gaming & Quizzes", badge: "Play & Practice" },
-  { id: "sunglaz", data: sunGlazAnimation, title: "Exam Mastery & Vision", badge: "Smart Focus" },
+  { id: "reading", loader: () => import("../assets/lottie/reading.json"), title: "Deep Focus Reading", badge: "Study Mode" },
+  { id: "gaming", loader: () => import("../assets/lottie/gaming.json"), title: "Interactive Gaming & Quizzes", badge: "Play & Practice" },
+  { id: "sunglaz", loader: () => import("../assets/lottie/sun_glaz.json"), title: "Exam Mastery & Vision", badge: "Smart Focus" },
 ];
 
 // ─── Circular Progress ────────────────────────────────────────────────────────
@@ -107,6 +104,17 @@ const DashboardHeaderCard = ({ user }) => {
 
   const [activeAnimIndex, setActiveAnimIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [animData, setAnimData] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    HEADER_ANIMATIONS[activeAnimIndex].loader().then((mod) => {
+      if (isMounted) setAnimData(mod.default);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [activeAnimIndex]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -196,9 +204,9 @@ const DashboardHeaderCard = ({ user }) => {
                       : "opacity-0 scale-90 translate-y-3 pointer-events-none"
                   }`}
                 >
-                  {isActive && (
+                  {isActive && animData && (
                     <LottiePlayer
-                      animationData={anim.data}
+                      animationData={animData}
                       className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
                       loop={true}
                       autoplay={true}
@@ -242,7 +250,7 @@ const DashboardHeaderCard = ({ user }) => {
 const SyllabusCard = () => (
   <div
     style={{ borderTopColor: "#10B981" }}
-    className="module-card rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
+    className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
   >
     <div>
       <div className="flex items-start justify-between mb-3.5 sm:mb-4">
@@ -286,7 +294,7 @@ const SyllabusCard = () => (
 const MockExamCard = () => (
   <div
     style={{ borderTopColor: "#8B5CF6" }}
-    className="module-card rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
+    className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
   >
     <div>
       <div className="flex items-start justify-between mb-3.5 sm:mb-4">
@@ -333,7 +341,7 @@ const MockExamCard = () => (
 const StudyTargetCard = () => (
   <div
     style={{ borderTopColor: "#FF6F47" }}
-    className="module-card rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
+    className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
   >
     <div>
       <div className="flex items-start justify-between mb-3.5 sm:mb-4">
@@ -408,7 +416,7 @@ const SubjectProgressCard = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-7 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-5 sm:p-7 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300">
       <div className="flex items-center justify-between mb-5 sm:mb-6 flex-wrap gap-2.5">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">
@@ -503,7 +511,7 @@ const WeeklyLeaderboard = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
@@ -559,7 +567,7 @@ const WeeklyLeaderboard = () => {
 
 // ─── Smart Revision Card ──────────────────────────────────────────────────────
 const SmartRevision = () => (
-  <div className="bg-brand-ink text-white rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm relative overflow-hidden group hover:shadow-pill-lg transition-all duration-300">
+  <div className="bg-brand-ink text-white rounded-2xl sm:rounded-[26px] p-5 sm:p-6 shadow-pill-sm relative overflow-hidden group hover:shadow-pill-lg transition-all duration-300">
     <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-emerald-500/20 to-transparent rounded-full blur-2xl pointer-events-none" />
 
     <div className="relative z-10">
@@ -594,7 +602,7 @@ const UpcomingDeadlines = () => {
   ];
 
   return (
-    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-4.5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
+    <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-sky-2/10 text-sky-2 flex items-center justify-center flex-shrink-0">
@@ -617,7 +625,7 @@ const UpcomingDeadlines = () => {
           <Link
             key={day}
             to="/mock-exams"
-            className="flex gap-2.5 sm:gap-3 items-center hover:bg-[#F8FAFC] p-2.5 rounded-xl sm:rounded-[16px] border border-[#E2E8F0] hover:border-sky-2/40 hover:translate-x-0.5 transition-all duration-200 block group"
+            className="flex gap-2.5 sm:gap-3 items-center hover:bg-[#F8FAFC] p-2.5 rounded-xl sm:rounded-[16px] border border-[#E2E8F0] hover:border-sky-2/40 hover:translate-x-0.5 transition-all duration-200 group"
           >
             <div className="flex-shrink-0 text-center bg-[#EEF2F6] border border-[#E2E8F0] rounded-[13px] px-2.5 sm:px-3 py-1.5 min-w-[46px] sm:min-w-[50px] group-hover:border-sky-2 transition-colors">
               <p className="text-[9px] sm:text-[9.5px] text-brand-slate font-extrabold tracking-wider">
@@ -751,14 +759,14 @@ export default function Dashboard() {
               </div>
 
               {/* Subject Progress Section */}
-              <SubjectProgressCard />
+              {/* <SubjectProgressCard /> */}
             </div>
 
             {/* Right Sidebar */}
             <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
               <WeeklyLeaderboard />
-              <SmartRevision />
-              <UpcomingDeadlines />
+              {/* <SmartRevision /> */}
+              {/* <UpcomingDeadlines /> */}
             </div>
           </div>
 

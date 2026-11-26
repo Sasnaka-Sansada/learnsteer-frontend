@@ -13,6 +13,7 @@ dist
 dist-ssr
 *.local
 .md
+test.app.txt
 
 # Editor directories and files
 .vscode/*

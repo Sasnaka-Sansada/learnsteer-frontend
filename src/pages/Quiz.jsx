@@ -2,15 +2,12 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import { api } from "../services/api";
 import LottiePlayer from "../components/LottiePlayer";
-import gamingAnimation from "../assets/lottie/gaming.json";
-import readingAnimation from "../assets/lottie/reading.json";
-import sunGlazAnimation from "../assets/lottie/sun_glaz.json";
 
-// ─── Quiz Arena Hero Animated Lotties ─────────────────────────────────────────
+// ─── Quiz Arena Hero Animated Lotties (Lazy Loaded) ─────────────────────────
 const QUIZ_HERO_ANIMATIONS = [
-    { id: "gaming", data: gamingAnimation, title: "Interactive MCQ Arena", badge: "Live Quizzes" },
-    { id: "reading", data: readingAnimation, title: "Comprehensive Paper Study", badge: "Past Papers" },
-    { id: "sunglaz", data: sunGlazAnimation, title: "Exam Mastery & Vision", badge: "Speed Recall" },
+    { id: "gaming", loader: () => import("../assets/lottie/gaming.json"), title: "Interactive MCQ Arena", badge: "Live Quizzes" },
+    { id: "reading", loader: () => import("../assets/lottie/reading.json"), title: "Comprehensive Paper Study", badge: "Past Papers" },
+    { id: "sunglaz", loader: () => import("../assets/lottie/sun_glaz.json"), title: "Exam Mastery & Vision", badge: "Speed Recall" },
 ];
 import {
     ChevronRight,
@@ -224,6 +221,17 @@ export default function Quiz() {
     // Animated Lottie Carousel State
     const [activeAnimIndex, setActiveAnimIndex] = useState(0);
     const [isAnimPaused, setIsAnimPaused] = useState(false);
+    const [quizAnimData, setQuizAnimData] = useState(null);
+
+    useEffect(() => {
+        let isMounted = true;
+        QUIZ_HERO_ANIMATIONS[activeAnimIndex].loader().then((mod) => {
+            if (isMounted) setQuizAnimData(mod.default);
+        });
+        return () => {
+            isMounted = false;
+        };
+    }, [activeAnimIndex]);
 
     useEffect(() => {
         if (isAnimPaused) return;
@@ -719,9 +727,9 @@ export default function Quiz() {
                                                 : "opacity-0 scale-90 translate-y-3 pointer-events-none"
                                         }`}
                                     >
-                                        {isActive && (
+                                        {isActive && quizAnimData && (
                                             <LottiePlayer
-                                                animationData={anim.data}
+                                                animationData={quizAnimData}
                                                 className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
                                                 loop={true}
                                                 autoplay={true}
@@ -853,7 +861,7 @@ export default function Quiz() {
                                         </div>
 
                                         {/* Subject Title */}
-                                        <h3 className="font-heading font-extrabold text-[20px] sm:text-[22px] text-brand-ink transition-colors duration-200 tracking-tight leading-snug mb-2 group-hover:translate-x-1 transition-transform duration-200">
+                                        <h3 className="font-heading font-extrabold text-[20px] sm:text-[22px] text-brand-ink tracking-tight leading-snug mb-2 group-hover:translate-x-1 transition-all duration-200">
                                             {subject.name}
                                         </h3>
                                         <p className="text-xs sm:text-[13px] text-brand-slate font-medium leading-relaxed mb-4 line-clamp-2">

@@ -7,11 +7,13 @@ html {
   text-rendering: optimizeSpeed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 body {
   @apply bg-slate-50 text-slate-900;
   overscroll-behavior-y: none;
+  overflow-x: clip;
 }
 
 /* Hardware accelerated gentle float animation */
