@@ -138,7 +138,7 @@ const DashboardHeaderCard = ({ user }) => {
               <Check size={11} className="text-white" strokeWidth={3} />
             </div>
             <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
-              68% Syllabus Covered · On Schedule
+              98% Syllabus Covered · On Schedule
             </span>
           </div>
 
@@ -198,11 +198,10 @@ const DashboardHeaderCard = ({ user }) => {
               return (
                 <div
                   key={anim.id}
-                  className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
-                    isActive
+                  className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${isActive
                       ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
                       : "opacity-0 scale-90 translate-y-3 pointer-events-none"
-                  }`}
+                    }`}
                 >
                   {isActive && animData && (
                     <LottiePlayer
@@ -229,11 +228,10 @@ const DashboardHeaderCard = ({ user }) => {
                     e.stopPropagation();
                     setActiveAnimIndex(idx);
                   }}
-                  className={`transition-all duration-300 rounded-full h-1.5 cursor-pointer ${
-                    isActive
+                  className={`transition-all duration-300 rounded-full h-1.5 cursor-pointer ${isActive
                       ? "w-6 bg-sky-1 shadow-[0_0_10px_rgba(59,169,224,0.7)]"
                       : "w-1.5 bg-white/30 hover:bg-white/70"
-                  }`}
+                    }`}
                   title={`${anim.badge} · ${anim.title}`}
                   aria-label={anim.badge}
                 />
@@ -274,10 +272,10 @@ const SyllabusCard = () => (
 
       <div className="flex items-center justify-between bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3 sm:p-3.5 border border-[#E2E8F0] mb-4 sm:mb-5">
         <div>
-          <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">68%</p>
+          <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">98%</p>
           <p className="text-[11.5px] sm:text-[12px] font-bold text-brand-slate mt-1">Modules Finished</p>
         </div>
-        <CircularProgress pct={68} color="#10B981" size={62} />
+        <CircularProgress pct={98} color="#10B981" size={62} />
       </div>
     </div>
 
@@ -720,7 +718,7 @@ export default function Dashboard() {
       try {
         const cached = localStorage.getItem("sasnaka_user");
         if (cached) setUser(JSON.parse(cached));
-      } catch (e) {}
+      } catch (e) { }
     };
 
     window.addEventListener("storage", syncUser);
