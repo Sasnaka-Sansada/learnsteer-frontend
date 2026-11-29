@@ -124,7 +124,8 @@ const Navbar_2 = () => {
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { name: "Subjects", path: "/subjectlist", icon: BookOpen },
     { name: "Exams", path: "/pastpapers", icon: FileText },
-    { name: "Quiz", path: "/quiz", icon: Sparkles },
+     { name: "Quiz", path: "/mcq-exam", icon: Sparkles },
+    // { name: "Quiz", path: "/quiz", icon: Sparkles },
     { name: "Resources", path: "/revision", icon: Layers },
   ];
 

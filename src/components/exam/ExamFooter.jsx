@@ -1,15 +1,16 @@
-import { ChevronLeft, ChevronRight, CheckCircle, XCircle, LayoutGrid, ArrowRight } from "lucide-react";
+import { ChevronLeft, CheckCircle, XCircle, LayoutGrid, ArrowRight } from "lucide-react";
 import { btnBase, btn } from "../../styles/examTokens";
 
 export function FooterBar({
-  currentQIndex, totalQuestions, hasSelection, disabled,
-  handlePrev, handleNext, handleCheck, openGrid,
+  currentQIndex, totalQuestions, disabled,
+  handlePrev, handleNext, openGrid,
 }) {
   return (
     <footer className="sticky bottom-0 z-30 bg-white/90 backdrop-blur-md border-t border-[#C3C6D7] px-4 md:px-6 py-3 sm:py-4">
       <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 md:gap-3">
         <div className="flex items-center gap-2 md:gap-3">
           <button
+            type="button"
             onClick={handlePrev}
             disabled={currentQIndex === 0 || disabled}
             aria-label="Previous question"
@@ -19,6 +20,7 @@ export function FooterBar({
             <span className="hidden md:inline">Previous</span>
           </button>
           <button
+            type="button"
             onClick={openGrid}
             disabled={disabled}
             aria-label="All questions"
@@ -29,41 +31,29 @@ export function FooterBar({
           </button>
         </div>
 
-        {/* <div className="flex items-center gap-2 md:gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
           <button
+            type="button"
             onClick={handleNext}
-            disabled={currentQIndex === totalQuestions - 1 || disabled}
-            aria-label="Skip to next question"
-            className={`${btnBase} ${btn.neutral} px-4 md:px-5 py-2.5 sm:py-3`}
-          >
-            <span className="hidden md:inline">Skip</span>
-            <ChevronRight className="w-4 h-4" strokeWidth={3} />
-          </button>
-          <button
-            onClick={handleCheck}
-            disabled={!hasSelection || disabled}
+            disabled={disabled}
             className={`${btnBase} ${btn.primary} px-6 md:px-9 py-2.5 sm:py-3`}
           >
-            <span>Check</span>
+            <span>{currentQIndex === totalQuestions - 1 ? "Finish" : "Next"}</span>
             <ArrowRight size={14} />
           </button>
-        </div> */}
-        <div className="flex items-center gap-2 md:gap-3">
-  <button
-    onClick={handleNext}
-    disabled={disabled}
-    className={`${btnBase} ${btn.primary} px-6 md:px-9 py-2.5 sm:py-3`}
-  >
-    <span>{currentQIndex === totalQuestions - 1 ? "Finish" : "Next"}</span>
-    <ArrowRight size={14} />
-  </button>
-</div>
+        </div>
       </div>
     </footer>
   );
 }
 
-export function FeedbackBar({ isCorrect, correctOption, isLast, onContinue }) {
+export function FeedbackBar({ isCorrect, correctOptions = [], explanations = [], isLast, onContinue }) {
+  const answerSummary = correctOptions
+    .map((opt) => (opt.text ? `${opt.label}. ${opt.text}` : opt.label))
+    .join(" / ");
+
+  const correctExplanation = explanations.find((exp) => exp.is_correct)?.text;
+
   return (
     <footer
       role="status"
@@ -85,15 +75,21 @@ export function FeedbackBar({ isCorrect, correctOption, isLast, onContinue }) {
             }`}>
               {isCorrect ? "Nicely done!" : "Not quite"}
             </p>
-            {!isCorrect && (
+            {!isCorrect && answerSummary && (
               <p className="text-[12.5px] md:text-[13.5px] font-semibold text-[#D9492F] leading-snug">
-                Correct answer: {correctOption.id}. {correctOption.text}
+                Correct answer: {answerSummary}
+              </p>
+            )}
+            {correctExplanation && (
+              <p className="text-[12px] font-medium text-brand-ink/80 leading-snug mt-1 line-clamp-2">
+                {correctExplanation}
               </p>
             )}
           </div>
         </div>
 
         <button
+          type="button"
           onClick={onContinue}
           autoFocus
           className={`${btnBase} ${isCorrect ? btn.success : btn.danger} px-6 md:px-9 py-2.5 sm:py-3 shrink-0`}

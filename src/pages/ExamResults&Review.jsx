@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { isAnswerCorrect } from '../utils/examHelpers';
 import {
   TrendingUp,
   Award,
@@ -54,9 +58,82 @@ const mockQuestions = [
 
 export default function ExamResultsAndReview() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [filter, setFilter] = useState('all'); // 'all' | 'correct' | 'incorrect'
 
-  const filteredQuestions = mockQuestions.filter((q) => {
+  const reviewState = location.state;
+  const hasExamState = Boolean(reviewState?.exam?.questions?.length);
+
+  const reviewData = useMemo(() => {
+    if (!hasExamState) {
+      return {
+        questions: mockQuestions,
+        unitPerformance: mockUnitPerformance,
+        scorePct: 88,
+        correctCount: 35,
+        incorrectCount: 5,
+        mcqScoreText: '35/40',
+        mcqPct: 87.5,
+      };
+    }
+
+    const { exam, answers = {}, earnedPoints = 0, totalPoints = 0 } = reviewState;
+    const mappedQuestions = exam.questions.map((q, idx) => {
+      const selectedId = answers[q.id];
+      const questionCorrect = isAnswerCorrect(q, selectedId);
+      return {
+        id: q.id,
+        number: String(q.number ?? idx + 1).padStart(2, '0'),
+        content: q.content,
+        unitName: q.unitName,
+        isCorrect: questionCorrect,
+        options: (q.options || []).map((opt) => ({
+          id: opt.id,
+          label: opt.label,
+          text: opt.text,
+          selected: opt.id === selectedId,
+          correct: Boolean(opt.isCorrect || opt.is_correct),
+        })),
+        explanations: q.explanations || [],
+      };
+    });
+
+    const unitMap = new Map();
+    mappedQuestions.forEach((q) => {
+      const unit = q.unitName || 'General';
+      const entry = unitMap.get(unit) || { total: 0, correct: 0 };
+      entry.total += 1;
+      if (q.isCorrect) entry.correct += 1;
+      unitMap.set(unit, entry);
+    });
+
+    const unitPerformance = Array.from(unitMap.entries()).map(([unitName, stats]) => {
+      const pct = Math.round((stats.correct / stats.total) * 100);
+      const colorClass = pct >= 90 ? 'bg-emerald-500' : pct >= 80 ? 'bg-[#009FDF]' : 'bg-amber-500';
+      return { unitName, percentage: pct, colorClass };
+    });
+
+    const totalCount = mappedQuestions.length;
+    const correctCount = mappedQuestions.filter((q) => q.isCorrect).length;
+    const incorrectCount = totalCount - correctCount;
+    const scorePct = totalPoints > 0
+      ? Math.round((earnedPoints / totalPoints) * 100)
+      : totalCount > 0
+      ? Math.round((correctCount / totalCount) * 100)
+      : 0;
+
+    return {
+      questions: mappedQuestions,
+      unitPerformance,
+      scorePct,
+      correctCount,
+      incorrectCount,
+      mcqScoreText: totalPoints > 0 ? `${earnedPoints}/${totalPoints}` : `${correctCount}/${totalCount}`,
+      mcqPct: scorePct,
+    };
+  }, [hasExamState, reviewState]);
+
+  const filteredQuestions = reviewData.questions.filter((q) => {
     if (filter === 'correct') return q.isCorrect;
     if (filter === 'incorrect') return !q.isCorrect;
     return true;
@@ -99,10 +176,10 @@ export default function ExamResultsAndReview() {
                 Final Score
               </span>
               <div className="text-5xl font-black text-white mt-2 tracking-tight">
-                88%
+                {reviewData.scorePct}%
               </div>
               <span className="text-[15px] font-extrabold text-white mt-2">
-                Excellent!
+                {reviewData.scorePct >= 80 ? 'Excellent!' : reviewData.scorePct >= 60 ? 'Solid Work!' : 'Keep Practicing!'}
               </span>
             </div>
 
@@ -114,11 +191,11 @@ export default function ExamResultsAndReview() {
                   MCQ Performance
                 </span>
                 <div className="flex items-baseline gap-1.5 mt-1">
-                  <span className="text-3xl font-black text-[#0B56D2]">35/40</span>
+                  <span className="text-3xl font-black text-[#0B56D2]">{reviewData.mcqScoreText}</span>
                   <span className="text-xs font-extrabold text-slate-400">Marks</span>
                 </div>
                 <div className="w-full h-2 bg-slate-100 rounded-full mt-4 overflow-hidden">
-                  <div className="h-full bg-[#0B56D2] rounded-full" style={{ width: '87.5%' }} />
+                  <div className="h-full bg-[#0B56D2] rounded-full" style={{ width: `${reviewData.mcqPct}%` }} />
                 </div>
               </div>
 
@@ -153,7 +230,7 @@ export default function ExamResultsAndReview() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
-              {mockUnitPerformance.map((unit) => (
+              {reviewData.unitPerformance.map((unit) => (
                 <div key={unit.unitName} className="flex flex-col">
                   <div className="flex justify-between items-baseline mb-2">
                     <span className="text-sm font-bold text-slate-700">
@@ -196,7 +273,7 @@ export default function ExamResultsAndReview() {
                     : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100/50'
                 }`}
               >
-                35 Correct
+                {reviewData.correctCount} Correct
               </button>
               <button
                 onClick={() => setFilter('incorrect')}
@@ -206,7 +283,7 @@ export default function ExamResultsAndReview() {
                     : 'bg-rose-50 border-rose-100 text-rose-600 hover:bg-rose-100/50'
                 }`}
               >
-                5 Incorrect
+                {reviewData.incorrectCount} Incorrect
               </button>
             </div>
           </div>
@@ -226,9 +303,11 @@ export default function ExamResultsAndReview() {
                       {q.number}
                     </div>
                     {/* Question Content */}
-                    <h3 className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5">
-                      {q.content}
-                    </h3>
+                    <div className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5">
+                      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                        {q.content}
+                      </ReactMarkdown>
+                    </div>
                   </div>
 
                   {/* Status Indicator Icon */}
@@ -272,7 +351,7 @@ export default function ExamResultsAndReview() {
                         className={`flex items-center p-3.5 rounded-2xl border transition-all duration-200 ${optionStyle}`}
                       >
                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black mr-3 border shrink-0 ${badgeStyle}`}>
-                          {opt.id}
+                          {opt.label ?? opt.id}
                         </div>
                         <span className="text-[13px] leading-tight flex-1">{opt.text}</span>
                         {/* Right side micro check/cross mark inside option card if selected */}
@@ -292,8 +371,19 @@ export default function ExamResultsAndReview() {
 
                 {/* Explanation Box */}
                 <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4 md:p-5 text-[12px] md:text-[13px] text-[#1E3A8A] leading-relaxed">
-                  <span className="font-extrabold text-[#0B56D2] block mb-1">Explanation:</span>
-                  {q.explanation}
+                  <span className="font-extrabold text-[#0B56D2] block mb-1.5">Explanation:</span>
+                  {q.explanations?.length > 0 ? (
+                    <ul className="space-y-1.5">
+                      {q.explanations.map((exp, idx) => (
+                        <li key={idx} className={exp.is_correct ? 'font-bold text-emerald-800' : ''}>
+                          <span className="font-extrabold mr-1.5">{exp.label}</span>
+                          <span>{exp.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span>{q.explanation || 'No explanation provided for this question.'}</span>
+                  )}
                 </div>
               </div>
             ))}

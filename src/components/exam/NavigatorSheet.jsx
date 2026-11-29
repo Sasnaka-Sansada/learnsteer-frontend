@@ -1,6 +1,6 @@
 import { X, LayoutGrid } from "lucide-react";
 import ProgressTrack from "./ProgressTrack";
-import { getCorrectId } from "../../utils/examHelpers";
+import { isAnswerCorrect } from "../../utils/examHelpers";
 import { insetBox, focusRing, GRID_STYLES } from "../../styles/examTokens";
 
 const LegendItem = ({ boxClass, label, labelClass = "text-brand-slate" }) => (
@@ -23,6 +23,7 @@ const Legend = () => (
 
 const QuestionGridButton = ({ q, status, isCurrent, onSelect }) => (
   <button
+    type="button"
     onClick={onSelect}
     className={`h-11 rounded-xl font-extrabold text-[14px] border transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${focusRing} ${GRID_STYLES[status]} ${
       isCurrent ? "ring-2 ring-sky-1 ring-offset-2" : ""
@@ -37,10 +38,10 @@ export default function NavigatorSheet({
   answeredCount, totalQuestions, answeredPercentage,
   onSelect, onClose,
 }) {
-  const statusOf = (q, idx) => {
-    if (checked[idx]) return answers[idx] === getCorrectId(q) ? "correct" : "wrong";
-    if (answers[idx] !== undefined) return "answered";
-    if (flagged[idx]) return "flagged";
+  const statusOf = (q) => {
+    if (checked[q.id]) return isAnswerCorrect(q, answers[q.id]) ? "correct" : "wrong";
+    if (answers[q.id] !== undefined) return "answered";
+    if (flagged[q.id]) return "flagged";
     return "unanswered";
   };
 
@@ -61,6 +62,7 @@ export default function NavigatorSheet({
             <h3 className="font-heading font-extrabold text-[17px] sm:text-[20px] text-brand-ink tracking-tight">Your progress</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close"
             className={`w-9 h-9 flex items-center justify-center text-brand-slate hover:text-brand-ink bg-[#F8FAFC] border border-[#E2E8F0] rounded-full transition-colors ${focusRing}`}
@@ -82,9 +84,9 @@ export default function NavigatorSheet({
         <div className="grid grid-cols-5 sm:grid-cols-8 gap-2 overflow-y-auto p-1 min-h-0">
           {questions.map((q, idx) => (
             <QuestionGridButton
-              key={q.id}
+              key={q.id ?? idx}
               q={q}
-              status={statusOf(q, idx)}
+              status={statusOf(q)}
               isCurrent={currentQIndex === idx}
               onSelect={() => onSelect(idx)}
             />
