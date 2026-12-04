@@ -131,7 +131,7 @@ export default function QuestionPanel({
           </div>
           <div className="flex items-center gap-2">
             <span className={`${pillBadge} text-sky-2 bg-sky-2/10 border-sky-2/20`}>
-              {currentQuestion.points} marks
+              {currentQuestion.points} {Number(currentQuestion.points) === 1 ? "mark" : "marks"}
             </span>
             <FlagToggle isFlagged={isFlagged} disabled={examFinished || isPaused} onToggle={toggleFlag} />
           </div>

@@ -8,7 +8,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import CircularProgress from "../CircularProgress";
-import { getCorrectIds, isAnswerCorrect } from "../../utils/examHelpers";
+import { getCorrectIds, isAnswerCorrect, hasAnswerKey, examHasAnswerKeys } from "../../utils/examHelpers";
 import { btnBase, btn, insetBox, pillBadge } from "../../styles/examTokens";
 import BrandCard from "../BrandCard";
 
@@ -70,17 +70,58 @@ const scoreTier = (pct) => {
   return { label: "Room to grow", color: "text-[#D9492F] bg-[#D9492F]/10 border-[#D9492F]/20" };
 };
 
-const ScoreSummary = ({ correctCount, answeredCount, totalQuestions, earnedPoints = 0, totalPoints = 0 }) => {
-  const pct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+const ScoreSummary = ({
+  correctCount,
+  answeredCount,
+  totalQuestions,
+  earnedPoints = 0,
+  totalPoints = 0,
+  hasAnswerKeys = true,
+  serverScore = null,
+  serverCorrectCount = null,
+}) => {
+  const hasServerScore = serverScore !== null && serverScore !== undefined;
+  const isGraded = hasAnswerKeys || hasServerScore;
+
+  if (!isGraded) {
+    const completionPct = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+    return (
+      <div className={`${insetBox} p-3.5 sm:p-4 w-full flex items-center justify-between gap-3`}>
+        <div className="text-left min-w-0">
+          <span className={`${pillBadge} text-sky-2 bg-sky-2/10 border-sky-2/20 mb-2`}>Submitted</span>
+          <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">
+            {answeredCount} / {totalQuestions} answered
+          </p>
+          <p className="text-[11.5px] sm:text-[12px] font-bold text-brand-slate mt-1">
+            {totalPoints > 0 ? `${totalPoints} total marks` : "Answers recorded"}
+          </p>
+        </div>
+        <CircularProgress pct={completionPct} color="#1E78C8" size={72} />
+      </div>
+    );
+  }
+
+  const pct =
+    totalPoints > 0
+      ? Math.round((earnedPoints / totalPoints) * 100)
+      : totalQuestions > 0
+      ? Math.round((correctCount / totalQuestions) * 100)
+      : 0;
   const tier = scoreTier(pct);
+  const showCorrectCount = hasAnswerKeys || serverCorrectCount !== null;
+
   return (
     <div className={`${insetBox} p-3.5 sm:p-4 w-full flex items-center justify-between gap-3`}>
       <div className="text-left min-w-0">
         <span className={`${pillBadge} ${tier.color} mb-2`}>{tier.label}</span>
-        <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">{correctCount} correct</p>
+        <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">
+          {showCorrectCount
+            ? `${correctCount} correct`
+            : `${earnedPoints}${totalPoints > 0 ? ` / ${totalPoints}` : ""} marks`}
+        </p>
         <p className="text-[11.5px] sm:text-[12px] font-bold text-brand-slate mt-1">
           Answered {answeredCount} / {totalQuestions}
-          {totalPoints > 0 && ` · ${earnedPoints}/${totalPoints} marks`}
+          {totalPoints > 0 && showCorrectCount && ` · ${earnedPoints}/${totalPoints} marks`}
         </p>
       </div>
       <CircularProgress pct={pct} color="#10B981" size={72} />
@@ -124,21 +165,21 @@ const UnlockBanner = ({ wrongCount, totalQuestions }) => (
 
 // ─── 4. Locked explanation preview ────────────────────────────────────────────
 const LockedExplanationPreview = ({
-  question = "Which organelle is responsible for cellular respiration and ATP generation?",
-  explanation = "The mitochondrion carries out aerobic respiration, using oxygen to turn glucose into ATP across its inner membrane. The other organelles listed are involved in different processes.",
+  question = "",
+  explanation = "",
   onRegister,
 }) => (
   <SectionCard icon={Lightbulb} title="Sneak peek: explanations" subtitle="See what you unlock after signing up">
     <div className="relative bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl sm:rounded-[20px] overflow-hidden">
       <div className="p-3.5 sm:p-5">
-        <p className="text-[13.5px] font-bold text-brand-ink mb-3 line-clamp-2">{question}</p>
+        {question && <p className="text-[13.5px] font-bold text-brand-ink mb-3 line-clamp-2">{question}</p>}
         <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 select-none" aria-hidden="true">
           <div className="flex items-center gap-2 mb-2 text-amber-600">
             <Lightbulb className="w-4 h-4" />
             <span className="text-xs font-extrabold uppercase tracking-wider">Explanation</span>
           </div>
           <p className="text-[13px] font-medium text-brand-slate leading-relaxed blur-[5px] line-clamp-3">
-            {explanation}
+            {explanation || "Detailed step-by-step explanation is locked for guest accounts."}
           </p>
         </div>
       </div>
@@ -324,17 +365,21 @@ const MarkdownBlock = ({ text, className = "" }) => {
 };
 
 const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
-  const [filter, setFilter] = useState("all"); // "all" | "correct" | "missed"
+  const [filter, setFilter] = useState("all"); // "all" | "correct" | "missed" | "answered"
 
   if (!questions.length) return null;
 
+  const anyAnswerKey = examHasAnswerKeys({ questions });
   const correctTotal = questions.filter((q) => isAnswerCorrect(q, answers[q.id])).length;
   const missedTotal = questions.length - correctTotal;
+  const answeredTotal = questions.filter((q) => answers[q.id] !== undefined).length;
 
   const visibleQuestions = questions.filter((q) => {
+    const answered = answers[q.id] !== undefined;
     const correct = isAnswerCorrect(q, answers[q.id]);
     if (filter === "correct") return correct;
     if (filter === "missed") return !correct;
+    if (filter === "answered") return answered;
     return true;
   });
 
@@ -363,16 +408,27 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
     >
       <div className="flex flex-wrap items-center gap-2 mb-5">
         {filterBtn("all", `All (${questions.length})`)}
-        {filterBtn("correct", `Correct (${correctTotal})`)}
-        {filterBtn("missed", `Missed (${missedTotal})`)}
+        {anyAnswerKey ? (
+          <>
+            {filterBtn("correct", `Correct (${correctTotal})`)}
+            {filterBtn("missed", `Missed (${missedTotal})`)}
+          </>
+        ) : (
+          filterBtn("answered", `Answered (${answeredTotal})`)
+        )}
       </div>
 
       <div className="flex flex-col gap-5">
         {visibleQuestions.map((q) => {
           const selectedId = answers[q.id];
           const answered = selectedId !== undefined;
+          const qHasKey = hasAnswerKey(q);
           const isCorrect = isAnswerCorrect(q, selectedId);
           const correctIds = getCorrectIds(q);
+          const hasAnyExplanation =
+            (q.explanations && q.explanations.length > 0) ||
+            Boolean(q.explanation) ||
+            Boolean(q.wiwaranaImageUrl);
 
           return (
             <article
@@ -391,19 +447,30 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                     </span>
                   )}
                   <span className={`${pillBadge} text-sky-2 bg-sky-2/10 border-sky-2/20`}>
-                    {q.points} marks
+                    {q.points} {Number(q.points) === 1 ? "mark" : "marks"}
                   </span>
                 </div>
 
-                {isCorrect ? (
-                  <span className={`${pillBadge} text-emerald-700 bg-emerald-50 border-emerald-200`}>
-                    <CheckCircle className="w-3.5 h-3.5" />
-                    Correct
-                  </span>
+                {qHasKey ? (
+                  isCorrect ? (
+                    <span className={`${pillBadge} text-emerald-700 bg-emerald-50 border-emerald-200`}>
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      Correct
+                    </span>
+                  ) : answered ? (
+                    <span className={`${pillBadge} text-[#D9492F] bg-[#D9492F]/10 border-[#D9492F]/25`}>
+                      <XCircle className="w-3.5 h-3.5" />
+                      Incorrect
+                    </span>
+                  ) : (
+                    <span className={`${pillBadge} text-[#B05E12] bg-[#FFB25A]/20 border-[#B05E12]/30`}>
+                      Unanswered
+                    </span>
+                  )
                 ) : answered ? (
-                  <span className={`${pillBadge} text-[#D9492F] bg-[#D9492F]/10 border-[#D9492F]/25`}>
-                    <XCircle className="w-3.5 h-3.5" />
-                    Incorrect
+                  <span className={`${pillBadge} text-sky-2 bg-sky-2/10 border-sky-2/20`}>
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    Answered
                   </span>
                 ) : (
                   <span className={`${pillBadge} text-[#B05E12] bg-[#FFB25A]/20 border-[#B05E12]/30`}>
@@ -433,15 +500,20 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                   let cardClass = "bg-white border-[#E2E8F0] text-brand-ink";
                   let badgeClass = "bg-[#F8FAFC] border-[#E2E8F0] text-brand-slate";
 
-                  if (isSelected && isCorrectOpt) {
-                    cardClass = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
-                    badgeClass = "bg-emerald-500 border-emerald-500 text-white";
-                  } else if (isSelected && !isCorrectOpt) {
-                    cardClass = "bg-[#FDF0ED] border-[#D9492F] text-[#B02A14] font-bold";
-                    badgeClass = "bg-[#D9492F] border-[#D9492F] text-white";
-                  } else if (isCorrectOpt) {
-                    cardClass = "bg-emerald-50/50 border-emerald-400 text-emerald-900 font-semibold";
-                    badgeClass = "bg-emerald-100 border-emerald-300 text-emerald-800";
+                  if (qHasKey) {
+                    if (isSelected && isCorrectOpt) {
+                      cardClass = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+                      badgeClass = "bg-emerald-500 border-emerald-500 text-white";
+                    } else if (isSelected && !isCorrectOpt) {
+                      cardClass = "bg-[#FDF0ED] border-[#D9492F] text-[#B02A14] font-bold";
+                      badgeClass = "bg-[#D9492F] border-[#D9492F] text-white";
+                    } else if (isCorrectOpt) {
+                      cardClass = "bg-emerald-50/50 border-emerald-400 text-emerald-900 font-semibold";
+                      badgeClass = "bg-emerald-100 border-emerald-300 text-emerald-800";
+                    }
+                  } else if (isSelected) {
+                    cardClass = "bg-sky-2/10 border-sky-2 text-brand-ink font-bold";
+                    badgeClass = "bg-sky-2 border-sky-2 text-white";
                   }
 
                   return (
@@ -476,31 +548,64 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                 })}
               </div>
 
-              {/* Detailed explanations from apiResponse */}
+              {/* Detailed explanations & wiwarana image */}
               <div className="bg-sky-2/[0.06] border border-sky-2/20 rounded-xl p-4">
                 <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-2 mb-2.5">
                   <Lightbulb className="w-4 h-4" />
                   <span>Explanations</span>
                 </div>
-                {q.explanations?.length > 0 ? (
-                  <div className="flex flex-col gap-2">
-                    {q.explanations.map((exp, idx) => (
-                      <div
-                        key={idx}
-                        className={`rounded-lg px-3 py-2 text-[12.5px] sm:text-[13px] leading-relaxed border ${
-                          exp.is_correct
-                            ? "bg-emerald-50/90 border-emerald-200 text-emerald-950 font-semibold"
-                            : "bg-white border-[#E2E8F0] text-brand-slate"
-                        }`}
-                      >
-                        {exp.label && (
-                          <span className={`font-extrabold mr-1.5 ${exp.is_correct ? "text-emerald-700" : "text-brand-ink"}`}>
-                            {exp.label}
-                          </span>
-                        )}
-                        <span>{exp.text}</span>
+                {hasAnyExplanation ? (
+                  <div className="flex flex-col gap-3">
+                    {q.explanations?.length > 0 ? (
+                      <div className="flex flex-col gap-2">
+                        {q.explanations.map((exp, idx) => (
+                          <div
+                            key={idx}
+                            className={`rounded-lg px-3 py-2 text-[12.5px] sm:text-[13px] leading-relaxed border ${
+                              exp.is_correct
+                                ? "bg-emerald-50/90 border-emerald-200 text-emerald-950 font-semibold"
+                                : "bg-white border-[#E2E8F0] text-brand-slate"
+                            }`}
+                          >
+                            {exp.label && (
+                              <span className={`font-extrabold mr-1.5 ${exp.is_correct ? "text-emerald-700" : "text-brand-ink"}`}>
+                                {exp.label}
+                              </span>
+                            )}
+                            <MarkdownBlock text={exp.text} className="inline [&_p]:inline" />
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    ) : q.explanation ? (
+                      <div className="rounded-lg px-3 py-2.5 text-[12.5px] sm:text-[13px] leading-relaxed border bg-white border-[#E2E8F0] text-brand-slate whitespace-pre-line">
+                        <MarkdownBlock text={q.explanation} />
+                      </div>
+                    ) : null}
+
+                    {q.wiwaranaImageUrl && (
+                      <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 flex flex-col gap-2">
+                        <a
+                          href={q.wiwaranaImageUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block"
+                        >
+                          <img
+                            src={q.wiwaranaImageUrl}
+                            alt={`Question ${q.number} wiwarana explanation`}
+                            className="max-h-96 w-auto mx-auto rounded-lg object-contain"
+                          />
+                        </a>
+                        <a
+                          href={q.wiwaranaImageUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="self-end text-[11.5px] font-bold text-sky-2 hover:underline"
+                        >
+                          Open full explanation image
+                        </a>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <p className="text-xs font-medium text-brand-slate">
@@ -526,6 +631,7 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
 export default function ResultScreen({
   exam, answers, correctCount, answeredCount, totalQuestions,
   earnedPoints = 0, totalPoints = 0,
+  hasAnswerKeys = true, serverScore = null, serverCorrectCount = null,
   navigate, isLoggedIn = false,
 }) {
   const wrongCount = Math.max(0, totalQuestions - correctCount);
@@ -535,11 +641,22 @@ export default function ResultScreen({
   const previewQuestion = exam?.questions?.[0];
   const previewExplanation =
     previewQuestion?.explanations?.find((e) => e.is_correct)?.text ||
-    previewQuestion?.explanations?.[0]?.text;
+    previewQuestion?.explanations?.[0]?.text ||
+    previewQuestion?.explanation;
 
   const openReview = () => {
     navigate("/exam-results", {
-      state: { exam, answers, correctCount, answeredCount, earnedPoints, totalPoints },
+      state: {
+        exam,
+        answers,
+        correctCount,
+        answeredCount,
+        earnedPoints,
+        totalPoints,
+        hasAnswerKeys,
+        serverScore,
+        serverCorrectCount,
+      },
     });
   };
 
@@ -596,6 +713,9 @@ export default function ResultScreen({
                   totalQuestions={totalQuestions}
                   earnedPoints={earnedPoints}
                   totalPoints={totalPoints}
+                  hasAnswerKeys={hasAnswerKeys}
+                  serverScore={serverScore}
+                  serverCorrectCount={serverCorrectCount}
                 />
               </div>
             </div>

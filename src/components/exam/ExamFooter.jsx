@@ -47,12 +47,21 @@ export function FooterBar({
   );
 }
 
-export function FeedbackBar({ isCorrect, correctOptions = [], explanations = [], isLast, onContinue }) {
+export function FeedbackBar({
+  isCorrect,
+  correctOptions = [],
+  explanations = [],
+  explanation = "",
+  wiwaranaImageUrl = null,
+  isLast,
+  onContinue,
+}) {
   const answerSummary = correctOptions
     .map((opt) => (opt.text ? `${opt.label}. ${opt.text}` : opt.label))
     .join(" / ");
 
-  const correctExplanation = explanations.find((exp) => exp.is_correct)?.text;
+  const correctExplanation =
+    explanations.find((exp) => exp.is_correct)?.text || explanation;
 
   return (
     <footer
@@ -84,6 +93,16 @@ export function FeedbackBar({ isCorrect, correctOptions = [], explanations = [],
               <p className="text-[12px] font-medium text-brand-ink/80 leading-snug mt-1 line-clamp-2">
                 {correctExplanation}
               </p>
+            )}
+            {wiwaranaImageUrl && (
+              <a
+                href={wiwaranaImageUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block mt-1 text-[11.5px] font-bold text-sky-2 underline"
+              >
+                View wiwarana explanation image
+              </a>
             )}
           </div>
         </div>

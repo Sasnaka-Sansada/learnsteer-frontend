@@ -21,7 +21,7 @@ export function PauseModal({ onResume }) {
   );
 }
 
-export function ConfirmSubmitModal({ answeredCount, totalQuestions, onCancel, onConfirm }) {
+export function ConfirmSubmitModal({ answeredCount, totalQuestions, isSubmitting = false, onCancel, onConfirm }) {
   return (
     <div className="fixed inset-0 bg-brand-ink/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-[26px] max-w-md w-full p-8 shadow-pill-lg text-center border border-[#C3C6D7] flex flex-col items-center">
@@ -34,8 +34,10 @@ export function ConfirmSubmitModal({ answeredCount, totalQuestions, onCancel, on
           <strong className="text-brand-ink">{totalQuestions}</strong> questions. Submit now?
         </p>
         <div className="flex flex-col gap-2.5 w-full">
-          <button onClick={onCancel} className={`${btnBase} ${btn.primary} w-full py-3.5 px-6`}>Keep going</button>
-          <button onClick={onConfirm} className={`${btnBase} ${btn.danger} w-full py-3.5 px-6`}>Submit exam</button>
+          <button onClick={onCancel} disabled={isSubmitting} className={`${btnBase} ${btn.primary} w-full py-3.5 px-6`}>Keep going</button>
+          <button onClick={onConfirm} disabled={isSubmitting} className={`${btnBase} ${btn.danger} w-full py-3.5 px-6`}>
+            {isSubmitting ? "Submitting..." : "Submit exam"}
+          </button>
         </div>
       </div>
     </div>

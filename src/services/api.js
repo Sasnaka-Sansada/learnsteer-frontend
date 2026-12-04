@@ -135,7 +135,9 @@ export const api = {
             if (cached) {
                 try {
                     return JSON.parse(cached);
-                } catch (e) {}
+                } catch (e) {
+                    console.log(e)
+                }
             }
             throw err;
         }
@@ -177,6 +179,7 @@ export const api = {
             const updated = await api.getMe();
             return updated;
         } catch (e) {
+            console.log(e)
             return res;
         }
     },
@@ -191,8 +194,9 @@ export const api = {
     },
 
     // 3. START QUIZ (Get Questions)
-    startQuiz: async (quizId) => {
-        const response = await fetch(`${BASE_URL}/quizzes/${quizId}/start`, {
+    startQuiz: async (quizId = 21) => {
+        const id = quizId ?? 21;
+        const response = await fetch(`${BASE_URL}/quizzes/${id}/start`, {
             method: 'GET',
             headers: getHeaders(),
         });
@@ -205,6 +209,14 @@ export const api = {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(submissionData),
+        });
+        return handleResponse(response);
+    },
+
+        getQuizHistory: async () => {
+        const response = await fetch(`${BASE_URL}/submissions`, {
+            method: 'GET',
+            headers: getHeaders(),
         });
         return handleResponse(response);
     },

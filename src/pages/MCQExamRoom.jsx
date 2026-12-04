@@ -1,17 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
 import SideBarLayout from "../components/SideBarLayout";
-import useSaveProgress, { loadProgress, clearProgress } from "../hooks/useExamProgress";
-import {  getApiResponse,initialAnswers, initialFlagged } from "../data/mockQuestions";
 import {
   normalizeExamData,
   getCorrectOptions,
   isAnswerCorrect,
+  hasAnswerKey,
+  examHasAnswerKeys,
+  buildSubmissionPayload,
+  findMatchingSubmission,
+  applySubmissionResult,
 } from "../utils/examHelpers";
 import { playSound } from "../utils/sounds";
-import useExamTimer, { clearTime } from "../hooks/useExamTimer";
+import useExamTimer from "../hooks/useExamTimer";
 import useExamKeyboard from "../hooks/useExamKeyboard";
 
 import Keyframes from "../components/exam/Keyframes";
@@ -26,42 +29,43 @@ import ResultScreen from "../components/exam/ResultScreen";
 export default function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { quizId: paramQuizId } = useParams();
+  const quizId = paramQuizId ?? location.state?.quizId;
   const { isLoggedIn } = useAuth();
 
-  // Normalize incoming API payload (or fallback to `getApiResponse()` in mockQuestions.js)
-  const [rawExamData, setRawExamData] = useState(location.state?.examData );
+  // Normalize incoming API payload (or fetch from `api.startQuiz(quizId)`)
+  const [rawExamData, setRawExamData] = useState(location.state?.examData);
   const [isLoading, setIsLoading] = useState(!location.state?.examData);
+  const [loadError, setLoadError] = useState(null);
+  const [startedAt, setStartedAt] = useState(() =>
+    location.state?.examData ? new Date().toISOString() : null
+  );
+
+  const fetchQuiz = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setLoadError(null);
+      const quiz = await api.startQuiz(quizId);
+      setRawExamData(quiz);
+      setStartedAt(new Date().toISOString());
+    } catch (error) {
+      console.error("Failed to fetch quiz:", error);
+      setLoadError(error.message || "Failed to load quiz. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [quizId]);
 
   useEffect(() => {
     // Only fetch if examData wasn't already passed via router state
     if (location.state?.examData) return;
-
-    const fetchQuizzes = async () => {
-      try {
-        const result = await api.getQuizzes();
-        const quiz = result.data[0];
-        if (quiz.questions == null){
-           quiz.questions = getApiResponse.data.questions;
-        }
-        
-        // const result = getApiResponse();
-        console.log("API Response:", result);
-        setRawExamData(result.data[0]);
-      } catch (error) {
-        console.error("Failed to fetch quizzes:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchQuizzes();
-  }, [location.state?.examData]);
+    fetchQuiz();
+  }, [location.state?.examData, fetchQuiz]);
 
   // Normalize once rawExamData is available
   const exam = useMemo(() => {
     return normalizeExamData(rawExamData ?? {});
   }, [rawExamData]);
-
 
   const questions = exam.questions;
   const totalQuestions = questions.length;
@@ -69,13 +73,9 @@ export default function MCQExamRoom() {
     ? Number(location.state.duration) * 60
     : exam.durationSeconds;
 
-  const [saved] = useState(() => loadProgress(exam.id));
-  const [currentQIndex, setCurrentQIndex] = useState(() => {
-    const idx = saved?.currentQIndex ?? 0;
-    return totalQuestions > 0 ? Math.min(Math.max(0, idx), totalQuestions - 1) : 0;
-  });
-  const [answers, setAnswers] = useState(saved?.answers ?? initialAnswers);
-  const [flagged, setFlagged] = useState(saved?.flagged ?? initialFlagged);
+  const [currentQIndex, setCurrentQIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [flagged, setFlagged] = useState({});
   const [checked, setChecked] = useState({});
   const [streak, setStreak] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
@@ -83,10 +83,14 @@ export default function MCQExamRoom() {
   const [isPaused, setIsPaused] = useState(false);
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionInfo, setSubmissionInfo] = useState(null);
   const [examFinished, setExamFinished] = useState(false);
 
   const timeLeft = useExamTimer(examSeconds, isPaused, examFinished, exam.id);
-  useSaveProgress({ answers, flagged, currentQIndex, timeLeft }, examFinished, exam.id);
+
+  const displayExam = submissionInfo?.gradedExam ?? exam;
+  const displayQuestions = displayExam.questions;
 
   const currentQuestion = questions[currentQIndex];
   const selectedId = currentQuestion ? answers[currentQuestion.id] : undefined;
@@ -95,11 +99,15 @@ export default function MCQExamRoom() {
   const isLast = currentQIndex === totalQuestions - 1;
   const modalOpen = isPaused || showGrid || showConfirmSubmit || examFinished;
 
-  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length;
+  const answeredCount = displayQuestions.filter((q) => answers[q.id] !== undefined).length;
   const answeredPercentage = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
-  const correctQuestions = questions.filter((q) => isAnswerCorrect(q, answers[q.id]));
-  const correctCount = correctQuestions.length;
-  const earnedPoints = correctQuestions.reduce((sum, q) => sum + (Number(q.points) || 0), 0);
+  const hasAnswerKeys = examHasAnswerKeys(displayExam);
+  const correctQuestions = displayQuestions.filter((q) => isAnswerCorrect(q, answers[q.id]));
+  const correctCount = submissionInfo?.correctCount ?? correctQuestions.length;
+  const earnedPoints =
+    submissionInfo?.score ??
+    correctQuestions.reduce((sum, q) => sum + (Number(q.points) || 0), 0);
+  const totalPoints = submissionInfo?.totalPoints ?? displayExam.totalPoints;
 
   const handleOptionSelect = (optionId) => {
     if (!currentQuestion || modalOpen || isChecked) return;
@@ -108,7 +116,15 @@ export default function MCQExamRoom() {
   };
 
   const handleCheck = () => {
-    if (!currentQuestion || modalOpen || isChecked || selectedId === undefined) return;
+    if (
+      !currentQuestion ||
+      modalOpen ||
+      isChecked ||
+      selectedId === undefined ||
+      !hasAnswerKey(currentQuestion)
+    ) {
+      return;
+    }
     setChecked((prev) => ({ ...prev, [currentQuestion.id]: true }));
     setStreak((prev) => (isCorrect ? prev + 1 : 0));
     playSound(isCorrect ? "correct" : "wrong", soundOn);
@@ -144,11 +160,40 @@ export default function MCQExamRoom() {
 
   const handleEndExam = () => setShowConfirmSubmit(true);
 
-  const confirmSubmit = () => {
+  const confirmSubmit = async () => {
+    if (isSubmitting) return;
+    if (isLoggedIn && exam.id !== "default") {
+      setIsSubmitting(true);
+      try {
+        const payload = buildSubmissionPayload(exam, answers, startedAt);
+        const submitRes = await api.submitQuiz(payload);
+        const submittedId =
+          submitRes?.data?.id ?? submitRes?.id ?? submitRes?.submission_id ?? null;
+
+        let gradedSource = submitRes;
+        try {
+          const historyRes = await api.getQuizHistory();
+          const matchedSubmission = findMatchingSubmission(
+            historyRes,
+            exam.id,
+            submittedId
+          );
+          if (matchedSubmission) {
+            gradedSource = matchedSubmission;
+          }
+        } catch (historyError) {
+          console.error("Failed to fetch quiz history:", historyError);
+        }
+
+        setSubmissionInfo(applySubmissionResult(exam, gradedSource));
+      } catch (error) {
+        console.error("Failed to submit quiz:", error);
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
     setShowConfirmSubmit(false);
     setExamFinished(true);
-    clearTime(exam.id);
-    clearProgress(exam.id);
     playSound("finish", soundOn);
   };
 
@@ -156,21 +201,16 @@ export default function MCQExamRoom() {
     disabled: modalOpen || !currentQuestion,
     options: currentQuestion?.options ?? [],
     onSelect: handleOptionSelect,
-    onEnter: () => (isChecked ? handleContinue() : handleCheck()),
+    onEnter: () =>
+      hasAnswerKey(currentQuestion)
+        ? isChecked
+          ? handleContinue()
+          : handleCheck()
+        : handleContinue(),
     onNext: () => { if (!isChecked) handleNext(); },
     onPrev: handlePrev,
   });
 
-//   const getApiResponse = () => {
-//        const result = getApiResponse();
-//     // const result = api.getQuizzes();
-//     console.log(result)
-//   return result; // 1. Call getQuizzes
-// };
-
-// useEffect(() => {
-//   getApiResponse(); // 2. Call getApiResponse
-// }, []); 
   if (isLoading) {
     return (
       <LayoutWrapper isLoggedIn={isLoggedIn}>
@@ -181,6 +221,32 @@ export default function MCQExamRoom() {
     );
   }
 
+  if (loadError) {
+    return (
+      <LayoutWrapper isLoggedIn={isLoggedIn}>
+        <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center text-brand-ink">
+          <h1 className="font-heading text-2xl font-extrabold mb-2">Unable to load exam</h1>
+          <p className="text-sm text-brand-slate mb-5 max-w-md">{loadError}</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={fetchQuiz}
+              className="px-5 py-2.5 rounded-full bg-brand-ink text-white text-sm font-bold cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="px-5 py-2.5 rounded-full bg-[#F8FAFC] border border-[#C3C6D7] text-brand-ink text-sm font-bold cursor-pointer"
+            >
+              Go back
+            </button>
+          </div>
+        </div>
+      </LayoutWrapper>
+    );
+  }
 
   if (totalQuestions === 0 || !currentQuestion) {
     return (
@@ -207,13 +273,16 @@ export default function MCQExamRoom() {
 
         {examFinished ? (
           <ResultScreen
-            exam={exam}
+            exam={displayExam}
             answers={answers}
             correctCount={correctCount}
             answeredCount={answeredCount}
             totalQuestions={totalQuestions}
             earnedPoints={earnedPoints}
-            totalPoints={exam.totalPoints}
+            totalPoints={totalPoints}
+            hasAnswerKeys={hasAnswerKeys}
+            serverScore={submissionInfo?.score ?? null}
+            serverCorrectCount={submissionInfo?.correctCount ?? null}
             navigate={navigate}
             isLoggedIn={isLoggedIn}
           />
@@ -250,6 +319,8 @@ export default function MCQExamRoom() {
                 isCorrect={isCorrect}
                 correctOptions={getCorrectOptions(currentQuestion)}
                 explanations={currentQuestion.explanations}
+                explanation={currentQuestion.explanation}
+                wiwaranaImageUrl={currentQuestion.wiwaranaImageUrl}
                 isLast={isLast}
                 onContinue={handleContinue}
               />
@@ -289,7 +360,8 @@ export default function MCQExamRoom() {
               <ConfirmSubmitModal
                 answeredCount={answeredCount}
                 totalQuestions={totalQuestions}
-                onCancel={() => setShowConfirmSubmit(false)}
+                isSubmitting={isSubmitting}
+                onCancel={() => !isSubmitting && setShowConfirmSubmit(false)}
                 onConfirm={confirmSubmit}
               />
             )}

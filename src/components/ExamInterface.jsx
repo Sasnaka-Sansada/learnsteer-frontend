@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Clock, Loader, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
+import { optionIdToLetter } from '../utils/examHelpers';
 
 // --- KATEX IMPORTS ---
 import 'katex/dist/katex.min.css';
@@ -45,7 +46,8 @@ const ExamInterface = () => {
         const loadQuiz = async () => {
             try {
                 setLoading(true);
-                const data = await api.startQuiz(examId);
+                const raw = await api.startQuiz(examId);
+                const data = raw?.data ?? raw ?? {};
 
                 setStartedAt(new Date().toISOString());
 
@@ -57,8 +59,15 @@ const ExamInterface = () => {
 
                 setTimeLeft((data.duration_min || 60) * 60);
 
-                const adaptedQuestions = (data.questions || []).map((q, index) => {
+                const sortedQuestions = [...(data.questions || [])].sort(
+                    (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+                );
+
+                const adaptedQuestions = sortedQuestions.map((q, index) => {
                     const qContent = q.text_markdown || q.text || "";
+                    const sortedOptions = [...(q.options || [])].sort(
+                        (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
+                    );
                     return {
                         id: q.id,
                         localIndex: index,
@@ -67,7 +76,7 @@ const ExamInterface = () => {
                         points: q.points,
                         content: qContent,
                         imageUrl: q.image_url || null,
-                        options: (q.options || []).map((opt) => {
+                        options: sortedOptions.map((opt) => {
                             const optContent = opt.text_markdown || opt.text || "";
                             return {
                                 id: opt.id,
@@ -130,28 +139,15 @@ const ExamInterface = () => {
         setIsSubmitting(true); // Lock the UI
 
         try {
-            const letterToNumberMap = {
-                "a": "1", "b": "2", "c": "3", "d": "4", "e": "5",
-                "A": "1", "B": "2", "C": "3", "D": "4", "E": "5"
-            };
-
             const payload = {
                 quiz_id: parseInt(examId),
                 started_at: startedAt || new Date().toISOString(),
                 completed_at: new Date().toISOString(),
                 answers: Object.entries(answers).map(([qIndex, selectedOptionId]) => {
                     const question = questions[parseInt(qIndex)];
-                    let finalOptionId = selectedOptionId;
-
-                    if (letterToNumberMap[selectedOptionId]) {
-                        finalOptionId = letterToNumberMap[selectedOptionId];
-                    }
-
-                    finalOptionId = String(finalOptionId);
-
                     return {
                         question_id: question.id,
-                        selected_option: finalOptionId
+                        selected_option: optionIdToLetter(question, selectedOptionId)
                     };
                 })
             };

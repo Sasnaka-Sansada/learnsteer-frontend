@@ -1,13 +1,20 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { isAnswerCorrect } from '../utils/examHelpers';
+import {
+  isAnswerCorrect,
+  hasAnswerKey,
+  normalizeExamData,
+  applySubmissionResult,
+  optionLetterToId,
+} from '../utils/examHelpers';
+import { api } from '../services/api';
+import { getToken, isTokenValid } from '../utils/auth';
 import {
   TrendingUp,
   Award,
-  BookOpen,
   CheckCircle,
   XCircle,
   RotateCcw,
@@ -17,86 +24,117 @@ import {
   X,
   Layers,
   ChevronRight,
-  TrendingDown
 } from 'lucide-react';
-
-const mockUnitPerformance = [
-  { unitName: 'Cell Biology', percentage: 95, colorClass: 'bg-emerald-500' },
-  { unitName: 'Ecology', percentage: 90, colorClass: 'bg-emerald-500' },
-  { unitName: 'Genetics', percentage: 80, colorClass: 'bg-[#009FDF]' },
-  { unitName: 'Evolution', percentage: 70, colorClass: 'bg-amber-500' },
-];
-
-const mockQuestions = [
-  {
-    id: 1,
-    number: '01',
-    content: 'Which of the following cellular organelles is responsible for the synthesis of lipids and steroid hormones?',
-    isCorrect: true,
-    options: [
-      { id: 'A', text: 'Rough Endoplasmic Reticulum', selected: false, correct: false },
-      { id: 'B', text: 'Smooth Endoplasmic Reticulum', selected: true, correct: true },
-      { id: 'C', text: 'Golgi Apparatus', selected: false, correct: false },
-      { id: 'D', text: 'Lysosomes', selected: false, correct: false },
-    ],
-    explanation: 'The Smooth Endoplasmic Reticulum (SER) is specialized for lipid synthesis, carbohydrate metabolism, and detoxification. Unlike the RER, it lacks ribosomes on its surface.',
-  },
-  {
-    id: 2,
-    number: '02',
-    content: 'What is the primary role of tRNA during the translation phase of protein synthesis?',
-    isCorrect: false,
-    options: [
-      { id: 'A', text: 'Carrying the genetic code from DNA', selected: true, correct: false },
-      { id: 'B', text: 'Transferring specific amino acids to the ribosome', selected: false, correct: true },
-      { id: 'C', text: 'Initiating transcription in the nucleus', selected: false, correct: false },
-      { id: 'D', text: 'Breaking down mRNA after use', selected: false, correct: false },
-    ],
-    explanation: 'tRNA (transfer RNA) molecules act as adapters, matching their anticodons to mRNA codons and delivering the correct amino acids to the growing polypeptide chain at the ribosome.',
-  },
-];
 
 export default function ExamResultsAndReview() {
   const navigate = useNavigate();
   const location = useLocation();
   const [filter, setFilter] = useState('all'); // 'all' | 'correct' | 'incorrect'
+  const [historyState, setHistoryState] = useState(null);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
-  const reviewState = location.state;
+  const reviewState = location.state?.exam?.questions?.length ? location.state : historyState;
   const hasExamState = Boolean(reviewState?.exam?.questions?.length);
+
+  useEffect(() => {
+    if (location.state?.exam?.questions?.length) return;
+    if (!isTokenValid(getToken())) return;
+
+    let mounted = true;
+    const loadLatestSubmission = async () => {
+      try {
+        setIsLoadingHistory(true);
+        const res = await api.getQuizHistory();
+        const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        const latestWithQuestions = list.find((item) => item?.quiz?.questions?.length > 0);
+        if (!mounted || !latestWithQuestions) return;
+
+        const baseExam = normalizeExamData(latestWithQuestions.quiz);
+        const applied = applySubmissionResult(baseExam, latestWithQuestions);
+        const restoredAnswers = {};
+        (latestWithQuestions.answers || []).forEach((ans) => {
+          const q = applied.gradedExam.questions.find(
+            (item) => String(item.id) === String(ans.question_id)
+          );
+          if (!q) return;
+          const optId = optionLetterToId(q, ans.selected_option);
+          if (optId !== undefined) {
+            restoredAnswers[q.id] = optId;
+          }
+        });
+
+        setHistoryState({
+          exam: applied.gradedExam,
+          answers: restoredAnswers,
+          earnedPoints: applied.score ?? 0,
+          totalPoints: applied.totalPoints ?? applied.gradedExam.totalPoints,
+          serverScore: applied.score,
+        });
+      } catch (err) {
+        console.error('Failed to load quiz history:', err);
+      } finally {
+        if (mounted) setIsLoadingHistory(false);
+      }
+    };
+
+    loadLatestSubmission();
+    return () => {
+      mounted = false;
+    };
+  }, [location.state]);
 
   const reviewData = useMemo(() => {
     if (!hasExamState) {
       return {
-        questions: mockQuestions,
-        unitPerformance: mockUnitPerformance,
-        scorePct: 88,
-        correctCount: 35,
-        incorrectCount: 5,
-        mcqScoreText: '35/40',
-        mcqPct: 87.5,
+        questions: [],
+        unitPerformance: [],
+        hasAnyAnswerKey: false,
+        isGraded: false,
+        scorePct: 0,
+        correctCount: 0,
+        incorrectCount: 0,
+        mcqScoreText: '0/0',
+        mcqPct: 0,
       };
     }
 
-    const { exam, answers = {}, earnedPoints = 0, totalPoints = 0 } = reviewState;
+    const {
+      exam,
+      answers = {},
+      earnedPoints = 0,
+      totalPoints = 0,
+      hasAnswerKeys: stateHasKeys,
+      serverScore = null,
+    } = reviewState;
     const mappedQuestions = exam.questions.map((q, idx) => {
       const selectedId = answers[q.id];
+      const qHasKey = hasAnswerKey(q);
       const questionCorrect = isAnswerCorrect(q, selectedId);
       return {
         id: q.id,
         number: String(q.number ?? idx + 1).padStart(2, '0'),
         content: q.content,
+        imageUrl: q.imageUrl || null,
+        wiwaranaImageUrl: q.wiwaranaImageUrl || null,
         unitName: q.unitName,
+        hasKey: qHasKey,
+        answered: selectedId !== undefined,
         isCorrect: questionCorrect,
         options: (q.options || []).map((opt) => ({
           id: opt.id,
           label: opt.label,
           text: opt.text,
+          imageUrl: opt.imageUrl || null,
           selected: opt.id === selectedId,
           correct: Boolean(opt.isCorrect || opt.is_correct),
         })),
         explanations: q.explanations || [],
+        explanation: q.explanation || '',
       };
     });
+
+    const hasAnyAnswerKey = stateHasKeys ?? mappedQuestions.some((q) => q.hasKey);
+    const isGraded = hasAnyAnswerKey || (serverScore !== null && serverScore !== undefined);
 
     const unitMap = new Map();
     mappedQuestions.forEach((q) => {
@@ -116,7 +154,12 @@ export default function ExamResultsAndReview() {
     const totalCount = mappedQuestions.length;
     const correctCount = mappedQuestions.filter((q) => q.isCorrect).length;
     const incorrectCount = totalCount - correctCount;
-    const scorePct = totalPoints > 0
+    const answeredCount = mappedQuestions.filter((q) => q.answered).length;
+    const scorePct = !isGraded
+      ? totalCount > 0
+        ? Math.round((answeredCount / totalCount) * 100)
+        : 0
+      : totalPoints > 0
       ? Math.round((earnedPoints / totalPoints) * 100)
       : totalCount > 0
       ? Math.round((correctCount / totalCount) * 100)
@@ -125,10 +168,16 @@ export default function ExamResultsAndReview() {
     return {
       questions: mappedQuestions,
       unitPerformance,
+      hasAnyAnswerKey,
+      isGraded,
       scorePct,
       correctCount,
       incorrectCount,
-      mcqScoreText: totalPoints > 0 ? `${earnedPoints}/${totalPoints}` : `${correctCount}/${totalCount}`,
+      mcqScoreText: !isGraded
+        ? `${answeredCount}/${totalCount}`
+        : totalPoints > 0
+        ? `${earnedPoints}/${totalPoints}`
+        : `${correctCount}/${totalCount}`,
       mcqPct: scorePct,
     };
   }, [hasExamState, reviewState]);
@@ -138,6 +187,39 @@ export default function ExamResultsAndReview() {
     if (filter === 'incorrect') return !q.isCorrect;
     return true;
   });
+
+  if (isLoadingHistory) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FD] flex items-center justify-center p-6 font-sans text-slate-600">
+        <p className="text-sm font-bold">Loading your quiz results...</p>
+      </div>
+    );
+  }
+
+  if (!hasExamState) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FD] flex flex-col items-center justify-center p-6 text-center font-sans text-slate-800">
+        <h1 className="text-2xl font-extrabold mb-2">No exam results yet</h1>
+        <p className="text-sm text-slate-500 max-w-md mb-6">
+          Complete a quiz to view your graded answers and detailed wiwarana explanations here.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            onClick={() => navigate('/mcq-exam')}
+            className="px-5 py-2.5 rounded-xl bg-[#0B56D2] text-white text-sm font-bold cursor-pointer"
+          >
+            Start a Quiz
+          </button>
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold cursor-pointer"
+          >
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F9FD] p-1 md:p-4 font-sans text-slate-800">
@@ -173,13 +255,19 @@ export default function ExamResultsAndReview() {
             {/* Score Showcase */}
             <div className="w-full md:w-[220px] bg-gradient-to-br from-[#0B56D2] to-[#0081B5] rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-md shadow-blue-500/10 shrink-0">
               <span className="text-[10px] font-black text-blue-100 uppercase tracking-widest">
-                Final Score
+                {reviewData.isGraded ? 'Final Score' : 'Completion'}
               </span>
               <div className="text-5xl font-black text-white mt-2 tracking-tight">
                 {reviewData.scorePct}%
               </div>
               <span className="text-[15px] font-extrabold text-white mt-2">
-                {reviewData.scorePct >= 80 ? 'Excellent!' : reviewData.scorePct >= 60 ? 'Solid Work!' : 'Keep Practicing!'}
+                {!reviewData.isGraded
+                  ? 'Submitted'
+                  : reviewData.scorePct >= 80
+                  ? 'Excellent!'
+                  : reviewData.scorePct >= 60
+                  ? 'Solid Work!'
+                  : 'Keep Practicing!'}
               </span>
             </div>
 
@@ -188,11 +276,13 @@ export default function ExamResultsAndReview() {
               {/* MCQ Performance */}
               <div className="flex-1 flex flex-col justify-center">
                 <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider">
-                  MCQ Performance
+                  {reviewData.isGraded ? 'MCQ Performance' : 'Questions Answered'}
                 </span>
                 <div className="flex items-baseline gap-1.5 mt-1">
                   <span className="text-3xl font-black text-[#0B56D2]">{reviewData.mcqScoreText}</span>
-                  <span className="text-xs font-extrabold text-slate-400">Marks</span>
+                  <span className="text-xs font-extrabold text-slate-400">
+                    {reviewData.isGraded ? 'Marks' : 'Answered'}
+                  </span>
                 </div>
                 <div className="w-full h-2 bg-slate-100 rounded-full mt-4 overflow-hidden">
                   <div className="h-full bg-[#0B56D2] rounded-full" style={{ width: `${reviewData.mcqPct}%` }} />
@@ -254,38 +344,40 @@ export default function ExamResultsAndReview() {
           {/* ANSWER REVIEW HEADER & FILTERS */}
           <div className="flex items-center justify-between mt-2 flex-wrap gap-3">
             <h2 className="text-xl font-extrabold text-slate-800 font-sans">Answer Review</h2>
-            <div className="flex gap-2.5">
-              <button
-                onClick={() => setFilter('all')}
-                className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border ${
-                  filter === 'all'
-                    ? 'bg-slate-800 border-slate-800 text-white shadow-sm'
-                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-                }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setFilter('correct')}
-                className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${
-                  filter === 'correct'
-                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
-                    : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100/50'
-                }`}
-              >
-                {reviewData.correctCount} Correct
-              </button>
-              <button
-                onClick={() => setFilter('incorrect')}
-                className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${
-                  filter === 'incorrect'
-                    ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
-                    : 'bg-rose-50 border-rose-100 text-rose-600 hover:bg-rose-100/50'
-                }`}
-              >
-                {reviewData.incorrectCount} Incorrect
-              </button>
-            </div>
+            {reviewData.hasAnyAnswerKey && (
+              <div className="flex gap-2.5">
+                <button
+                  onClick={() => setFilter('all')}
+                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border ${
+                    filter === 'all'
+                      ? 'bg-slate-800 border-slate-800 text-white shadow-sm'
+                      : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  onClick={() => setFilter('correct')}
+                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${
+                    filter === 'correct'
+                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                      : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100/50'
+                  }`}
+                >
+                  {reviewData.correctCount} Correct
+                </button>
+                <button
+                  onClick={() => setFilter('incorrect')}
+                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${
+                    filter === 'incorrect'
+                      ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
+                      : 'bg-rose-50 border-rose-100 text-rose-600 hover:bg-rose-100/50'
+                  }`}
+                >
+                  {reviewData.incorrectCount} Incorrect
+                </button>
+              </div>
+            )}
           </div>
 
           {/* QUESTIONS LIST */}
@@ -297,29 +389,44 @@ export default function ExamResultsAndReview() {
               >
                 {/* Question Info and Status Icon */}
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-4 flex-1 min-w-0">
                     {/* Badge Question Number */}
                     <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center font-black text-[#0B56D2] text-xs shrink-0 mt-0.5">
                       {q.number}
                     </div>
                     {/* Question Content */}
-                    <div className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5">
-                      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-                        {q.content}
-                      </ReactMarkdown>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5">
+                        <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                          {q.content}
+                        </ReactMarkdown>
+                      </div>
+                      {q.imageUrl && (
+                        <img
+                          src={q.imageUrl}
+                          alt={`Question ${q.number} diagram`}
+                          className="mt-3 max-h-56 w-auto rounded-xl border border-slate-200 object-contain"
+                        />
+                      )}
                     </div>
                   </div>
 
                   {/* Status Indicator Icon */}
-                  {q.isCorrect ? (
-                    <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/10">
+                  {q.hasKey ? (
+                    q.isCorrect ? (
+                      <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/10">
+                        <Check size={14} className="stroke-[3.5px]" />
+                      </div>
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-rose-500/10">
+                        <X size={14} className="stroke-[3.5px]" />
+                      </div>
+                    )
+                  ) : q.answered ? (
+                    <div className="w-6 h-6 rounded-full bg-[#0B56D2] text-white flex items-center justify-center shrink-0 shadow-sm">
                       <Check size={14} className="stroke-[3.5px]" />
                     </div>
-                  ) : (
-                    <div className="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-rose-500/10">
-                      <X size={14} className="stroke-[3.5px]" />
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Options Grid */}
@@ -331,18 +438,23 @@ export default function ExamResultsAndReview() {
                     let optionStyle = 'bg-white border-slate-200 hover:border-slate-300 text-slate-700';
                     let badgeStyle = 'bg-slate-50 text-slate-500 border-slate-200';
 
-                    if (isSelected && isCorrectOption) {
-                      // Selected & Correct (Question 1)
-                      optionStyle = 'bg-emerald-50/50 border-2 border-emerald-500 text-emerald-800 font-bold shadow-sm shadow-emerald-500/5';
-                      badgeStyle = 'bg-emerald-500 text-white border-emerald-500';
-                    } else if (isSelected && !isCorrectOption) {
-                      // Selected & Incorrect (Question 2)
-                      optionStyle = 'bg-rose-50/50 border-2 border-rose-500 text-rose-800 font-bold shadow-sm shadow-rose-500/5';
-                      badgeStyle = 'bg-rose-500 text-white border-rose-500';
-                    } else if (!isSelected && isCorrectOption) {
-                      // Correct but NOT selected (e.g. correct answer when user failed)
-                      optionStyle = 'bg-emerald-50/20 border-2 border-emerald-500/60 text-emerald-800 font-semibold';
-                      badgeStyle = 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30';
+                    if (q.hasKey) {
+                      if (isSelected && isCorrectOption) {
+                        // Selected & Correct (Question 1)
+                        optionStyle = 'bg-emerald-50/50 border-2 border-emerald-500 text-emerald-800 font-bold shadow-sm shadow-emerald-500/5';
+                        badgeStyle = 'bg-emerald-500 text-white border-emerald-500';
+                      } else if (isSelected && !isCorrectOption) {
+                        // Selected & Incorrect (Question 2)
+                        optionStyle = 'bg-rose-50/50 border-2 border-rose-500 text-rose-800 font-bold shadow-sm shadow-rose-500/5';
+                        badgeStyle = 'bg-rose-500 text-white border-rose-500';
+                      } else if (!isSelected && isCorrectOption) {
+                        // Correct but NOT selected (e.g. correct answer when user failed)
+                        optionStyle = 'bg-emerald-50/20 border-2 border-emerald-500/60 text-emerald-800 font-semibold';
+                        badgeStyle = 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30';
+                      }
+                    } else if (isSelected) {
+                      optionStyle = 'bg-blue-50/60 border-2 border-[#0B56D2] text-[#0B56D2] font-bold shadow-sm';
+                      badgeStyle = 'bg-[#0B56D2] text-white border-[#0B56D2]';
                     }
 
                     return (
@@ -353,16 +465,32 @@ export default function ExamResultsAndReview() {
                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black mr-3 border shrink-0 ${badgeStyle}`}>
                           {opt.label ?? opt.id}
                         </div>
-                        <span className="text-[13px] leading-tight flex-1">{opt.text}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[13px] leading-tight [&_p]:mb-0">
+                            <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                              {opt.text}
+                            </ReactMarkdown>
+                          </div>
+                          {opt.imageUrl && (
+                            <img
+                              src={opt.imageUrl}
+                              alt={`Option ${opt.label ?? opt.id}`}
+                              className="mt-2 max-h-24 rounded border border-slate-200 object-contain bg-white"
+                            />
+                          )}
+                        </div>
                         {/* Right side micro check/cross mark inside option card if selected */}
-                        {isSelected && isCorrectOption && (
+                        {q.hasKey && isSelected && isCorrectOption && (
                           <Check size={14} className="text-emerald-600 stroke-[3.5px] ml-2 shrink-0" />
                         )}
-                        {isSelected && !isCorrectOption && (
+                        {q.hasKey && isSelected && !isCorrectOption && (
                           <X size={14} className="text-rose-600 stroke-[3.5px] ml-2 shrink-0" />
                         )}
-                        {!isSelected && isCorrectOption && (
+                        {q.hasKey && !isSelected && isCorrectOption && (
                           <Check size={14} className="text-emerald-500 stroke-[2px] ml-2 shrink-0" />
+                        )}
+                        {!q.hasKey && isSelected && (
+                          <Check size={14} className="text-[#0B56D2] stroke-[3px] ml-2 shrink-0" />
                         )}
                       </div>
                     );
@@ -381,8 +509,21 @@ export default function ExamResultsAndReview() {
                         </li>
                       ))}
                     </ul>
-                  ) : (
-                    <span>{q.explanation || 'No explanation provided for this question.'}</span>
+                  ) : q.explanation ? (
+                    <span className="whitespace-pre-line block">{q.explanation}</span>
+                  ) : !q.wiwaranaImageUrl ? (
+                    <span>No explanation provided for this question.</span>
+                  ) : null}
+                  {q.wiwaranaImageUrl && (
+                    <div className="mt-3 bg-white border border-blue-100 rounded-xl p-2.5">
+                      <a href={q.wiwaranaImageUrl} target="_blank" rel="noreferrer" className="block">
+                        <img
+                          src={q.wiwaranaImageUrl}
+                          alt={`Question ${q.number} wiwarana explanation`}
+                          className="max-h-96 w-auto mx-auto rounded-lg object-contain"
+                        />
+                      </a>
+                    </div>
                   )}
                 </div>
               </div>
@@ -398,7 +539,14 @@ export default function ExamResultsAndReview() {
           {/* BOTTOM ACTION BUTTONS */}
           <div className="flex flex-col sm:flex-row items-center gap-3.5 mt-4 flex-wrap">
             <button
-              onClick={() => navigate('/mcq-exam')}
+              onClick={() =>
+                navigate(
+                  '/mcq-exam',
+                  reviewState?.exam?.id && reviewState.exam.id !== 'default'
+                    ? { state: { quizId: reviewState.exam.id } }
+                    : undefined
+                )
+              }
               className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#0B56D2] hover:bg-[#094bc3] text-white font-extrabold text-[13px] py-3.5 px-6 rounded-xl transition-all shadow-md shadow-blue-500/10 active:scale-[0.98] shrink-0 cursor-pointer"
             >
               <RotateCcw size={15} />
