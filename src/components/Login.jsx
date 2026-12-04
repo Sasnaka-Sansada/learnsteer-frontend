@@ -18,7 +18,7 @@ const Login = () => {
   useEffect(() => {
     api.wakeup();
     if (localStorage.getItem('sasnaka_token')) {
-      navigate('/dash');
+      navigate('/dashboard');
     }
   }, [navigate]);
 
@@ -36,10 +36,20 @@ const Login = () => {
         const token = data.token || data.access_token;
         if (!token) throw new Error('No authentication token received from server');
         localStorage.setItem('sasnaka_token', token);
-        if (data.user) {
-          localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+        if (user) {
+          const resolvedPicture =
+            user.picture ||
+            user.profile_picture ||
+            user.avatar ||
+            user.avatar_url ||
+            user.profile_image ||
+            user.photo_url ||
+            '';
+          localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+          window.dispatchEvent(new Event('sasnaka_user_updated'));
         }
-        navigate('/dash');
+        navigate('/dashboard');
       } catch (err) {
         console.error('Google Login Error:', err);
         setError(err.message || 'Google authentication failed');
@@ -56,14 +66,14 @@ const Login = () => {
           auto_select: false,
         });
 
-        const container = document.getElementById('googleButtonDiv');
+        const container = document.getElementById('googleIframeContainer');
         if (container) {
           container.innerHTML = '';
           window.google.accounts.id.renderButton(container, {
             theme: 'outline',
             size: 'large',
-            width: Math.min(container.offsetWidth || 360, 400),
-            text: 'signin_with',
+            width: Math.min(container.offsetWidth || 380, 400),
+            text: 'continue_with',
             shape: 'pill',
           });
         }
@@ -87,10 +97,20 @@ const Login = () => {
       if (!token) throw new Error('No token received from server');
 
       localStorage.setItem('sasnaka_token', token);
-      if (data.user) {
-        localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+      const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+      if (user) {
+        const resolvedPicture =
+          user.picture ||
+          user.profile_picture ||
+          user.avatar ||
+          user.avatar_url ||
+          user.profile_image ||
+          user.photo_url ||
+          '';
+        localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+        window.dispatchEvent(new Event('sasnaka_user_updated'));
       }
-      navigate('/dash');
+      navigate('/dashboard');
     } catch (err) {
       console.error('Login Error:', err);
       setError(err.message || 'Invalid email/phone or password');
@@ -116,10 +136,20 @@ const Login = () => {
             const token = data.token || data.access_token;
             if (!token) throw new Error('No authentication token received from server');
             localStorage.setItem('sasnaka_token', token);
-            if (data.user) {
-              localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+            const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+            if (user) {
+              const resolvedPicture =
+                user.picture ||
+                user.profile_picture ||
+                user.avatar ||
+                user.avatar_url ||
+                user.profile_image ||
+                user.photo_url ||
+                '';
+              localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+              window.dispatchEvent(new Event('sasnaka_user_updated'));
             }
-            navigate('/dash');
+            navigate('/dashboard');
           } catch (err) {
             console.error('Google Login Error:', err);
             setError(err.message || 'Google authentication failed');
@@ -172,15 +202,15 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Google Login Container */}
-          <div className="flex justify-center mb-5 sm:mb-6">
-            <div id="googleButtonDiv" className="w-full max-w-full min-w-0 flex justify-center min-h-[44px]">
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 border border-[#C3C6D7] rounded-full hover:bg-[#EEF1F5] font-semibold text-brand-ink text-sm transition-all hover:border-slate-300 shadow-xs cursor-pointer active:scale-[0.99]"
-              >
-                <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
+          {/* Modern Google Login Button */}
+          <div className="relative mb-5 sm:mb-6">
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="relative w-full flex items-center justify-center gap-3 min-h-[48px] py-3 px-5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50/80 hover:border-slate-300 active:bg-slate-100 font-bold text-brand-ink text-sm transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer group"
+            >
+              <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
+                <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path
                     fill="#4285F4"
                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -198,18 +228,29 @@ const Login = () => {
                     d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                   />
                 </svg>
-                <span>Continue with Google</span>
-              </button>
-            </div>
+              </div>
+              <span className="font-bold text-brand-ink tracking-tight text-[14.5px]">
+                Continue with Google
+              </span>
+            </button>
+
+            {/* Invisible Google GIS Overlay: forwards native click safely to GIS */}
+            <div
+              id="googleIframeContainer"
+              className="absolute inset-0 w-full h-full opacity-0 overflow-hidden cursor-pointer z-10 pointer-events-auto flex items-center justify-center [&>div]:!w-full [&>div]:!h-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-125"
+              aria-hidden="true"
+            />
           </div>
 
           {/* Divider */}
           <div className="relative my-5 sm:my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#E2E8F0]" />
+              <div className="w-full border-t border-[#E3E8EF]" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-brand-slate font-medium">or continue with</span>
+              <span className="bg-white px-3 text-brand-slate/80 font-bold uppercase tracking-wider text-[11px]">
+                or sign in with email
+              </span>
             </div>
           </div>
 

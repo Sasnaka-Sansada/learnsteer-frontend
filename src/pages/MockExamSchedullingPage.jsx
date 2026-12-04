@@ -19,7 +19,7 @@ import {
   Check,
   CalendarDays
 } from "lucide-react";
-import strategyBanner from "../assets/images/exam-strategy-banner.png";
+import strategyBanner from "../assets/images/exam-strategy-banner.webp";
 
 // Mock data for exams
 const mockExamsData = [
@@ -194,7 +194,7 @@ const MockExamSchedullingPage = () => {
 
           {/* Upcoming Schedule Card */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-slate-50/50">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
                   <Calendar size={18} className="text-[#004AC6]" />
@@ -444,6 +444,8 @@ const MockExamSchedullingPage = () => {
               <img
                 src={strategyBanner}
                 alt="Strategy study"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover opacity-45 group-hover:scale-105 transition-transform duration-700"
               />
             </div>

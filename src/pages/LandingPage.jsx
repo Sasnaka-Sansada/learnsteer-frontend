@@ -14,6 +14,8 @@ export default function LandingPage() {
             <img
               src="/learnsteer-mark.png"
               alt="Learn-Steer logo"
+              loading="eager"
+              decoding="async"
               className="drop-shadow-[0_6px_14px_rgba(30,120,200,0.28)] object-contain
                          w-10 h-10 sm:w-[52px] sm:h-[52px] group-hover:scale-105 transition-transform duration-300 ease-out"
             />

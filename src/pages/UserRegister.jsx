@@ -11,7 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import studentsImg from '../assets/images/students-register.png';
+import studentsImg from '../assets/images/students-register.webp';
 import Footer_2 from '../components/Footer_2';
 import { api } from '../services/api';
 
@@ -131,12 +131,12 @@ const UserRegister = () => {
     <div className="min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-12 w-full">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12 w-full">
         <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-14 items-start">
-          {/* ===== LEFT SIDE — Branding & Features ===== */}
-          <div className="w-full lg:w-[45%] xl:w-[42%] animate-modal-in order-2 lg:order-1">
+          {/* ===== LEFT SIDE — Branding & Features (Top on mobile, Left on desktop) ===== */}
+          <div className="w-full lg:w-[45%] xl:w-[42%] animate-modal-in order-1 lg:order-1">
             {/* Heading */}
-            <div className="mb-6 sm:mb-8 text-center lg:text-left">
+            <div className="mb-5 sm:mb-8 text-center lg:text-left">
               <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-brand-ink tracking-tight leading-tight">
                 Join <span className="text-sky-2">Learn-Steer</span>
               </h1>
@@ -150,7 +150,7 @@ const UserRegister = () => {
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="group relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3E8EF] shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 transform hover:-translate-y-1 cursor-default flex items-start sm:block gap-3.5 sm:gap-0"
+                  className="group relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3E8EF] shadow-xs sm:shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 transform hover:-translate-y-0.5 cursor-default flex items-start sm:block gap-3.5 sm:gap-0"
                   style={{ borderLeftColor: feature.color, borderLeftWidth: '4px' }}
                 >
                   <div
@@ -159,7 +159,7 @@ const UserRegister = () => {
                   >
                     {feature.icon}
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-bold text-brand-ink text-sm sm:text-base">
                       {feature.title}
                     </h3>
@@ -176,6 +176,8 @@ const UserRegister = () => {
               <img
                 src={studentsImg}
                 alt="Students collaborating together"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-44 sm:h-56 object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/90 via-brand-ink/40 to-transparent" />
@@ -188,9 +190,9 @@ const UserRegister = () => {
             </div>
           </div>
 
-          {/* ===== RIGHT SIDE — Registration Form Card ===== */}
-          <div className="w-full lg:w-[55%] xl:w-[58%] flex justify-center lg:justify-end order-1 lg:order-2">
-            <div className="w-full max-w-[540px] bg-white rounded-2xl sm:rounded-[26px] shadow-modal border border-[#E3E8EF] p-4.5 sm:p-7 md:p-8 lg:p-10 transition-all duration-300 animate-modal-in">
+          {/* ===== RIGHT SIDE — Registration Form Card (Under branding on mobile, Right on desktop) ===== */}
+          <div className="w-full lg:w-[55%] xl:w-[58%] flex justify-center lg:justify-end order-2 lg:order-2">
+            <div className="w-full max-w-[540px] bg-white rounded-2xl sm:rounded-[26px] shadow-sm sm:shadow-modal border border-[#E3E8EF] p-5 sm:p-7 md:p-8 lg:p-10 transition-all duration-300 animate-modal-in">
               <div className="mb-5 sm:mb-7">
                 <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-brand-ink tracking-tight">
                   Create Account

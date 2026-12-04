@@ -1,68 +1,65 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 
 // Importing Vercel Insights
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
-// Importing Components & Layouts
-import Login from './components/Login';
-import Dashboard from './pages/Dashboard';
-import StudentDashboard from './components/StudentDashboard';
-import ExamInterface from './components/ExamInterface';
-import FloatingWhatsApp from './components/FloatingWhatsapp';
+// Layout Component
 import SideBarLayout from './components/SideBarLayout';
 
-// Importing Pages
-import Home from './pages/Home';
-import LandingPage from './pages/LandingPage';
-import UserRegister from './pages/UserRegister';
-import About from './pages/About';
-import ContactUs from './pages/ContactUs';
-import SubjectHub from './pages/SubjectHub';
-import Profile from './pages/Profile';
-import LessonListPage from './pages/LessonListPage';
-import SubjectList from './pages/SubjectList';
-import LessonView from './pages/LessonView';
-import RevisionPage from './pages/RevisionPage';
-import PastPaperPage from './pages/pastPaperPage';
-import MCQExamRoom from './pages/MCQExamRoom';
-import ExamResultsAndReview from './pages/ExamResults&Review';
-import MockExamSchedullingPage from './pages/MockExamSchedullingPage';
-import ProgressAchievementsDashboard from './pages/ProgressAchievementsDashboard';
-import PrivacyPage from './pages/PrivacyPage';
-import TermsPage from './pages/TermsPage';
-import NotFoundPage from './pages/NotFoundPage';
-import Quiz from './pages/Quiz';
-import ComingSoon from './pages/ComingSoon';
+// Route-level Code Splitting for Performance
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Login = lazy(() => import('./components/Login'));
+const UserRegister = lazy(() => import('./pages/UserRegister'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Quiz = lazy(() => import('./pages/Quiz'));
+const Profile = lazy(() => import('./pages/Profile'));
+const MCQExamRoom = lazy(() => import('./pages/MCQExamRoom'));
+const ExamResultsAndReview = lazy(() => import('./pages/ExamResults&Review'));
+const MockExamSchedullingPage = lazy(() => import('./pages/MockExamSchedullingPage'));
+const ComingSoon = lazy(() => import('./pages/ComingSoon'));
+const About = lazy(() => import('./pages/About'));
+const ContactUs = lazy(() => import('./pages/ContactUs'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+// High-performance route loader
+const RouteLoader = () => (
+    <div className="min-h-screen bg-page flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+            <div className="w-9 h-9 border-[3px] border-sky-2 border-t-transparent rounded-full animate-spin" />
+            <span className="text-xs font-bold text-brand-slate tracking-wide">Loading Learn-Steer...</span>
+        </div>
+    </div>
+);
 
 function App() {
     const location = useLocation();
-    const isTakingExam = location.pathname.includes('/exam') || location.pathname.includes('/mcq-exam');
 
     return (
         <>
             <Analytics />
             <SpeedInsights />
-            {!isTakingExam && <FloatingWhatsApp />}
 
-            <Routes>
-                {/* Public & Landing Page */}
-                {/* <Route path="/" element={<Home />} /> */}
-                <Route path="/" element={<LandingPage />} />   { }
-                <Route path="/landing" element={<LandingPage />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<ContactUs />} />
-                <Route path="/help" element={<ContactUs />} />
-                <Route path="/forum" element={<ContactUs />} />
-                <Route path="/privacy" element={<PrivacyPage />} />
-                <Route path="/terms" element={<TermsPage />} />
-                <Route path="/quiz" element={<SideBarLayout><Quiz /></SideBarLayout>} />
-                <Route path="/quiz/:subjectId" element={<SideBarLayout><Quiz /></SideBarLayout>} />
+            <Suspense fallback={<RouteLoader />}>
+                <Routes>
+                    {/* Public & Landing Page */}
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/landing" element={<LandingPage />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/contact" element={<ContactUs />} />
+                    <Route path="/help" element={<ContactUs />} />
+                    <Route path="/forum" element={<ContactUs />} />
+                    <Route path="/privacy" element={<PrivacyPage />} />
+                    <Route path="/terms" element={<TermsPage />} />
+                    <Route path="/quiz" element={<SideBarLayout><Quiz /></SideBarLayout>} />
+                    <Route path="/quiz/:subjectId" element={<SideBarLayout><Quiz /></SideBarLayout>} />
 
-                {/* Authentication */}
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<UserRegister />} />
+                    {/* Authentication */}
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<UserRegister />} />
 
                 {/* Dashboard & Profile */}
                 <Route path="/dashboard" element={<Dashboard />} />
@@ -87,23 +84,20 @@ function App() {
                 <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
                 <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
 
-                {/* Progress & Rankings */}
-                {/* <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} /> */}
-                {/* <Route path="/rankings" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} /> */}
-                <Route path="/progress" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                    {/* Progress & Rankings */}
+                    <Route path="/progress" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                    <Route path="/coming-soon" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
 
-                {/* Coming Soon / Under Development Page */}
-                <Route path="/coming-soon" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                    {/* Compatibility / Fallback Redirects */}
+                    <Route path="/subjects" element={<Navigate to="/subjectlist" replace />} />
+                    <Route path="/subjecthub" element={<Navigate to="/subjectlist" replace />} />
+                    <Route path="/lessonlist" element={<Navigate to="/subjectlist" replace />} />
+                    <Route path="/lessonview" element={<Navigate to="/subjectlist" replace />} />
 
-                {/* Compatibility / Fallback Redirects */}
-                <Route path="/subjects" element={<Navigate to="/subjectlist" replace />} />
-                <Route path="/subjecthub" element={<Navigate to="/subjectlist" replace />} />
-                <Route path="/lessonlist" element={<Navigate to="/subjectlist" replace />} />
-                <Route path="/lessonview" element={<Navigate to="/subjectlist" replace />} />
-
-                {/* 404 Catch-All */}
-                <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+                    {/* 404 Catch-All */}
+                    <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+            </Suspense>
         </>
     );
 }

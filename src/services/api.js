@@ -1,5 +1,35 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
+// In-flight deduplication and short-term memory caching
+const inFlightRequests = new Map();
+const memCache = new Map();
+
+const cachedFetch = async (cacheKey, ttlMs, fetcher) => {
+    const cached = memCache.get(cacheKey);
+    const now = Date.now();
+    if (cached && (now - cached.timestamp < ttlMs)) {
+        return cached.data;
+    }
+
+    if (inFlightRequests.has(cacheKey)) {
+        return inFlightRequests.get(cacheKey);
+    }
+
+    const promise = fetcher()
+        .then((data) => {
+            memCache.set(cacheKey, { timestamp: Date.now(), data });
+            inFlightRequests.delete(cacheKey);
+            return data;
+        })
+        .catch((err) => {
+            inFlightRequests.delete(cacheKey);
+            throw err;
+        });
+
+    inFlightRequests.set(cacheKey, promise);
+    return promise;
+};
+
 // Helper to get headers with Token
 const getHeaders = () => {
     const token = localStorage.getItem('sasnaka_token');
@@ -24,6 +54,7 @@ const handleResponse = async (response) => {
 export const api = {
     // 1. LOGIN
     login: async (identifier, password) => {
+        memCache.clear();
         const response = await fetch(`${BASE_URL}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -34,14 +65,28 @@ export const api = {
             }),
         });
         const data = await handleResponse(response);
-        if (data.user) {
-            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+        if (user && typeof user === 'object') {
+            const resolvedPicture =
+                user.picture ||
+                user.profile_picture ||
+                user.avatar ||
+                user.avatar_url ||
+                user.profile_image ||
+                user.photo_url ||
+                '';
+            const userObj = { ...user, picture: resolvedPicture };
+            localStorage.setItem('sasnaka_user', JSON.stringify(userObj));
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new Event('sasnaka_user_updated'));
+            }
         }
         return data;
     },
 
     // 1a. REGISTER
     register: async (userData) => {
+        memCache.clear();
         let rawPhone = (userData.phone || userData.whatsapp_number || userData.whatsappNumber || '').trim();
         let formattedPhone = rawPhone;
         if (formattedPhone && !formattedPhone.startsWith('0') && formattedPhone.length === 9) {
@@ -104,47 +149,83 @@ export const api = {
 
     // 1b. GOOGLE LOGIN
     googleLogin: async (idToken) => {
+        memCache.clear();
         const response = await fetch(`${BASE_URL}/auth/google`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id_token: idToken }),
         });
         const data = await handleResponse(response);
-        if (data.user) {
-            localStorage.setItem('sasnaka_user', JSON.stringify(data.user));
+        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+        if (user && typeof user === 'object') {
+            const resolvedPicture =
+                user.picture ||
+                user.profile_picture ||
+                user.avatar ||
+                user.avatar_url ||
+                user.profile_image ||
+                user.photo_url ||
+                '';
+            const userObj = { ...user, picture: resolvedPicture };
+            localStorage.setItem('sasnaka_user', JSON.stringify(userObj));
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new Event('sasnaka_user_updated'));
+            }
         }
         return data;
     },
 
-    // 1c. GET ME (User Profile)
+    // 1c. GET ME (User Profile - deduplicated & cached)
     getMe: async () => {
-        try {
-            const response = await fetch(`${BASE_URL}/auth/me`, {
-                method: 'GET',
-                headers: getHeaders(),
-            });
-            const data = await handleResponse(response);
-            const user = data.data || data.user || data;
-            if (user && typeof user === 'object' && (user.email || user.student_id || user.first_name)) {
-                localStorage.setItem('sasnaka_user', JSON.stringify(user));
-            }
-            return user;
-        } catch (err) {
-            // Fallback to cached user info from login if available
-            const cached = localStorage.getItem('sasnaka_user');
-            if (cached) {
-                try {
-                    return JSON.parse(cached);
-                } catch (e) {
-                    console.log(e)
+        return cachedFetch('me', 4000, async () => {
+            try {
+                const response = await fetch(`${BASE_URL}/auth/me`, {
+                    method: 'GET',
+                    headers: getHeaders(),
+                });
+                const data = await handleResponse(response);
+                const user = data.data || data.user || data;
+                if (user && typeof user === 'object' && (user.email || user.student_id || user.first_name)) {
+                    let cached = {};
+                    try {
+                        cached = JSON.parse(localStorage.getItem('sasnaka_user') || '{}');
+                    } catch (e) {}
+                    const resolvedPicture =
+                        user.picture ||
+                        user.profile_picture ||
+                        user.avatar ||
+                        user.avatar_url ||
+                        user.profile_image ||
+                        user.photo_url ||
+                        cached.picture ||
+                        cached.avatar ||
+                        '';
+                    const merged = {
+                        ...cached,
+                        ...user,
+                        picture: resolvedPicture,
+                    };
+                    localStorage.setItem('sasnaka_user', JSON.stringify(merged));
+                    return merged;
                 }
+                return user;
+            } catch (err) {
+                // Fallback to cached user info from login if available
+                const cached = localStorage.getItem('sasnaka_user');
+                if (cached) {
+                    try {
+                        return JSON.parse(cached);
+                    } catch (e) {}
+                }
+                throw err;
             }
-            throw err;
-        }
+        });
     },
 
     // 1d. LOGOUT
     logout: async () => {
+        memCache.clear();
+        inFlightRequests.clear();
         try {
             await fetch(`${BASE_URL}/auth/logout`, {
                 method: 'POST',
@@ -159,6 +240,7 @@ export const api = {
 
     // 1e. UPDATE PROFILE
     updateProfile: async (profileData) => {
+        memCache.delete('me');
         let response = await fetch(`${BASE_URL}/auth/profile`, {
             method: 'PUT',
             headers: getHeaders(),
@@ -229,26 +311,24 @@ export const api = {
             .catch(error => console.error("❌ Wakeup ping failed (Likely CORS or Network):", error));
     },
 
-
-    // 6. Get Subjects for User
+    // 6. Get Subjects for User (Cached for 30 seconds)
     subjects: async () => {
-        const response = await fetch(`${BASE_URL}/subjects`, {
-            method: 'GET',
-            headers: getHeaders(),
-        })
+        return cachedFetch('subjects', 30000, async () => {
+            const response = await fetch(`${BASE_URL}/subjects`, {
+                method: 'GET',
+                headers: getHeaders(),
+            });
+            return handleResponse(response);
+        });
+    },
 
-        return handleResponse(response);
-
-    }
-    ,
     // 7. Get Specific Subject Lessonlist 
     lessonListSpecificSubject: async (id) => {
         const response = await fetch(`${BASE_URL}/subjects/${id}/lessonlist`, {
             method: 'GET',
             headers: getHeaders(),
-        })
-
-        return handleResponse(response)
+        });
+        return handleResponse(response);
     },
 
     // 8. Get lessonById for lessonView Page
@@ -256,12 +336,7 @@ export const api = {
         const response = await fetch(`${BASE_URL}/lessons/${id}`, {
             method: 'GET',
             headers: getHeaders(),
-        })
-
-        return handleResponse(response)
+        });
+        return handleResponse(response);
     }
-
-
-
-
 };

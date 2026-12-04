@@ -16,6 +16,8 @@ const Footer_2 = () => {
                 <img
                   src="/learnsteer-mark.png"
                   alt="Learn-Steer 2.0 logo"
+                  loading="lazy"
+                  decoding="async"
                   className="w-[52px] h-[52px] object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300 ease-out"
                 />
                 <div className="flex flex-col leading-none">
@@ -46,6 +48,8 @@ const Footer_2 = () => {
                 <img
                   src="/sasnaka-logo.png"
                   alt="Sasnaka Sansada Foundation"
+                  loading="lazy"
+                  decoding="async"
                   className="h-[60px] max-h-[80px] w-auto object-contain"
                 />
               </a>

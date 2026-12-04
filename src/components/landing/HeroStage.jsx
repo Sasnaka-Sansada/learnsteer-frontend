@@ -51,6 +51,8 @@ export default function HeroStage() {
         src={HERO_SRC}
         alt="A diverse group of cheering graduate students"
         className="w-full h-full object-cover object-top block"
+        fetchPriority="high"
+        decoding="async"
       />
     </div>
   );
