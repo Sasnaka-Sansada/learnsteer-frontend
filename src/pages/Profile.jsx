@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchCurrentUser, setUser, selectCurrentUser, selectAuthStatus } from '../store/authSlice';
 import { api } from '../services/api';
 import { 
   User, 
@@ -19,7 +21,10 @@ import {
 
 const Profile = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const reduxUser = useSelector(selectCurrentUser);
+  const authStatus = useSelector(selectAuthStatus);
+  const [loading, setLoading] = useState(!reduxUser);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -75,53 +80,53 @@ const Profile = () => {
       return;
     }
 
-    const fetchUserProfile = async () => {
-      try {
-        setLoading(true);
-        const user = await api.getMe();
-        if (user) {
-          const resolvedPic =
-            user.picture ||
-            user.profile_picture ||
-            user.avatar ||
-            user.avatar_url ||
-            user.profile_image ||
-            user.photo_url ||
-            formData.picture ||
-            '';
-          setFormData({
-            first_name: user.first_name || '',
-            last_name: user.last_name || '',
-            email: user.email || '',
-            nic: user.nic || user.student_id || '',
-            phone: user.phone || user.whatsapp_number || '',
-            whatsapp_number: user.whatsapp_number || user.phone || '',
-            school: user.school || '',
-            district: user.district || '',
-            stream: user.stream && user.stream !== 'N/A' ? user.stream : 'Bio Science',
-            medium: user.medium && user.medium !== 'N/A' ? user.medium : 'Sinhala',
-            exam_year: user.exam_year || (user.al_year ? parseInt(user.al_year) : 2025),
-            al_batch: user.al_batch || user.al_year || (user.exam_year ? String(user.exam_year) : '2025'),
-            al_attempt: user.al_attempt || '1',
-            role: user.role || 'student',
-            picture: resolvedPic
-          });
-          setImgError(false);
-          setErrorMessage('');
-        }
-      } catch (err) {
+    dispatch(fetchCurrentUser())
+      .unwrap()
+      .catch((err) => {
         console.error("Error loading profile:", err);
         const cached = localStorage.getItem('sasnaka_user');
         if (!cached) {
-          setErrorMessage(err.message || "Failed to load user profile");
+          setErrorMessage(typeof err === 'string' ? err : err?.message || "Failed to load user profile");
         }
-      } finally {
+      })
+      .finally(() => {
         setLoading(false);
-      }
-    };
+      });
+  }, [navigate, dispatch]);
 
-    fetchUserProfile();
-  }, [navigate]);
+  useEffect(() => {
+    if (!reduxUser) return;
+    const resolvedPic =
+      reduxUser.picture ||
+      reduxUser.profile_picture ||
+      reduxUser.avatar ||
+      reduxUser.avatar_url ||
+      reduxUser.profile_image ||
+      reduxUser.photo_url ||
+      '';
+    setFormData((prev) => ({
+      first_name: reduxUser.first_name || '',
+      last_name: reduxUser.last_name || '',
+      email: reduxUser.email || '',
+      nic: reduxUser.nic || reduxUser.student_id || '',
+      phone: reduxUser.phone || reduxUser.whatsapp_number || '',
+      whatsapp_number: reduxUser.whatsapp_number || reduxUser.phone || '',
+      school: reduxUser.school || '',
+      district: reduxUser.district || '',
+      stream: reduxUser.stream && reduxUser.stream !== 'N/A' ? reduxUser.stream : 'Bio Science',
+      medium: reduxUser.medium && reduxUser.medium !== 'N/A' ? reduxUser.medium : 'Sinhala',
+      exam_year: reduxUser.exam_year || (reduxUser.al_year ? parseInt(reduxUser.al_year) : 2025),
+      al_batch: reduxUser.al_batch || reduxUser.al_year || (reduxUser.exam_year ? String(reduxUser.exam_year) : '2025'),
+      al_attempt: reduxUser.al_attempt || '1',
+      role: reduxUser.role || 'student',
+      picture: resolvedPic || prev.picture || ''
+    }));
+    setImgError(false);
+    setErrorMessage('');
+    if (authStatus !== 'loading') {
+      setLoading(false);
+    }
+  }, [reduxUser, authStatus]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -175,6 +180,7 @@ const Profile = () => {
           picture: resolvedPic,
         };
         localStorage.setItem('sasnaka_user', JSON.stringify(mergedUser));
+        dispatch(setUser({ user: mergedUser, fromServer: true }));
         window.dispatchEvent(new Event('sasnaka_user_updated'));
 
         setFormData((prev) => ({

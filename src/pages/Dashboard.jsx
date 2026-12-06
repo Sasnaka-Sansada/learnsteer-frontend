@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
 import { api } from "../services/api";
 import {
   ChevronRight,
@@ -688,14 +690,8 @@ const Footer = () => {
 // ─── Root Dashboard ───────────────────────────────────────────────────────────
 export default function Dashboard() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(() => {
-    try {
-      const cached = localStorage.getItem("sasnaka_user");
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
+  const dispatch = useDispatch();
+  const user = useSelector(selectCurrentUser);
 
   useEffect(() => {
     const token = localStorage.getItem("sasnaka_token");
@@ -704,30 +700,8 @@ export default function Dashboard() {
       return;
     }
 
-    const fetchUser = async () => {
-      try {
-        const profile = await api.getMe();
-        if (profile) setUser(profile);
-      } catch (err) {
-        console.warn("Could not fetch profile details:", err);
-      }
-    };
-
-    fetchUser();
-    const syncUser = () => {
-      try {
-        const cached = localStorage.getItem("sasnaka_user");
-        if (cached) setUser(JSON.parse(cached));
-      } catch (e) { }
-    };
-
-    window.addEventListener("storage", syncUser);
-    window.addEventListener("sasnaka_user_updated", syncUser);
-    return () => {
-      window.removeEventListener("storage", syncUser);
-      window.removeEventListener("sasnaka_user_updated", syncUser);
-    };
-  }, [navigate]);
+    dispatch(fetchCurrentUser());
+  }, [navigate, dispatch]);
 
   return (
     <div className="w-full text-brand-navy selection:bg-sky-1/25 selection:text-sky-deep">

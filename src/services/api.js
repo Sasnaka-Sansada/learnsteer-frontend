@@ -176,8 +176,11 @@ export const api = {
     },
 
     // 1c. GET ME (User Profile - deduplicated & cached)
-    getMe: async () => {
-        return cachedFetch('me', 4000, async () => {
+    getMe: async ({ force = false } = {}) => {
+        if (force) {
+            memCache.delete('me');
+        }
+        return cachedFetch('me', 5 * 60 * 1000, async () => {
             try {
                 const response = await fetch(`${BASE_URL}/auth/me`, {
                     method: 'GET',
@@ -236,6 +239,9 @@ export const api = {
         }
         localStorage.removeItem('sasnaka_token');
         localStorage.removeItem('sasnaka_user');
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('sasnaka_auth_cleared'));
+        }
     },
 
     // 1e. UPDATE PROFILE
@@ -257,11 +263,15 @@ export const api = {
         }
 
         const res = await handleResponse(response);
+        const updatedFromRes = res?.user || res?.data || res;
+        if (updatedFromRes && typeof updatedFromRes === 'object' && (updatedFromRes.email || updatedFromRes.student_id || updatedFromRes.first_name)) {
+            return updatedFromRes;
+        }
         try {
-            const updated = await api.getMe();
+            const updated = await api.getMe({ force: true });
             return updated;
         } catch (e) {
-            console.log(e)
+            console.log(e);
             return res;
         }
     },
