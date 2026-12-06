@@ -239,6 +239,7 @@ export const api = {
         }
         localStorage.removeItem('sasnaka_token');
         localStorage.removeItem('sasnaka_user');
+        localStorage.removeItem('dashboard')
         if (typeof window !== 'undefined') {
             window.dispatchEvent(new Event('sasnaka_auth_cleared'));
         }
