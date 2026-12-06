@@ -220,7 +220,7 @@ export default function LandingContent() {
           </div>
 
           <h2 className="font-heading font-extrabold text-2xl sm:text-4xl md:text-5xl text-brand-ink tracking-tight max-w-4xl mx-auto leading-[1.14]">
-            Democratizing Advanced Level Education Across Sri Lanka —{' '}
+            Democratizing Advanced Level Education Across Sri Lanka -{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-2 via-sky-deep to-blue-600">
               100% Free.
             </span>

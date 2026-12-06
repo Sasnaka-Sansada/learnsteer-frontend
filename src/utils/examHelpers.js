@@ -167,7 +167,7 @@ export const isAnswerCorrect = (q, selectedOptionId) => {
 
 /**
  * Converts a selected option ID (or label/index) to the lowercase option letter
- * ("a", "b", "c", "d", "e") expected by `POST /submissions`.
+ * ("a", "b", "c", "d", "e") expected by `POST /create_submission`.
  */
 export const optionIdToLetter = (question, selectedOptionId) => {
   if (selectedOptionId === undefined || selectedOptionId === null) return "";
@@ -184,7 +184,7 @@ export const optionIdToLetter = (question, selectedOptionId) => {
 };
 
 /**
- * Converts a lowercase option letter ("a", "b", ...) from `GET /submissions`
+ * Converts a lowercase option letter ("a", "b", ...) from `GET /get_submissions`
  * back to the corresponding option ID in `question.options`.
  */
 export const optionLetterToId = (question, letter) => {
@@ -220,7 +220,7 @@ export const buildSubmissionPayload = (exam, answers, startedAt) => {
 };
 
 /**
- * Finds the matching submission entry from `api.getQuizHistory()` (`GET /submissions`).
+ * Finds the matching submission entry from `api.getQuizHistory()` (`GET /get_submissions`).
  */
 export const findMatchingSubmission = (historyResponse, quizId, submissionId = null) => {
   const list = Array.isArray(historyResponse)
@@ -251,7 +251,7 @@ export const findMatchingSubmission = (historyResponse, quizId, submissionId = n
 };
 
 /**
- * Normalizes a `POST /submissions` or `GET /submissions` submission object
+ * Normalizes a `POST /create_submission` or `GET /get_submissions` submission object
  * and merges per-question grading, correct answers, and wiwarana explanations
  * back into the normalized exam object.
  */
