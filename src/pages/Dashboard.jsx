@@ -511,6 +511,7 @@ const WeeklyLeaderboard = ({ entries = [], loading = false }) => {
       rank: item.rank,
       userId: item.user_id,
       name: item.name || item.nickname || "Student",
+      picture: item.picture || "",
       xp: Number(item.xp) || 0,
       isGold,
       isUser,
@@ -572,7 +573,7 @@ const WeeklyLeaderboard = ({ entries = [], loading = false }) => {
             </p>
           </div>
         ) : (
-          mappedEntries.map(({ rank, userId, name, xp, isGold, isUser, bg, border, rankColor }) => (
+          mappedEntries.map(({ rank, userId, name, picture, xp, isGold, isUser, bg, border, rankColor }) => (
             <div
               key={`${rank}-${userId ?? name}`}
               className={`flex items-center gap-2.5 sm:gap-3 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-[16px] border ${bg} ${border} hover:scale-[1.01] transition-transform duration-200`}
@@ -582,6 +583,7 @@ const WeeklyLeaderboard = ({ entries = [], loading = false }) => {
               </span>
               <Avatar
                 name={name}
+                picture={picture}
                 size="w-7 h-7 sm:w-8 sm:h-8"
                 textSize="text-[10px] sm:text-[11px]"
                 bg={isUser ? "bg-sky-2 text-white" : isGold ? "bg-amber-200 text-amber-900" : "bg-[#EEF2F6] text-brand-slate"}

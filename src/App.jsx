@@ -19,6 +19,8 @@ const MCQExamRoom = lazy(() => import('./pages/MCQExamRoom'));
 const ExamResultsAndReview = lazy(() => import('./pages/ExamResults&Review'));
 const MockExamSchedullingPage = lazy(() => import('./pages/MockExamSchedullingPage'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
+const ProgressAchievementsDashboard = lazy(() => import('./pages/ProgressAchievementsDashboard'));
+const AdminPlatformDashboard = lazy(() => import('./pages/AdminPlatformDashboard'));
 const About = lazy(() => import('./pages/About'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
@@ -90,7 +92,7 @@ function App() {
                 <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
 
                     {/* Progress & Rankings */}
-                    <Route path="/progress" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                    <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
                     <Route path="/coming-soon" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
 
                     {/* Compatibility / Fallback Redirects */}
@@ -98,6 +100,9 @@ function App() {
                     <Route path="/subjecthub" element={<Navigate to="/subjectlist" replace />} />
                     <Route path="/lessonlist" element={<Navigate to="/subjectlist" replace />} />
                     <Route path="/lessonview" element={<Navigate to="/subjectlist" replace />} />
+
+                    {/* Platform Admin Console (Separate Auth) */}
+                    <Route path="/admin" element={<AdminPlatformDashboard />} />
 
                     {/* 404 Catch-All */}
                     <Route path="*" element={<NotFoundPage />} />
