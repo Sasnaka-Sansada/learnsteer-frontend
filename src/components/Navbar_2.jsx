@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
+import useDashboardData from '../hooks/useDashboardData.js'
 import {
   Menu,
   X,
@@ -68,6 +69,59 @@ const Navbar_2 = () => {
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const {data,loading,error} = useDashboardData();
+  const userDash = data?.data?.user;
+  const rank = userDash?.island_rank;
+  const streak = userDash?.day_streak;
+console.log(streak)
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem("sasnaka_user");
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Fetch logged in user profile and persist to localStorage on first load
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem("sasnaka_token");
+        if (token) {
+          const profile = await api.getMe();
+          if (profile && typeof profile === "object") {
+            let cachedUser = {};
+            try {
+              cachedUser = JSON.parse(localStorage.getItem("sasnaka_user") || "{}");
+            } catch (e) {}
+
+            const resolvedPicture =
+              profile.picture ||
+              profile.avatar ||
+              profile.profile_picture ||
+              profile.avatar_url ||
+              profile.profile_image ||
+              cachedUser.picture ||
+              cachedUser.avatar ||
+              "";
+
+            const merged = {
+              ...cachedUser,
+              ...profile,
+              picture: resolvedPicture,
+            };
+
+            setUser(merged);
+            localStorage.setItem("sasnaka_user", JSON.stringify(merged));
+          }
+        }
+      } catch (err) {
+        console.warn("Navbar_2 could not fetch user profile:", err);
+      }
+    };
+    fetchUser();
+  }, []);
 
   // Fetch logged in user profile only if not already loaded in Redux store
   useEffect(() => {
@@ -148,6 +202,9 @@ const Navbar_2 = () => {
     user?.profile_image ||
     user?.photo_url ||
     "";
+    if (loading) return <p>Loading...</p>;
+if (error) return <p>Error: {error}</p>;
+
 
   return (
     <>
@@ -181,13 +238,13 @@ const Navbar_2 = () => {
             to="/progress"
             className="flex items-center gap-1.5 bg-[#FFB25A]/[0.16] text-[#B05E12] px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#FFB25A]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
           >
-            <FaTrophy className="w-3.5 h-3.5" /> Island Rank #24
+            <FaTrophy className="w-3.5 h-3.5" /> Island Rank {rank}
           </Link>
           <Link
             to="/progress"
             className="flex items-center gap-1.5 bg-[#EEF1F5] text-brand-ink px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#E3E8EF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
           >
-            <FaFire className="w-3.5 h-3.5" /> 12-day Streak
+            <FaFire className="w-3.5 h-3.5" /> {streak}-day Streak
           </Link>
           <button
             type="button"
@@ -315,7 +372,7 @@ const Navbar_2 = () => {
               <span className="text-[10px] uppercase font-bold text-[#B05E12]/80 tracking-wider">
                 Island Rank
               </span>
-              <span className="text-sm font-extrabold text-[#B05E12]">#24</span>
+              <span className="text-sm font-extrabold text-[#B05E12]">{rank}</span>
             </Link>
 
             <Link
@@ -327,7 +384,7 @@ const Navbar_2 = () => {
               <span className="text-[10px] uppercase font-bold text-brand-slate tracking-wider">
                 Daily Streak
               </span>
-              <span className="text-sm font-extrabold text-brand-ink">12 Days</span>
+              <span className="text-sm font-extrabold text-brand-ink">{streak} Days</span>
             </Link>
           </div>
 

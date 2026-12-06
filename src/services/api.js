@@ -275,7 +275,15 @@ export const api = {
             return res;
         }
     },
-
+    // User Dashboard 
+    getDashboard: async () => {
+        const respone = await fetch(`${BASE_URL}/dashboard`, {
+            method: 'GET',
+            headers: getHeaders(),
+        });
+        return handleResponse(respone);
+    },
+    
     // 2. GET QUIZZES (Dashboard)
     getQuizzes: async () => {
         const response = await fetch(`${BASE_URL}/quizzes`, {
