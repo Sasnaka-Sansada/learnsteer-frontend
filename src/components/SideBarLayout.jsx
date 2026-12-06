@@ -18,7 +18,8 @@ import Navbar_2 from './Navbar_2'
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'My Subjects', path: '/subjectlist', icon: ClipboardList },
-  { label: 'Quiz', path: '/quiz', icon: BadgeQuestionMark },
+   { label: 'Quiz', path: '/mcq-exam', icon: BadgeQuestionMark },
+  // { label: 'Quiz', path: '/quiz', icon: BadgeQuestionMark },
   // { label: 'Exams Hub', path: '/exam-results', icon: Zap },
   // { label: 'Mock Exams', path: '/mock-exams', icon: Calendar },
   { label: 'Progress & Achievements', path: '/progress', icon: BarChart3 },

@@ -24,7 +24,12 @@ const ContactUs = lazy(() => import('./pages/ContactUs'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-
+const StudentDashboard = lazy(()=> import('./components/StudentDashboard'))
+const ExamInterface = lazy(() => import('./components/ExamInterface'))
+import SubjectList from './pages/SubjectList';
+import LessonView from './pages/LessonView';
+import SubjectHub from './pages/SubjectHub';
+import LessonListPage from './pages/LessonListPage';
 // High-performance route loader
 const RouteLoader = () => (
     <div className="min-h-screen bg-page flex items-center justify-center">
@@ -61,20 +66,28 @@ function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<UserRegister />} />
 
-                    {/* Dashboard & Profile */}
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/profile" element={<Profile />} />
+                {/* Dashboard & Profile */}
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/dash" element={<Dashboard />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
+                <Route path="/exam/:examId" element={<SideBarLayout><ExamInterface /></SideBarLayout>} />
+                <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
+                <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
+                <Route path="/subjectlist" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<SideBarLayout><LessonView /></SideBarLayout>} />
+                {/* <Route path="/revision" element={<RevisionPage />} /> */}
+                 <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                {/* <Route path="/pastpapers" element={<PastPaperPage />} /> */}
+                <Route path="/pastpapers" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
 
-                    {/* Subjects & Revision */}
-                    <Route path="/subjectlist" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
-                    <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
-                    <Route path="/resources" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
-                    <Route path="/pastpapers" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                {/* <Route path="/past-papers" element={<PastPaperPage />} /> */}
 
-                    {/* Exams & Quizzes */}
-                    <Route path="/mcq-exam" element={<MCQExamRoom />} />
-                    <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
-                    <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
+                {/* Exams & Quizzes */}
+                <Route path="/mcq-exam" element={<MCQExamRoom />} />
+                <Route path="/mcq-exam/:quizId" element={<MCQExamRoom />} />
+                <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
+                <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
 
                     {/* Progress & Rankings */}
                     <Route path="/progress" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />

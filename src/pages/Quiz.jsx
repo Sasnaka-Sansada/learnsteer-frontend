@@ -140,58 +140,6 @@ const resolveSubjectPalette = (subjectName = "", index = 0) => {
     return SUBJECT_PALETTES[index % SUBJECT_PALETTES.length];
 };
 
-const resolveSubjectColor = (color, subjectName = "") => {
-    if (color && typeof color === "string" && color.startsWith("#")) return color;
-    return resolveSubjectPalette(subjectName).color;
-};
-
-// ─── Dynamic High-Yield Quiz Generator for Any Subject ────────────────────────
-const generateDefaultQuizzes = (subjectName = "Subject") => {
-    const slug = subjectName.toLowerCase().replace(/[^a-z0-9]/g, "-");
-    return [
-        {
-            id: `${slug}-01`,
-            title: `${subjectName} — Core Concepts & Fundamentals`,
-            unit: "Unit 01: Foundations & Key Principles",
-            duration: 25,
-            questionsCount: 20,
-            difficulty: "Standard A/L",
-            type: "Unit Test",
-            description: `Comprehensive diagnostic quiz testing fundamental theories and problem-solving in ${subjectName}.`,
-        },
-        {
-            id: `${slug}-02`,
-            title: `${subjectName} — National Past Paper Model Exam`,
-            unit: "Comprehensive Syllabus Examination",
-            duration: 35,
-            questionsCount: 30,
-            difficulty: "Past Paper Model",
-            type: "Past Paper",
-            description: `Structured according to recent G.C.E. A/L paper formats with official marking criteria.`,
-        },
-        {
-            id: `${slug}-03`,
-            title: `${subjectName} — 15-Minute Speed Recall Drill`,
-            unit: "Speed & Accuracy Sprint",
-            duration: 15,
-            questionsCount: 15,
-            difficulty: "Speed Sprint",
-            type: "Speed Drill",
-            description: `Rapid-fire multiple choice questions to train reaction time and high-yield fact retrieval.`,
-        },
-        {
-            id: `${slug}-04`,
-            title: `${subjectName} — Advanced Unit Problem Solving`,
-            unit: "Advanced Applications & Calculations",
-            duration: 30,
-            questionsCount: 25,
-            difficulty: "Standard A/L",
-            type: "Unit Test",
-            description: `Challenging problem sets designed to build deep conceptual clarity and calculation precision.`,
-        },
-    ];
-};
-
 // ─── Main Quiz Component (Handles /quiz and /quiz/:subjectId) ─────────────────
 export default function Quiz() {
     const { subjectId } = useParams();
@@ -309,22 +257,7 @@ export default function Quiz() {
             });
         }
 
-        // Default science fallback if API returned 0 subjects
-        const fallbackNames = ["Biology", "Chemistry", "Physics"];
-        return fallbackNames.map((name, idx) => {
-            const palette = resolveSubjectPalette(name, idx);
-            return {
-                id: name.toLowerCase(),
-                name,
-                code: name.slice(0, 3).toUpperCase(),
-                icon: resolveSubjectIcon(null, name),
-                color: palette.color,
-                palette,
-                totalPapers: 4,
-                totalLessons: 12,
-                completion: 0,
-            };
-        });
+        return [];
     }, [apiSubjects]);
 
     // Determine current subject if on route /quiz/:subjectId
@@ -396,12 +329,8 @@ export default function Quiz() {
                 isApiQuiz: true,
             }));
 
-        // Curated dynamic papers for this subject
-        const defaultQuizzes = generateDefaultQuizzes(currentSubject.name);
-        const combined = [...apiMatches, ...defaultQuizzes];
-
         // Filter by search query
-        let filtered = combined;
+        let filtered = apiMatches;
         if (searchQuery.trim()) {
             const q = searchQuery.toLowerCase();
             filtered = filtered.filter(
@@ -555,21 +484,27 @@ export default function Quiz() {
                             <HelpCircle size={24} />
                         </div>
                         <h4 className="font-heading font-extrabold text-base sm:text-lg text-brand-ink mb-1">
-                            No quizzes match your filter
+                            {searchQuery.trim() || formatFilter !== "All"
+                                ? "No quizzes match your filter"
+                                : "No quizzes available yet"}
                         </h4>
                         <p className="text-xs sm:text-sm text-brand-slate max-w-sm mx-auto mb-4 font-medium">
-                            Try resetting your search query or format filter to view all available papers for {currentSubject.name}.
+                            {searchQuery.trim() || formatFilter !== "All"
+                                ? `Try resetting your search query or format filter to view all available papers for ${currentSubject.name}.`
+                                : `Quizzes for ${currentSubject.name} will appear here once published.`}
                         </p>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setSearchQuery("");
-                                setFormatFilter("All");
-                            }}
-                            className="px-5 py-2.5 bg-brand-ink text-white rounded-full text-xs font-bold hover:bg-brand-navy transition-all duration-200 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-95 cursor-pointer"
-                        >
-                            Reset Filters
-                        </button>
+                        {(searchQuery.trim() || formatFilter !== "All") && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearchQuery("");
+                                    setFormatFilter("All");
+                                }}
+                                className="px-5 py-2.5 bg-brand-ink text-white rounded-full text-xs font-bold hover:bg-brand-navy transition-all shadow-pill-sm cursor-pointer"
+                            >
+                                Reset Filters
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -792,6 +727,11 @@ export default function Quiz() {
                         <div className="col-span-full py-16 text-center text-brand-slate flex flex-col items-center justify-center gap-3 bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-pill-sm animate-pulse">
                             <div className="w-7 h-7 border-2 border-sky-2 border-t-transparent rounded-full animate-spin" />
                             <span className="text-xs sm:text-sm font-semibold">Loading your enrolled subjects...</span>
+                        </div>
+                    ) : subjectsList.length === 0 ? (
+                        <div className="col-span-full py-16 text-center text-brand-slate bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-pill-sm">
+                            <p className="text-sm font-bold text-brand-ink mb-1">No subjects available yet</p>
+                            <p className="text-xs font-medium">Subjects will appear here once your enrollment is loaded.</p>
                         </div>
                     ) : (
                         subjectsList.map((subject, idx) => {

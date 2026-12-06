@@ -39,13 +39,17 @@ export default defineConfig({
         chunkSizeWarningLimit: 800,
     },
     server: {
+        host: true,
         proxy: {
             '/api': {
-                // The backend URL from the curl command
                 target: 'https://ss-quiz-platform-backend-8f9b2c83591e.herokuapp.com',
                 changeOrigin: true,
                 secure: false,
+                headers: {
+                    Origin: 'http://localhost:5173',
+                },
             }
         }
     }
 })
+
