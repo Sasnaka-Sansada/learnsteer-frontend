@@ -176,8 +176,11 @@ export const api = {
     },
 
     // 1c. GET ME (User Profile - deduplicated & cached)
-    getMe: async () => {
-        return cachedFetch('me', 4000, async () => {
+    getMe: async ({ force = false } = {}) => {
+        if (force) {
+            memCache.delete('me');
+        }
+        return cachedFetch('me', 5 * 60 * 1000, async () => {
             try {
                 const response = await fetch(`${BASE_URL}/auth/me`, {
                     method: 'GET',
@@ -237,6 +240,9 @@ export const api = {
         localStorage.removeItem('sasnaka_token');
         localStorage.removeItem('sasnaka_user');
         localStorage.removeItem('dashboard')
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('sasnaka_auth_cleared'));
+        }
     },
 
     // 1e. UPDATE PROFILE
@@ -258,11 +264,15 @@ export const api = {
         }
 
         const res = await handleResponse(response);
+        const updatedFromRes = res?.user || res?.data || res;
+        if (updatedFromRes && typeof updatedFromRes === 'object' && (updatedFromRes.email || updatedFromRes.student_id || updatedFromRes.first_name)) {
+            return updatedFromRes;
+        }
         try {
-            const updated = await api.getMe();
+            const updated = await api.getMe({ force: true });
             return updated;
         } catch (e) {
-            console.log(e)
+            console.log(e);
             return res;
         }
     },
@@ -284,14 +294,16 @@ export const api = {
         return handleResponse(response);
     },
 
-    // 3. START QUIZ (Get Questions)
+    // 3. START QUIZ (Get Questions - deduplicated & short-term cached)
     startQuiz: async (quizId = 12) => {
         const id = quizId ?? 12;
-        const response = await fetch(`${BASE_URL}/quizzes/${id}/start`, {
-            method: 'GET',
-            headers: getHeaders(),
+        return cachedFetch(`quiz_start_${id}`, 15000, async () => {
+            const response = await fetch(`${BASE_URL}/quizzes/${id}/start`, {
+                method: 'GET',
+                headers: getHeaders(),
+            });
+            return handleResponse(response);
         });
-        return handleResponse(response);
     },
 
     // 4. SUBMIT QUIZ
@@ -312,15 +324,7 @@ export const api = {
         return handleResponse(response);
     },
 
-    // 5. WAKEUP SERVER (Debugging Version)
-    wakeup: () => {
-        console.log("⏰ Sending wakeup ping to server...");
-        fetch(`${BASE_URL}/wakeup`)
-            .then(response => console.log("✅ Wakeup ping reached server. Status:", response.status))
-            .catch(error => console.error("❌ Wakeup ping failed (Likely CORS or Network):", error));
-    },
-
-    // 6. Get Subjects for User (Cached for 30 seconds)
+    // 5. Get Subjects for User (Cached for 30 seconds)
     subjects: async () => {
         return cachedFetch('subjects', 30000, async () => {
             const response = await fetch(`${BASE_URL}/subjects`, {
