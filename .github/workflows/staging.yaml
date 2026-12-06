@@ -1,4 +1,4 @@
-name: LS2.0 Production Deployment
+name: LS2.0 Staging Deployment
 
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -7,11 +7,11 @@ env:
 on:
   push:
     branches:
-      - main
+      - develop
   workflow_dispatch:
 
 jobs:
-  Deploy-Production:
+  Deploy-Staging:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
