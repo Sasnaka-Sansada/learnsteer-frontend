@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
@@ -16,6 +16,11 @@ import {
 import { playSound } from "../utils/sounds";
 import useExamTimer from "../hooks/useExamTimer";
 import useExamKeyboard from "../hooks/useExamKeyboard";
+import {
+  clearExamProgress,
+  loadExamProgress,
+  saveExamProgress,
+} from "../utils/examProgressStorage";
 
 import Keyframes from "../components/exam/Keyframes";
 import ExamHeader from "../components/exam/ExamHeader";
@@ -25,47 +30,179 @@ import NavigatorSheet from "../components/exam/NavigatorSheet";
 import { PauseModal, ConfirmSubmitModal } from "../components/exam/ExamModals";
 import ResultScreen from "../components/exam/ResultScreen";
 
+const clampQuestionIndex = (index, totalQuestions) => {
+  if (!Number.isFinite(index) || totalQuestions <= 0) return 0;
+  return Math.min(Math.max(0, Math.floor(index)), totalQuestions - 1);
+};
 
 export default function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
   const { quizId: paramQuizId } = useParams();
-  const quizId = paramQuizId ?? location.state?.quizId;
+  const routeQuizId = paramQuizId ?? location.state?.quizId ?? null;
+  const initialExamData = location.state?.examData;
+  const isInitialRetake = Boolean(location.state?.retake);
+
+  const initialStorageQuizId = useMemo(() => {
+    if (routeQuizId !== null && routeQuizId !== undefined && routeQuizId !== "") {
+      return String(routeQuizId);
+    }
+    if (initialExamData) {
+      return String(normalizeExamData(initialExamData).id);
+    }
+    return null;
+  }, [routeQuizId, initialExamData]);
+
+  const initialSavedProgress = useMemo(() => {
+    if (!initialExamData || isInitialRetake || !initialStorageQuizId) return null;
+    return loadExamProgress(initialStorageQuizId);
+  }, [initialExamData, isInitialRetake, initialStorageQuizId]);
+
   const { isLoggedIn } = useAuth();
 
-  // Normalize incoming API payload (or fetch from `api.startQuiz(quizId)`)
-  const [rawExamData, setRawExamData] = useState(location.state?.examData);
-  const [isLoading, setIsLoading] = useState(!location.state?.examData);
+  // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
+  const [rawExamData, setRawExamData] = useState(initialExamData);
+  const [isLoading, setIsLoading] = useState(!initialExamData);
   const [loadError, setLoadError] = useState(null);
-  const [startedAt, setStartedAt] = useState(() =>
-    location.state?.examData ? new Date().toISOString() : null
+  const [hydratedQuizId, setHydratedQuizId] = useState(() =>
+    initialExamData && !isInitialRetake ? initialStorageQuizId : null
+  );
+  const [timerResetKey, setTimerResetKey] = useState(0);
+
+  const [startedAt, setStartedAt] = useState(
+    () =>
+      initialSavedProgress?.startedAt ??
+      (initialExamData ? new Date().toISOString() : null)
+  );
+  const [currentQIndex, setCurrentQIndex] = useState(() =>
+    clampQuestionIndex(
+      initialSavedProgress?.currentQIndex ?? 0,
+      initialExamData ? normalizeExamData(initialExamData).questions.length : 0
+    )
+  );
+  const [answers, setAnswers] = useState(() => initialSavedProgress?.answers ?? {});
+  const [flagged, setFlagged] = useState(() => initialSavedProgress?.flagged ?? {});
+  const [checked, setChecked] = useState(() => initialSavedProgress?.checked ?? {});
+  const [streak, setStreak] = useState(() =>
+    Number.isFinite(initialSavedProgress?.streak) ? initialSavedProgress.streak : 0
+  );
+  const [soundOn, setSoundOn] = useState(() =>
+    typeof initialSavedProgress?.soundOn === "boolean"
+      ? initialSavedProgress.soundOn
+      : true
+  );
+
+  const [isPaused, setIsPaused] = useState(() =>
+    typeof initialSavedProgress?.isPaused === "boolean"
+      ? initialSavedProgress.isPaused
+      : false
+  );
+  const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionInfo, setSubmissionInfo] = useState(
+    () => initialSavedProgress?.submissionInfo ?? null
+  );
+  const [examFinished, setExamFinished] = useState(
+    () => initialSavedProgress?.submitted === true
+  );
+
+  const latestLocationRef = useRef(location);
+  latestLocationRef.current = location;
+
+  const clearRetakeFromRouteState = useCallback(() => {
+    const loc = latestLocationRef.current;
+    if (!loc.state?.retake) return;
+    const { retake: _retake, ...restState } = loc.state;
+    navigate(`${loc.pathname}${loc.search}`, {
+      replace: true,
+      state: Object.keys(restState).length > 0 ? restState : null,
+    });
+  }, [navigate]);
+
+  const applyQuizState = useCallback(
+    (resolvedId, totalCount, isRetake) => {
+      if (isRetake) {
+        clearExamProgress(resolvedId);
+        setCurrentQIndex(0);
+        setAnswers({});
+        setFlagged({});
+        setChecked({});
+        setStreak(0);
+        setSoundOn(true);
+        setIsPaused(false);
+        setSubmissionInfo(null);
+        setExamFinished(false);
+        setStartedAt(new Date().toISOString());
+        setTimerResetKey((k) => k + 1);
+        clearRetakeFromRouteState();
+      } else {
+        const saved = loadExamProgress(resolvedId);
+        setCurrentQIndex(clampQuestionIndex(saved?.currentQIndex ?? 0, totalCount));
+        setAnswers(saved?.answers ?? {});
+        setFlagged(saved?.flagged ?? {});
+        setChecked(saved?.checked ?? {});
+        setStreak(Number.isFinite(saved?.streak) ? saved.streak : 0);
+        setSoundOn(typeof saved?.soundOn === "boolean" ? saved.soundOn : true);
+        setIsPaused(typeof saved?.isPaused === "boolean" ? saved.isPaused : false);
+        setSubmissionInfo(saved?.submissionInfo ?? null);
+        setExamFinished(saved?.submitted === true);
+        setStartedAt(saved?.startedAt ?? new Date().toISOString());
+      }
+      setHydratedQuizId(resolvedId);
+    },
+    [clearRetakeFromRouteState]
   );
 
   const fetchQuiz = useCallback(async () => {
     try {
       setIsLoading(true);
       setLoadError(null);
-      const quiz = await api.startQuiz(quizId);
+      setHydratedQuizId(null);
+      const quiz = await api.startQuiz(routeQuizId ?? undefined);
+      const normalized = normalizeExamData(quiz ?? {});
+      const resolvedId = String(routeQuizId ?? normalized.id);
+      const isRetake = Boolean(latestLocationRef.current.state?.retake);
+
+      applyQuizState(resolvedId, normalized.questions.length, isRetake);
       setRawExamData(quiz);
-      setStartedAt(new Date().toISOString());
     } catch (error) {
       console.error("Failed to fetch quiz:", error);
       setLoadError(error.message || "Failed to load quiz. Please try again.");
     } finally {
       setIsLoading(false);
     }
-  }, [quizId]);
+  }, [routeQuizId, applyQuizState]);
 
   useEffect(() => {
     // Only fetch if examData wasn't already passed via router state
-    if (location.state?.examData) return;
+    if (initialExamData) {
+      if (isInitialRetake && initialStorageQuizId) {
+        applyQuizState(
+          initialStorageQuizId,
+          normalizeExamData(initialExamData).questions.length,
+          true
+        );
+      }
+      return;
+    }
     fetchQuiz();
-  }, [location.state?.examData, fetchQuiz]);
+  }, [initialExamData, isInitialRetake, initialStorageQuizId, applyQuizState, fetchQuiz]);
 
   // Normalize once rawExamData is available
   const exam = useMemo(() => {
     return normalizeExamData(rawExamData ?? {});
   }, [rawExamData]);
+
+  const storageQuizId = useMemo(() => {
+    if (routeQuizId !== null && routeQuizId !== undefined && routeQuizId !== "") {
+      return String(routeQuizId);
+    }
+    if (rawExamData) {
+      return String(exam.id);
+    }
+    return null;
+  }, [routeQuizId, rawExamData, exam.id]);
 
   const questions = exam.questions;
   const totalQuestions = questions.length;
@@ -73,30 +210,59 @@ export default function MCQExamRoom() {
     ? Number(location.state.duration) * 60
     : exam.durationSeconds;
 
-  const [currentQIndex, setCurrentQIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [flagged, setFlagged] = useState({});
-  const [checked, setChecked] = useState({});
-  const [streak, setStreak] = useState(0);
-  const [soundOn, setSoundOn] = useState(true);
+  const timeLeft = useExamTimer(
+    examSeconds,
+    isPaused || isLoading,
+    examFinished,
+    storageQuizId ?? "default",
+    timerResetKey
+  );
 
-  const [isPaused, setIsPaused] = useState(false);
-  const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
-  const [showGrid, setShowGrid] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionInfo, setSubmissionInfo] = useState(null);
-  const [examFinished, setExamFinished] = useState(false);
+  useEffect(() => {
+    if (isLoading || !rawExamData || !storageQuizId || hydratedQuizId !== storageQuizId) {
+      return;
+    }
+    saveExamProgress(storageQuizId, {
+      currentQIndex: clampQuestionIndex(currentQIndex, totalQuestions),
+      answers,
+      flagged,
+      checked,
+      streak,
+      soundOn,
+      isPaused,
+      startedAt,
+      timeLeft,
+      submitted: examFinished,
+      submissionInfo: examFinished ? submissionInfo : null,
+    });
+  }, [
+    isLoading,
+    rawExamData,
+    storageQuizId,
+    hydratedQuizId,
+    currentQIndex,
+    totalQuestions,
+    answers,
+    flagged,
+    checked,
+    streak,
+    soundOn,
+    isPaused,
+    startedAt,
+    timeLeft,
+    examFinished,
+    submissionInfo,
+  ]);
 
-  const timeLeft = useExamTimer(examSeconds, isPaused, examFinished, exam.id);
-
+  const safeQIndex = clampQuestionIndex(currentQIndex, totalQuestions);
   const displayExam = submissionInfo?.gradedExam ?? exam;
   const displayQuestions = displayExam.questions;
 
-  const currentQuestion = questions[currentQIndex];
+  const currentQuestion = questions[safeQIndex];
   const selectedId = currentQuestion ? answers[currentQuestion.id] : undefined;
   const isChecked = currentQuestion ? checked[currentQuestion.id] === true : false;
   const isCorrect = isAnswerCorrect(currentQuestion, selectedId);
-  const isLast = currentQIndex === totalQuestions - 1;
+  const isLast = safeQIndex === totalQuestions - 1;
   const modalOpen = isPaused || showGrid || showConfirmSubmit || examFinished;
 
   const answeredCount = displayQuestions.filter((q) => answers[q.id] !== undefined).length;
@@ -140,16 +306,22 @@ export default function MCQExamRoom() {
   };
 
   const handleNext = () => {
-    if (currentQIndex < totalQuestions - 1) {
-      setCurrentQIndex((prev) => prev + 1);
+    if (safeQIndex < totalQuestions - 1) {
+      setCurrentQIndex(safeQIndex + 1);
       playSound("nav", soundOn);
     }
   };
 
   const handlePrev = () => {
-    if (currentQIndex > 0) {
-      setCurrentQIndex((prev) => prev - 1);
+    if (safeQIndex > 0) {
+      setCurrentQIndex(safeQIndex - 1);
       playSound("nav", soundOn);
+    }
+  };
+
+  const handleRetake = () => {
+    if (storageQuizId) {
+      applyQuizState(storageQuizId, totalQuestions, true);
     }
   };
 
@@ -188,6 +360,7 @@ export default function MCQExamRoom() {
         setSubmissionInfo(applySubmissionResult(exam, gradedSource));
       } catch (error) {
         console.error("Failed to submit quiz:", error);
+        return;
       } finally {
         setIsSubmitting(false);
       }
@@ -285,6 +458,7 @@ export default function MCQExamRoom() {
             serverCorrectCount={submissionInfo?.correctCount ?? null}
             navigate={navigate}
             isLoggedIn={isLoggedIn}
+            onRetake={handleRetake}
           />
         ) : (
           <>
@@ -326,7 +500,7 @@ export default function MCQExamRoom() {
               />
             ) : (
               <FooterBar
-                currentQIndex={currentQIndex}
+                currentQIndex={safeQIndex}
                 totalQuestions={totalQuestions}
                 disabled={examFinished || isPaused}
                 handlePrev={handlePrev}
@@ -341,7 +515,7 @@ export default function MCQExamRoom() {
                 answers={answers}
                 flagged={flagged}
                 checked={checked}
-                currentQIndex={currentQIndex}
+                currentQIndex={safeQIndex}
                 answeredCount={answeredCount}
                 totalQuestions={totalQuestions}
                 answeredPercentage={answeredPercentage}

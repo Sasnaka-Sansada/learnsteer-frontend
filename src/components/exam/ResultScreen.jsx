@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   CheckCircle, XCircle, ArrowRight, Lock, Sparkles, Lightbulb, FileText,
-  Users, TrendingUp, Trophy, Target, Check, X, GraduationCap, UserPlus,
+  Users, TrendingUp, Trophy, Target, Check, X, GraduationCap, UserPlus, RotateCcw,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
@@ -632,7 +632,7 @@ export default function ResultScreen({
   exam, answers, correctCount, answeredCount, totalQuestions,
   earnedPoints = 0, totalPoints = 0,
   hasAnswerKeys = true, serverScore = null, serverCorrectCount = null,
-  navigate, isLoggedIn = false,
+  navigate, isLoggedIn = false, onRetake,
 }) {
   const wrongCount = Math.max(0, totalQuestions - correctCount);
   const goRegister = () => navigate("/register");
@@ -677,13 +677,13 @@ export default function ResultScreen({
 
               {isLoggedIn && (
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 mt-5 sm:mt-7 flex-wrap">
-                  <button
+                  {/* <button
                     onClick={openReview}
                     className="inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
                   >
                     <span>Review results</span>
                     <ArrowRight size={15} />
-                  </button>
+                  </button> */}
                   {exam?.markingSchemeUrl && (
                     <a
                       href={exam.markingSchemeUrl}
@@ -694,6 +694,15 @@ export default function ResultScreen({
                       <FileText size={15} />
                       <span>Marking scheme</span>
                     </a>
+                  )}
+                  {onRetake && (
+                    <button
+                      onClick={onRetake}
+                      className="inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                    >
+                      <RotateCcw size={15} />
+                      <span>Retake quiz</span>
+                    </button>
                   )}
                   <button
                     onClick={() => navigate("/pastpapers")}

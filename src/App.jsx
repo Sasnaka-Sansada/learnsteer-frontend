@@ -24,7 +24,12 @@ const ContactUs = lazy(() => import('./pages/ContactUs'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-
+const StudentDashboard = lazy(()=> import('./components/StudentDashboard'))
+const ExamInterface = lazy(() => import('./components/ExamInterface'))
+import SubjectList from './pages/SubjectList';
+import LessonView from './pages/LessonView';
+import SubjectHub from './pages/SubjectHub';
+import LessonListPage from './pages/LessonListPage';
 // High-performance route loader
 const RouteLoader = () => (
     <div className="min-h-screen bg-page flex items-center justify-center">
@@ -66,11 +71,11 @@ function App() {
                 <Route path="/dash" element={<Dashboard />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
-                <Route path="/exam/:examId" element={<ExamInterface />} />
+                <Route path="/exam/:examId" element={<SideBarLayout><ExamInterface /></SideBarLayout>} />
                 <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
                 <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
-                <Route path="/subjectlist" element={<SubjectList />} />
-                <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<LessonView />} />
+                <Route path="/subjectlist" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<SideBarLayout><LessonView /></SideBarLayout>} />
                 {/* <Route path="/revision" element={<RevisionPage />} /> */}
                  <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
                 {/* <Route path="/pastpapers" element={<PastPaperPage />} /> */}

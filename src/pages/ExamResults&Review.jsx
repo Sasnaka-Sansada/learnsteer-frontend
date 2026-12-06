@@ -540,12 +540,12 @@ export default function ExamResultsAndReview() {
           <div className="flex flex-col sm:flex-row items-center gap-3.5 mt-4 flex-wrap">
             <button
               onClick={() =>
-                navigate(
-                  '/mcq-exam',
-                  reviewState?.exam?.id && reviewState.exam.id !== 'default'
-                    ? { state: { quizId: reviewState.exam.id } }
-                    : undefined
-                )
+                navigate('/mcq-exam', {
+                  state:
+                    reviewState?.exam?.id && reviewState.exam.id !== 'default'
+                      ? { quizId: reviewState.exam.id, retake: true }
+                      : { retake: true },
+                })
               }
               className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#0B56D2] hover:bg-[#094bc3] text-white font-extrabold text-[13px] py-3.5 px-6 rounded-xl transition-all shadow-md shadow-blue-500/10 active:scale-[0.98] shrink-0 cursor-pointer"
             >

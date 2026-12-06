@@ -276,7 +276,7 @@ export const api = {
     },
 
     // 3. START QUIZ (Get Questions)
-    startQuiz: async (quizId = 21) => {
+    startQuiz: async (quizId = 12) => {
         const id = quizId ?? 21;
         const response = await fetch(`${BASE_URL}/quizzes/${id}/start`, {
             method: 'GET',
