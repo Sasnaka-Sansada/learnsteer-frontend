@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import { Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer_2 from './Footer_2';
 import logo from '../assets/learnsteer-mark.png';
@@ -169,6 +169,17 @@ const Login = () => {
 
       <main className="flex-1 flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-8 sm:py-12 w-full">
         <div className="w-full max-w-[460px] bg-white rounded-2xl sm:rounded-[26px] shadow-modal border border-[#E3E8EF] p-5 sm:p-9 md:p-10 transition-all duration-300 animate-modal-in">
+          {/* Back to Landing Page */}
+          <div className="mb-4">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-slate hover:text-sky-2 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Home
+            </Link>
+          </div>
+
           {/* Brand Logo Header */}
           <div className="flex justify-center mb-5 sm:mb-6">
             <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">

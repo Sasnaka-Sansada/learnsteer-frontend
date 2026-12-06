@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
+import useDashboardData from "../hooks/useDashboardData";
 import { api } from "../services/api";
 import {
   ChevronRight,
@@ -502,13 +503,34 @@ const SubjectProgressCard = () => {
 };
 
 // ─── Weekly Leaderboard ───────────────────────────────────────────────────────
-const WeeklyLeaderboard = () => {
-  const entries = [
-    { rank: 1, name: "Amara S.", xp: 2450, isGold: true, bg: "bg-amber-50/70", border: "border-amber-200/80", rankColor: "text-amber-600" },
-    { rank: 2, name: "Dilini M.", xp: 2380, bg: "bg-white", border: "border-[#E2E8F0]", rankColor: "text-brand-slate" },
-    { rank: 3, name: "Sandun T.", xp: 2310, bg: "bg-white", border: "border-[#E2E8F0]", rankColor: "text-brand-slate" },
-    { rank: 24, name: "You (Student)", xp: 1840, isUser: true, bg: "bg-[#EBF5FF]", border: "border-sky-2/30", rankColor: "text-sky-2" },
-  ];
+const WeeklyLeaderboard = ({ entries = [], loading = false }) => {
+  const mappedEntries = entries.map((item) => {
+    const isGold = item.rank === 1;
+    const isUser = Boolean(item.is_current);
+    return {
+      rank: item.rank,
+      userId: item.user_id,
+      name: item.name || item.nickname || "Student",
+      xp: Number(item.xp) || 0,
+      isGold,
+      isUser,
+      bg: isUser
+        ? "bg-[#EBF5FF]"
+        : isGold
+        ? "bg-amber-50/70"
+        : "bg-white",
+      border: isUser
+        ? "border-sky-2/30"
+        : isGold
+        ? "border-amber-200/80"
+        : "border-[#E2E8F0]",
+      rankColor: isUser
+        ? "text-sky-2"
+        : isGold
+        ? "text-amber-600"
+        : "text-brand-slate",
+    };
+  });
 
   return (
     <div className="bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-5 sm:p-6 shadow-pill-sm hover:shadow-pill-sm-hover transition-all duration-300 content-auto">
@@ -528,31 +550,54 @@ const WeeklyLeaderboard = () => {
       </div>
 
       <div className="space-y-2">
-        {entries.map(({ rank, name, xp, isGold, isUser, bg, border, rankColor }) => (
-          <div
-            key={rank}
-            className={`flex items-center gap-2.5 sm:gap-3 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-[16px] border ${bg} ${border} hover:scale-[1.01] transition-transform duration-200`}
-          >
-            <span className={`text-[12px] font-extrabold w-5 text-center flex-shrink-0 ${rankColor}`}>
-              #{rank}
-            </span>
-            <Avatar
-              name={name}
-              size="w-7 h-7 sm:w-8 sm:h-8"
-              textSize="text-[10px] sm:text-[11px]"
-              bg={isUser ? "bg-sky-2 text-white" : isGold ? "bg-amber-200 text-amber-900" : "bg-[#EEF2F6] text-brand-slate"}
-            />
-            <div className="flex-1 min-w-0">
-              <p className={`text-[12.5px] sm:text-[13px] font-bold truncate ${isUser ? "text-sky-2" : "text-brand-ink"}`}>
-                {name}
-              </p>
-              <p className="text-[10.5px] sm:text-[11px] font-semibold text-brand-slate mt-0.5">
-                {xp.toLocaleString()} XP
-              </p>
+        {loading && mappedEntries.length === 0 ? (
+          [1, 2, 3, 4].map((skeleton) => (
+            <div
+              key={skeleton}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl sm:rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC] animate-pulse"
+            >
+              <div className="w-5 h-3.5 rounded bg-slate-200" />
+              <div className="w-8 h-8 rounded-full bg-slate-200 flex-shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-24 rounded bg-slate-200" />
+                <div className="h-2.5 w-16 rounded bg-slate-200" />
+              </div>
             </div>
-            {isGold && <Award size={16} className="text-amber-500 flex-shrink-0" />}
+          ))
+        ) : mappedEntries.length === 0 ? (
+          <div className="text-center py-6 px-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <p className="text-xs font-bold text-brand-ink">No leaderboard activity yet</p>
+            <p className="text-[11px] text-brand-slate mt-1">
+              Complete a quiz this week to claim the #1 spot!
+            </p>
           </div>
-        ))}
+        ) : (
+          mappedEntries.map(({ rank, userId, name, xp, isGold, isUser, bg, border, rankColor }) => (
+            <div
+              key={`${rank}-${userId ?? name}`}
+              className={`flex items-center gap-2.5 sm:gap-3 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-[16px] border ${bg} ${border} hover:scale-[1.01] transition-transform duration-200`}
+            >
+              <span className={`text-[12px] font-extrabold w-5 text-center flex-shrink-0 ${rankColor}`}>
+                #{rank}
+              </span>
+              <Avatar
+                name={name}
+                size="w-7 h-7 sm:w-8 sm:h-8"
+                textSize="text-[10px] sm:text-[11px]"
+                bg={isUser ? "bg-sky-2 text-white" : isGold ? "bg-amber-200 text-amber-900" : "bg-[#EEF2F6] text-brand-slate"}
+              />
+              <div className="flex-1 min-w-0">
+                <p className={`text-[12.5px] sm:text-[13px] font-bold truncate ${isUser ? "text-sky-2" : "text-brand-ink"}`}>
+                  {name}
+                </p>
+                <p className="text-[10.5px] sm:text-[11px] font-semibold text-brand-slate mt-0.5">
+                  {xp.toLocaleString()} XP
+                </p>
+              </div>
+              {isGold && <Award size={16} className="text-amber-500 flex-shrink-0" />}
+            </div>
+          ))
+        )}
       </div>
 
       <Link
@@ -692,6 +737,8 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
+  const { data: dashboardResponse, loading: dashboardLoading } = useDashboardData();
+  const weeklyLeaderboard = dashboardResponse?.data?.weekly_leaderboard || [];
 
   useEffect(() => {
     const token = localStorage.getItem("sasnaka_token");
@@ -736,7 +783,7 @@ export default function Dashboard() {
 
             {/* Right Sidebar */}
             <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
-              <WeeklyLeaderboard />
+              <WeeklyLeaderboard entries={weeklyLeaderboard} loading={dashboardLoading} />
               {/* <SmartRevision /> */}
               {/* <UpcomingDeadlines /> */}
             </div>

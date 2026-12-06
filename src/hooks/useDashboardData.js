@@ -1,42 +1,30 @@
-import { useState, useEffect } from "react";
-import { api } from "../services/api";
+import { useEffect, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+    fetchDashboard,
+    selectDashboardData,
+    selectDashboardStatus,
+    selectDashboardError,
+} from "../store/dashboardSlice";
 
 export default function useDashboardData() {
-  const [data, setData] = useState(() => {
-    const dash = localStorage.getItem("dashboard");
-    return dash ? JSON.parse(dash) : null;
-  });
-  const [loading, setLoading] = useState(() => data === null);
-  const [error, setError] = useState(null);
+    const dispatch = useDispatch();
+    const data = useSelector(selectDashboardData);
+    const status = useSelector(selectDashboardStatus);
+    const error = useSelector(selectDashboardError);
 
-  useEffect(() => {
-    if (data !== null) return;
+    useEffect(() => {
+        dispatch(fetchDashboard());
+    }, [dispatch]);
 
-    let ignore = false;
+    const refetch = useCallback(() => {
+        return dispatch(fetchDashboard({ force: true }));
+    }, [dispatch]);
 
-    api
-      .getDashboard()
-      .then((result) => {
-        if (!ignore) {
-          setData(result);
-          localStorage.setItem("dashboard", JSON.stringify(result));
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          setError(err.message);
-        }
-      })
-      .finally(() => {
-        if (!ignore) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      ignore = true;
+    return {
+        data,
+        loading: status === "loading" && !data,
+        error,
+        refetch,
     };
-  }, [data]);
-
-  return { data, loading, error };
 }

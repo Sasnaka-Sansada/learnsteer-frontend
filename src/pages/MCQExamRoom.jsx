@@ -23,6 +23,7 @@ import {
 } from "../utils/examProgressStorage";
 
 import Keyframes from "../components/exam/Keyframes";
+import QuizOverdueCard from "../components/exam/QuizOverdueCard";
 import ExamHeader from "../components/exam/ExamHeader";
 import QuestionPanel from "../components/exam/QuestionPanel";
 import { FooterBar, FeedbackBar } from "../components/exam/ExamFooter";
@@ -401,6 +402,15 @@ export default function MCQExamRoom() {
   }
 
   if (loadError) {
+    const isQuizNotFound = /quiz not found/i.test(String(loadError));
+    if (isQuizNotFound) {
+      return (
+        <LayoutWrapper isLoggedIn={isLoggedIn}>
+          <QuizOverdueCard onRetry={fetchQuiz} onBack={() => navigate(-1)} />
+        </LayoutWrapper>
+      );
+    }
+
     return (
       <LayoutWrapper isLoggedIn={isLoggedIn}>
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center text-brand-ink">
