@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
 import { api } from "../services/api";
 import LottiePlayer from "../components/LottiePlayer";
 
@@ -145,16 +147,10 @@ export default function Quiz() {
     const { subjectId } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
-    // User Profile
-    const [user, setUser] = useState(() => {
-        try {
-            const cached = localStorage.getItem("sasnaka_user");
-            return cached ? JSON.parse(cached) : null;
-        } catch {
-            return null;
-        }
-    });
+    // User Profile from Redux store
+    const user = useSelector(selectCurrentUser);
 
     // Subjects & Stream from API
     const [apiSubjects, setApiSubjects] = useState([]);
@@ -189,23 +185,19 @@ export default function Quiz() {
         return () => clearInterval(timer);
     }, [isAnimPaused]);
 
-    // Fetch API subjects & profile
+    // Fetch API subjects & ensure profile is in Redux store
     useEffect(() => {
         let isMounted = true;
+        dispatch(fetchCurrentUser());
         const fetchInitialData = async () => {
             try {
                 setIsLoading(true);
-                const [profileRes, subjectsRes, quizzesRes] = await Promise.allSettled([
-                    api.getMe(),
+                const [subjectsRes, quizzesRes] = await Promise.allSettled([
                     api.subjects(),
                     api.getQuizzes(1, 100),
                 ]);
 
                 if (!isMounted) return;
-
-                if (profileRes.status === "fulfilled" && profileRes.value) {
-                    setUser(profileRes.value);
-                }
 
                 if (subjectsRes.status === "fulfilled" && subjectsRes.value) {
                     const payload = subjectsRes.value?.data ?? subjectsRes.value;
