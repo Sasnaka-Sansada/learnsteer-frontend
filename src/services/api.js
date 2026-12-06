@@ -236,6 +236,7 @@ export const api = {
         }
         localStorage.removeItem('sasnaka_token');
         localStorage.removeItem('sasnaka_user');
+        localStorage.removeItem('dashboard')
     },
 
     // 1e. UPDATE PROFILE
