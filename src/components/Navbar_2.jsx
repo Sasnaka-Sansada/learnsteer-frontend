@@ -69,59 +69,10 @@ const Navbar_2 = () => {
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const {data,loading,error} = useDashboardData();
+  const { data, loading, error } = useDashboardData();
   const userDash = data?.data?.user;
   const rank = userDash?.island_rank;
   const streak = userDash?.day_streak;
-console.log(streak)
-  const [user, setUser] = useState(() => {
-    try {
-      const cached = localStorage.getItem("sasnaka_user");
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  // Fetch logged in user profile and persist to localStorage on first load
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem("sasnaka_token");
-        if (token) {
-          const profile = await api.getMe();
-          if (profile && typeof profile === "object") {
-            let cachedUser = {};
-            try {
-              cachedUser = JSON.parse(localStorage.getItem("sasnaka_user") || "{}");
-            } catch (e) {}
-
-            const resolvedPicture =
-              profile.picture ||
-              profile.avatar ||
-              profile.profile_picture ||
-              profile.avatar_url ||
-              profile.profile_image ||
-              cachedUser.picture ||
-              cachedUser.avatar ||
-              "";
-
-            const merged = {
-              ...cachedUser,
-              ...profile,
-              picture: resolvedPicture,
-            };
-
-            setUser(merged);
-            localStorage.setItem("sasnaka_user", JSON.stringify(merged));
-          }
-        }
-      } catch (err) {
-        console.warn("Navbar_2 could not fetch user profile:", err);
-      }
-    };
-    fetchUser();
-  }, []);
 
   // Fetch logged in user profile only if not already loaded in Redux store
   useEffect(() => {
