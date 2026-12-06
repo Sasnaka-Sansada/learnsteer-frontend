@@ -275,13 +275,18 @@ export const api = {
             return res;
         }
     },
-    // User Dashboard 
-    getDashboard: async () => {
-        const respone = await fetch(`${BASE_URL}/dashboard`, {
-            method: 'GET',
-            headers: getHeaders(),
+    // User Dashboard (deduplicated & cached)
+    getDashboard: async ({ force = false } = {}) => {
+        if (force) {
+            memCache.delete('dashboard');
+        }
+        return cachedFetch('dashboard', 5 * 60 * 1000, async () => {
+            const response = await fetch(`${BASE_URL}/dashboard`, {
+                method: 'GET',
+                headers: getHeaders(),
+            });
+            return handleResponse(response);
         });
-        return handleResponse(respone);
     },
     
     // 2. GET QUIZZES (Dashboard)
@@ -307,6 +312,10 @@ export const api = {
 
     // 4. SUBMIT QUIZ
     submitQuiz: async (submissionData) => {
+        memCache.delete('dashboard');
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('sasnaka_dashboard_invalidate'));
+        }
         const response = await fetch(`${BASE_URL}/create_submission`, {
             method: 'POST',
             headers: getHeaders(),

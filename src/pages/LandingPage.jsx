@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import HeroStage from "../components/landing/HeroStage";
 import SocialProof from "../components/landing/SocialProof";
 import LandingContent from "../components/landing/LandingContent";
+import SignupToast from "../components/landing/SignupToast";
 
 export default function LandingPage() {
   return (
@@ -135,6 +136,9 @@ export default function LandingPage() {
 
       {/* VALUE & ABOUT SECTIONS (BELOW HERO) */}
       <LandingContent />
+
+      {/* SOCIAL PROOF SIGNUP NOTIFICATION (GUESTS ONLY) */}
+      <SignupToast />
     </main>
   );
 }

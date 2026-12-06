@@ -1,16 +1,30 @@
-import { useState, useEffect } from "react";
-import { api } from "../services/api";
+import { useEffect, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+    fetchDashboard,
+    selectDashboardData,
+    selectDashboardStatus,
+    selectDashboardError,
+} from "../store/dashboardSlice";
+
 export default function useDashboardData() {
-    const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const dispatch = useDispatch();
+    const data = useSelector(selectDashboardData);
+    const status = useSelector(selectDashboardStatus);
+    const error = useSelector(selectDashboardError);
 
     useEffect(() => {
-        api.getDashboard()
-            .then((result) => setData(result))
-            .catch((error) => setError(error.message))
-            .finally(()=> setLoading(false));
-    },[])
-    return { data,loading,error};
+        dispatch(fetchDashboard());
+    }, [dispatch]);
 
+    const refetch = useCallback(() => {
+        return dispatch(fetchDashboard({ force: true }));
+    }, [dispatch]);
+
+    return {
+        data,
+        loading: status === "loading" && !data,
+        error,
+        refetch,
+    };
 }
