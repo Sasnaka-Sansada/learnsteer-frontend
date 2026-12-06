@@ -69,10 +69,11 @@ const Navbar_2 = () => {
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { data, loading, error } = useDashboardData();
-  const userDash = data?.data?.user;
-  const rank = userDash?.island_rank;
-  const streak = userDash?.day_streak;
+  const {data,loading,error} = useDashboardData();
+const userDash = data?.data?.user;
+const rank = !loading ? (userDash?.island_rank ?? 12) : 1;
+const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
+
 
   // Fetch logged in user profile only if not already loaded in Redux store
   useEffect(() => {
@@ -153,10 +154,6 @@ const Navbar_2 = () => {
     user?.profile_image ||
     user?.photo_url ||
     "";
-    if (loading) return <p>Loading...</p>;
-if (error) return <p>Error: {error}</p>;
-
-
   return (
     <>
       <header className="w-full bg-white border-b border-[#C3C6D7] px-4 sm:px-6 h-16 md:h-[70px] flex items-center justify-between sticky top-0 z-50 shadow-xs">
