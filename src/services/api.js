@@ -287,7 +287,7 @@ export const api = {
 
     // 4. SUBMIT QUIZ
     submitQuiz: async (submissionData) => {
-        const response = await fetch(`${BASE_URL}/submissions`, {
+        const response = await fetch(`${BASE_URL}/create_submission`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(submissionData),
@@ -295,8 +295,8 @@ export const api = {
         return handleResponse(response);
     },
 
-        getQuizHistory: async () => {
-        const response = await fetch(`${BASE_URL}/submissions`, {
+    getQuizHistory: async () => {
+        const response = await fetch(`${BASE_URL}/get_submissions`, {
             method: 'GET',
             headers: getHeaders(),
         });
