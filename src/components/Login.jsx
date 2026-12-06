@@ -16,7 +16,6 @@ const Login = () => {
 
   // Route Guard: bounce to dashboard if token exists
   useEffect(() => {
-    api.wakeup();
     if (localStorage.getItem('sasnaka_token')) {
       navigate('/dashboard');
     }
