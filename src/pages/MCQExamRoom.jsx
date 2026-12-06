@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
 import SideBarLayout from "../components/SideBarLayout";
@@ -175,6 +175,7 @@ export default function MCQExamRoom() {
   }, [routeQuizId, applyQuizState]);
 
   useEffect(() => {
+    if (!isLoggedIn) return;
     // Only fetch if examData wasn't already passed via router state
     if (initialExamData) {
       if (isInitialRetake && initialStorageQuizId) {
@@ -187,7 +188,7 @@ export default function MCQExamRoom() {
       return;
     }
     fetchQuiz();
-  }, [initialExamData, isInitialRetake, initialStorageQuizId, applyQuizState, fetchQuiz]);
+  }, [isLoggedIn, initialExamData, isInitialRetake, initialStorageQuizId, applyQuizState, fetchQuiz]);
 
   // Normalize once rawExamData is available
   const exam = useMemo(() => {
@@ -212,14 +213,14 @@ export default function MCQExamRoom() {
 
   const timeLeft = useExamTimer(
     examSeconds,
-    isPaused || isLoading,
+    isPaused || isLoading || !isLoggedIn,
     examFinished,
     storageQuizId ?? "default",
     timerResetKey
   );
 
   useEffect(() => {
-    if (isLoading || !rawExamData || !storageQuizId || hydratedQuizId !== storageQuizId) {
+    if (!isLoggedIn || isLoading || !rawExamData || !storageQuizId || hydratedQuizId !== storageQuizId) {
       return;
     }
     saveExamProgress(storageQuizId, {
@@ -236,6 +237,7 @@ export default function MCQExamRoom() {
       submissionInfo: examFinished ? submissionInfo : null,
     });
   }, [
+    isLoggedIn,
     isLoading,
     rawExamData,
     storageQuizId,
@@ -383,6 +385,10 @@ export default function MCQExamRoom() {
     onNext: () => { if (!isChecked) handleNext(); },
     onPrev: handlePrev,
   });
+
+  if (!isLoggedIn) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
 
   if (isLoading) {
     return (

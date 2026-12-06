@@ -19,19 +19,25 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks(id) {
-                    if (id.includes('node_modules')) {
-                        if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom') || id.includes('zustand')) {
-                            return 'vendor-react';
-                        }
-                        if (id.includes('katex') || id.includes('remark-math') || id.includes('rehype-katex') || id.includes('react-markdown')) {
-                            return 'vendor-math';
-                        }
-                        if (id.includes('lucide-react') || id.includes('react-icons') || id.includes('@fortawesome')) {
-                            return 'vendor-icons';
-                        }
-                        if (id.includes('lottie-web')) {
-                            return 'vendor-lottie';
-                        }
+                    const normalizedId = id.replace(/\\/g, '/');
+                    if (!normalizedId.includes('/node_modules/')) return;
+
+                    const pkg = normalizedId.split('/node_modules/').pop();
+                    const pkgName = pkg.startsWith('@')
+                        ? pkg.split('/').slice(0, 2).join('/')
+                        : pkg.split('/')[0];
+
+                    if (['react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom', 'zustand', 'use-sync-external-store'].includes(pkgName)) {
+                        return 'vendor-react';
+                    }
+                    if (['katex', 'react-katex', 'remark-math', 'rehype-katex', 'react-markdown'].includes(pkgName)) {
+                        return 'vendor-math';
+                    }
+                    if (pkgName === 'lucide-react' || pkgName === 'react-icons' || pkgName.startsWith('@fortawesome/')) {
+                        return 'vendor-icons';
+                    }
+                    if (pkgName === 'lottie-web') {
+                        return 'vendor-lottie';
                     }
                 }
             }
