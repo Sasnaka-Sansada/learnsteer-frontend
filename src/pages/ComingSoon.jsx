@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useLocation } from "react-router-dom";
+import { ThumbsUp, Check } from "lucide-react";
 import LottiePlayer from "../components/LottiePlayer";
+import useAuth from "../hooks/useAuth";
+import { api } from "../services/api";
 import eduLottie from "../assets/lottie/edu.json";
 import devLottie from "../assets/lottie/dev.json";
 import researchLottie from "../assets/lottie/research.json";
@@ -51,6 +54,14 @@ const ROUTE_CONTEXTS = {
  * Clean, modern Coming Soon component without outer margins or back buttons.
  * Dynamically randomizes Lottie animations (dev.json & research.json) across page loads.
  */
+const ROUTE_FEATURE_KEYS = {
+  "/subjectlist": "subjects_syllabus",
+  "/revision": "revision_modules",
+  "/resources": "learning_resources",
+  "/pastpapers": "past_papers",
+  "/progress": "progress_rankings",
+};
+
 const ComingSoon = ({
   title,
   sectionName,
@@ -59,6 +70,7 @@ const ComingSoon = ({
 }) => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { user } = useAuth();
 
   // Manage active animation, randomizing on initial load and route changes
   const [activeAnimation, setActiveAnimation] = useState(() => {
@@ -99,6 +111,57 @@ const ComingSoon = ({
     queryDesc ||
     routeContext?.subtitle ||
     "We're crafting an exceptional, exam-calibrated learning experience for G.C.E. A/L students. Stay tuned as we finalize the syllabus content and interactive modules.";
+
+  const featureKey =
+    ROUTE_FEATURE_KEYS[location.pathname] ||
+    resolvedTitle.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 64) ||
+    "upcoming_feature";
+
+  const [voted, setVoted] = useState(() => {
+    try {
+      return localStorage.getItem(`ls_cs_voted_${featureKey}`) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      setVoted(localStorage.getItem(`ls_cs_voted_${featureKey}`) === "1");
+      const viewedKey = `ls_cs_viewed_${featureKey}`;
+      if (!sessionStorage.getItem(viewedKey)) {
+        sessionStorage.setItem(viewedKey, "1");
+        api.trackFeatureEvent({
+          feature_key: featureKey,
+          feature_title: resolvedTitle,
+          event_type: "view",
+          route: location.pathname,
+          user_id: user?.id || 0,
+          stream: user?.stream || "",
+          medium: user?.medium || "",
+        });
+      }
+    } catch {
+      // ignore storage/telemetry errors
+    }
+  }, [featureKey, resolvedTitle, location.pathname, user?.id, user?.stream, user?.medium]);
+
+  const handlePrioritizeVote = () => {
+    if (voted) return;
+    setVoted(true);
+    try {
+      localStorage.setItem(`ls_cs_voted_${featureKey}`, "1");
+    } catch {}
+    api.trackFeatureEvent({
+      feature_key: featureKey,
+      feature_title: resolvedTitle,
+      event_type: "vote",
+      route: location.pathname,
+      user_id: user?.id || 0,
+      stream: user?.stream || "",
+      medium: user?.medium || "",
+    });
+  };
 
   return (
     <div className="w-full flex items-center justify-center p-0 m-0">
@@ -143,6 +206,30 @@ const ComingSoon = ({
           <p className="mt-3 text-sm sm:text-base text-brand-slate max-w-lg leading-relaxed font-normal">
             {resolvedSubtitle}
           </p>
+
+          {/* Student Feature Priority Vote */}
+          <button
+            type="button"
+            onClick={handlePrioritizeVote}
+            disabled={voted}
+            className={`mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              voted
+                ? "bg-emerald-50 border border-emerald-200 text-emerald-700 cursor-default"
+                : "bg-[#F8FAFC] border border-[#C3C6D7] hover:border-sky-2 hover:bg-sky-50 text-brand-ink shadow-2xs"
+            }`}
+          >
+            {voted ? (
+              <>
+                <Check className="w-4 h-4 text-emerald-600" />
+                Thanks! Your vote was recorded
+              </>
+            ) : (
+              <>
+                <ThumbsUp className="w-4 h-4 text-sky-2" />
+                Want this feature next? Vote to prioritize
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>

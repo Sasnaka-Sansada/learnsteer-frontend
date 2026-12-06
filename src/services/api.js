@@ -289,21 +289,73 @@ export const api = {
             return handleResponse(response);
         });
     },
-    
-    // 2. GET QUIZZES (Dashboard)
-    getQuizzes: async () => {
-        const response = await fetch(`${BASE_URL}/quizzes`, {
-            method: 'GET',
-            headers: getHeaders(),
+
+    // Full Weekly Leaderboard (deduplicated & cached for 2 minutes)
+    getWeeklyLeaderboard: async (limit = 50, { force = false } = {}) => {
+        const key = `leaderboard_${limit}`;
+        if (force) {
+            memCache.delete(key);
+        }
+        return cachedFetch(key, 2 * 60 * 1000, async () => {
+            const response = await fetch(`${BASE_URL}/dashboard/leaderboard?limit=${limit}`, {
+                method: 'GET',
+                headers: getHeaders(),
+            });
+            return handleResponse(response);
         });
-        return handleResponse(response);
+    },
+    
+    // 2. GET QUIZZES (Dashboard & Quiz Availability - deduplicated & cached)
+    getQuizzes: async ({ force = false } = {}) => {
+        if (force) {
+            memCache.delete('quizzes');
+        }
+        return cachedFetch('quizzes', 60 * 1000, async () => {
+            const response = await fetch(`${BASE_URL}/quizzes`, {
+                method: 'GET',
+                headers: getHeaders(),
+            });
+            return handleResponse(response);
+        });
     },
 
-    // 3. START QUIZ (Get Questions - deduplicated & short-term cached)
-    startQuiz: async (quizId = 12) => {
-        const id = quizId ?? 12;
-        return cachedFetch(`quiz_start_${id}`, 15000, async () => {
-            const response = await fetch(`${BASE_URL}/quizzes/${id}/start`, {
+    // 3. START QUIZ (Check available quizzes via /quizzes first, then call /quizzes/{id}/start)
+    startQuiz: async (quizId) => {
+        const quizzesRes = await api.getQuizzes();
+        const availableQuizzes = Array.isArray(quizzesRes)
+            ? quizzesRes
+            : Array.isArray(quizzesRes?.data)
+            ? quizzesRes.data
+            : Array.isArray(quizzesRes?.quizzes)
+            ? quizzesRes.quizzes
+            : Array.isArray(quizzesRes?.data?.quizzes)
+            ? quizzesRes.data.quizzes
+            : [];
+
+        if (availableQuizzes.length === 0) {
+            throw new Error('Quiz not found');
+        }
+
+        let targetId = null;
+        if (quizId !== undefined && quizId !== null && String(quizId).trim() !== '') {
+            const matched = availableQuizzes.find(
+                (q) => String(q.id ?? q.quiz_id) === String(quizId)
+            );
+            if (!matched) {
+                throw new Error('Quiz not found');
+            }
+            targetId = matched.id ?? matched.quiz_id;
+        } else {
+            const firstAvailable = availableQuizzes[0];
+            targetId = firstAvailable?.id ?? firstAvailable?.quiz_id;
+        }
+
+        if (targetId === undefined || targetId === null || String(targetId).trim() === '') {
+            throw new Error('Quiz not found');
+        }
+
+        return cachedFetch(`quiz_start_${targetId}`, 15000, async () => {
+            const response = await fetch(`${BASE_URL}/quizzes/${targetId}/start`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -360,5 +412,79 @@ export const api = {
             headers: getHeaders(),
         });
         return handleResponse(response);
-    }
+    },
+
+    // ─── PLATFORM ADMIN APIs (Separate Auth System: sasnaka_admin_token) ──────
+    adminLogin: async (username, password) => {
+        const response = await fetch(`${BASE_URL}/admin/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+        });
+        const data = await handleResponse(response);
+        if (data.token) {
+            localStorage.setItem('sasnaka_admin_token', data.token);
+        }
+        return data;
+    },
+
+    adminLogout: () => {
+        localStorage.removeItem('sasnaka_admin_token');
+    },
+
+    getAdminMetrics: async () => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/metrics`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    getPendingProfilePictures: async () => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/profile-pictures/pending`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    approveProfilePicture: async (userId) => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/profile-pictures/${userId}/approve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    rejectProfilePicture: async (userId) => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/profile-pictures/${userId}/reject`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    trackFeatureEvent: (payload) => {
+        fetch(`${BASE_URL}/telemetry/feature-event`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        }).catch(() => {});
+    },
 };

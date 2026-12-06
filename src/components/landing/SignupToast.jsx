@@ -31,7 +31,48 @@ export const SRI_LANKA_DISTRICTS = Object.freeze({
   VAVUNIYA: "Vavuniya",
 });
 
+// Approximate population weights (in thousands, Sri Lanka Census) so high-population
+// districts like Colombo & Gampaha appear much more frequently than Mullaitivu or Mannar.
+const DISTRICT_POPULATION_WEIGHTS = Object.freeze({
+  [SRI_LANKA_DISTRICTS.GAMPAHA]: 2417,
+  [SRI_LANKA_DISTRICTS.COLOMBO]: 2350,
+  [SRI_LANKA_DISTRICTS.KURUNEGALA]: 1720,
+  [SRI_LANKA_DISTRICTS.KANDY]: 1480,
+  [SRI_LANKA_DISTRICTS.KALUTARA]: 1290,
+  [SRI_LANKA_DISTRICTS.RATNAPURA]: 1170,
+  [SRI_LANKA_DISTRICTS.GALLE]: 1130,
+  [SRI_LANKA_DISTRICTS.ANURADHAPURA]: 935,
+  [SRI_LANKA_DISTRICTS.BADULLA]: 885,
+  [SRI_LANKA_DISTRICTS.KEGALLE]: 880,
+  [SRI_LANKA_DISTRICTS.MATARA]: 860,
+  [SRI_LANKA_DISTRICTS.PUTTALAM]: 830,
+  [SRI_LANKA_DISTRICTS.NUWARA_ELIYA]: 765,
+  [SRI_LANKA_DISTRICTS.AMPARA]: 735,
+  [SRI_LANKA_DISTRICTS.HAMBANTOTA]: 665,
+  [SRI_LANKA_DISTRICTS.JAFFNA]: 620,
+  [SRI_LANKA_DISTRICTS.BATTICALOA]: 575,
+  [SRI_LANKA_DISTRICTS.MATALE]: 525,
+  [SRI_LANKA_DISTRICTS.MONERAGALA]: 495,
+  [SRI_LANKA_DISTRICTS.POLONNARUWA]: 440,
+  [SRI_LANKA_DISTRICTS.TRINCOMALEE]: 425,
+  [SRI_LANKA_DISTRICTS.VAVUNIYA]: 185,
+  [SRI_LANKA_DISTRICTS.KILINOCHCHI]: 123,
+  [SRI_LANKA_DISTRICTS.MANNAR]: 106,
+  [SRI_LANKA_DISTRICTS.MULLAITIVU]: 98,
+});
+
 const DISTRICT_LIST = Object.values(SRI_LANKA_DISTRICTS);
+
+const pickWeightedDistrict = (prev) => {
+  const pool = DISTRICT_LIST.filter((d) => d !== prev);
+  const totalWeight = pool.reduce((sum, d) => sum + (DISTRICT_POPULATION_WEIGHTS[d] || 100), 0);
+  let r = Math.random() * totalWeight;
+  for (const d of pool) {
+    r -= DISTRICT_POPULATION_WEIGHTS[d] || 100;
+    if (r <= 0) return d;
+  }
+  return pool[0];
+};
 
 const TIME_LABELS = [
   "A few mins ago",
@@ -310,7 +351,7 @@ export default function SignupToast() {
         for (let i = 0; i < burstCount; i++) {
           if (cancelled) return;
 
-          const district = pickRandomDifferent(DISTRICT_LIST, lastDistrictRef.current);
+          const district = pickWeightedDistrict(lastDistrictRef.current);
           const avatar = pickRandomDifferent(STUDENT_AVATARS, lastAvatarRef.current);
           lastDistrictRef.current = district;
           lastAvatarRef.current = avatar;
