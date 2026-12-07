@@ -210,482 +210,177 @@ export default function LandingContent() {
 
   return (
     <div className="relative w-full bg-white text-brand-navy">
-      {/* 1. MISSION & ABOUT SECTION */}
-      <section id="mission" className="py-14 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 border-t border-[#E2E8F0] relative overflow-hidden">
-        {/* Soft background glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-72 bg-gradient-to-b from-sky-1/10 to-transparent blur-3xl pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto text-center relative z-10">
-          {/* Pill Badge */}
-          <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-sky-1/30 text-sky-deep text-xs sm:text-sm font-bold mb-5 sm:mb-6 shadow-[0_4px_16px_rgba(30,120,200,0.12)]">
-            <span className="w-2 h-2 rounded-full bg-sky-2 animate-ping" />
-            <span>Sasnaka Sansada Learn-Steer 2.0 Initiative</span>
-          </div>
-
-          <h2 className="font-heading font-extrabold text-2xl sm:text-4xl md:text-5xl text-brand-ink tracking-tight max-w-4xl mx-auto leading-[1.14]">
-            Democratizing Advanced Level Education Across Sri Lanka -{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-2 via-sky-deep to-blue-600">
-              100% Free.
-            </span>
-          </h2>
-
-          <p className="mt-4 sm:mt-5 max-w-3xl mx-auto text-brand-slate text-sm sm:text-base md:text-lg leading-relaxed font-normal">
-            Every Sri Lankan student deserves equal access to elite A/L study resources, regardless of school or financial background.
-            Sasnaka Sansada is tearing down paywalls by uniting island-first university mentors, past paper wiwarana, and automated diagnostic tools into a single, open-access ecosystem.
-          </p>
-
-          {/* District equality badge stack */}
-          <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-brand-slate font-medium">
-            <div className="flex items-center gap-2">
-              <span className="text-sky-2 flex items-center justify-center w-4 h-4 rounded-full bg-sky-1/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> Zero Monthly Fees
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sky-2 flex items-center justify-center w-4 h-4 rounded-full bg-sky-1/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> Open to All 25 Districts
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sky-2 flex items-center justify-center w-4 h-4 rounded-full bg-sky-1/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> Non-Profit &amp; Volunteer-Powered
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sky-2 flex items-center justify-center w-4 h-4 rounded-full bg-sky-1/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> Sinhala, Tamil &amp; English Mediums
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. CORE VALUE PILLARS & FEATURES */}
-      <section className="py-14 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 bg-gradient-to-b from-[#F8FAFC] via-white to-[#F8FAFC] border-y border-[#E2E8F0] relative overflow-hidden">
-        {/* Soft decorative backdrops */}
-        <div className="absolute top-20 right-10 w-96 h-96 bg-sky-1/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-20 left-10 w-96 h-96 bg-blue-1/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 text-brand-ink text-xs font-bold mb-3 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
-              <ZapIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-              <span>High-Yield Learning Ecosystem</span>
-            </div>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-brand-ink tracking-tight">
-              Engineered for Peak A/L Performance
-            </h2>
-            <p className="mt-2.5 sm:mt-3 text-brand-slate text-sm sm:text-base leading-relaxed">
-              Say goodbye to overpriced tuition notes and confusing explanations. Experience modern EdTech built by past top rankers.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-            {/* Feature 1 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-1 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_45px_-10px_rgba(30,120,200,0.2),0_0_25px_rgba(59,169,224,0.1)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="loading-fill-bar" />
-              <div className="relative z-10">
-                <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center mb-4 sm:mb-5 group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                  <BookOpenIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                </div>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-ink mb-1.5 sm:mb-2">
-                  Detailed Past Papers With විවරණ
-                </h3>
-                <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
-                  Step-by-step marking rubrics, common student traps, and alternate analytical solutions for the past 12 years of Department of Examinations papers.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-2 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_45px_-10px_rgba(30,120,200,0.2),0_0_25px_rgba(59,169,224,0.1)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="loading-fill-bar" />
-              <div className="relative z-10">
-                <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center mb-4 sm:mb-5 group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                  <TimerIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                </div>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-ink mb-1.5 sm:mb-2">
-                  Timed Mock Exams &amp; Island Ranking
-                </h3>
-                <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
-                  Simulate exact exam conditions with real-time countdowns. Measure your standing across the island with projected Z-scores.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-3 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_45px_-10px_rgba(30,120,200,0.2),0_0_25px_rgba(59,169,224,0.1)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="loading-fill-bar" />
-              <div className="relative z-10">
-                <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center mb-4 sm:mb-5 group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                  <ZapIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                </div>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-ink mb-1.5 sm:mb-2">
-                  Smart Flashcards &amp; Formula Vault
-                </h3>
-                <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
-                  Spaced-repetition revision cards for physics formulas, organic conversions, math theorems, and biological cycles on any phone or PC.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-4 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_45px_-10px_rgba(30,120,200,0.2),0_0_25px_rgba(59,169,224,0.1)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="loading-fill-bar" />
-              <div className="relative z-10">
-                <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center mb-4 sm:mb-5 group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                  <UsersIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                </div>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-ink mb-1.5 sm:mb-2">
-                  1-on-1 Peer Discussion &amp; Mentor Forums
-                </h3>
-                <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
-                  Never stay stuck on a problem. Ask questions 24/7 and receive verified guidance from Moratuwa, Colombo, and Peradeniya engineering and medical undergraduates.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_45px_-10px_rgba(30,120,200,0.2),0_0_25px_rgba(59,169,224,0.1)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="loading-fill-bar" />
-              <div className="relative z-10">
-                <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center mb-4 sm:mb-5 group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                  <TargetIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                </div>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-ink mb-1.5 sm:mb-2">
-                  Predictive Weakness Diagnostics
-                </h3>
-                <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
-                  Automated performance tracking that identifies specific syllabus weaknesses (e.g. Rotational Motion or Chemical Equilibrium) before the exam hall.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="card-fill-hover-emerald reveal-on-scroll reveal-delay-6 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_45px_-10px_rgba(16,185,129,0.2),0_0_25px_rgba(16,185,129,0.1)] hover:border-emerald-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-              <div className="loading-fill-bar loading-fill-bar-emerald" />
-              <div className="relative z-10">
-                <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-[#E7F7EE] text-[#0c7a43] flex items-center justify-center mb-4 sm:mb-5 group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-emerald-600 group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(16,185,129,0.35)] shadow-2xs">
-                  <ShieldCheckIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#0c7a43] group-hover:text-white transition-colors duration-300" />
-                </div>
-                <h3 className="font-heading font-bold text-lg sm:text-xl text-brand-ink mb-1.5 sm:mb-2">
-                  100% Free &amp; Open Access Forever
-                </h3>
-                <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
-                  Proudly maintained by Sasnaka Sansada. No subscriptions, hidden trial periods, or paid tiers. Quality education is a fundamental right.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2.5 INTERACTIVE STREAM SELECTOR SECTION */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6 md:px-8 bg-white border-b border-[#E2E8F0] relative overflow-hidden">
+      {/* 1. INTERACTIVE STREAM SELECTOR SECTION */}
+      <section id="streams" className="py-12 sm:py-16 px-4 sm:px-6 md:px-8 bg-white border-y border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-2">Choose Your Pathway</span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-brand-ink mt-1">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-brand-ink tracking-tight">
               Explore Your A/L Stream
             </h2>
             <p className="text-brand-slate text-sm sm:text-base mt-2">
-              Select your subjects to preview tailored past paper wiwarana, mentor guidance, and exam resources.
+              Syllabus-aligned practice and mentorship tailored to your subjects.
             </p>
           </div>
           <StreamSelector />
         </div>
       </section>
 
-      {/* 3. STUDENT-CENTRIC IMPACT & SASNAKA SANSADA MOVEMENT */}
-      <section className="py-14 sm:py-20 md:py-28 px-4 sm:px-6 md:px-8 border-b border-[#E2E8F0] bg-gradient-to-b from-white via-[#F8FAFC] to-white relative overflow-hidden">
-        {/* Subtle decorative background elements */}
-        <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-sky-1/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto relative z-10">
+      {/* 2. IMPACT & MENTORS */}
+      <section className="py-14 sm:py-20 px-4 sm:px-6 md:px-8 border-b border-[#E2E8F0] bg-[#F8FAFC]/60">
+        <div className="max-w-6xl mx-auto">
           {/* Section Header */}
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-sky-1/25 text-sky-deep text-[11px] sm:text-xs font-bold mb-3.5 sm:mb-4 shadow-[0_2px_12px_rgba(30,120,200,0.1)]">
-              <LandmarkIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-2 flex-none" />
-              <span>Powered by Sasnaka Sansada • 25+ Years of Educational Impact</span>
-            </div>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-[42px] text-brand-ink tracking-tight leading-[1.18]">
-              Where Sri Lanka&apos;s Top University Undergrads{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-2 via-sky-deep to-blue-600">
-                Guide You to State University
-              </span>
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-2">
+              Sasnaka Sansada • Non-Profit Initiative
+            </span>
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-brand-ink tracking-tight mt-1.5">
+              Guided by State University Undergraduates
             </h2>
-            <p className="mt-3 sm:mt-4 text-brand-slate text-xs sm:text-sm md:text-base leading-relaxed">
-              Sasnaka Sansada is Sri Lanka&apos;s largest non-profit educational movement led by State University undergraduates.
-              We bring elite past paper wiwarana, 1-on-1 mentor guidance, and island mock exams to every school and village - 100% free of charge.
+            <p className="mt-2.5 text-brand-slate text-sm sm:text-base leading-relaxed">
+              Built by university volunteers to give every student across Sri Lanka free, equal access to exam preparation.
             </p>
           </div>
 
-          {/* 4 Rich Interactive Impact Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {/* Card 1 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-1 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_22px_45px_-10px_rgba(30,120,200,0.22),0_0_30px_rgba(59,169,224,0.12)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
-                  <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                    <MapPinIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                  </div>
-                  <span className="text-[10.5px] sm:text-[11px] font-extrabold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-100 text-brand-navy border border-slate-200/60">
-                    Island-Wide
-                  </span>
-                </div>
-                <div className="font-heading font-extrabold text-3xl sm:text-4xl text-brand-ink tracking-tight">
-                  25 Districts
-                </div>
-                <div className="text-xs font-bold text-sky-2 mt-1">
-                  Active District Study Circles
-                </div>
-                <p className="mt-2.5 sm:mt-3 text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                  Connect with ambitious students from Jaffna, Galle, Badulla to Colombo. Exchange provincial term papers and prepare together with zero geographic disadvantage.
-                </p>
+          {/* 4 Clean Minimal Stat Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0]">
+              <div className="font-heading font-extrabold text-2xl sm:text-3xl text-brand-ink tracking-tight">
+                25 Districts
               </div>
-              <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 text-[11px] font-bold text-emerald-700 flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              <p className="mt-1.5 text-xs sm:text-sm text-brand-slate">
+                Islandwide peer study circles
+              </p>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0]">
+              <div className="font-heading font-extrabold text-2xl sm:text-3xl text-brand-ink tracking-tight">
+                500+ Mentors
+              </div>
+              <p className="mt-1.5 text-xs sm:text-sm text-brand-slate">
+                State university undergraduates
+              </p>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0]">
+              <div className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0c7a43] tracking-tight">
+                Rs. 0
+              </div>
+              <p className="mt-1.5 text-xs sm:text-sm text-brand-slate">
+                100% free, zero tuition fees
+              </p>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E2E8F0]">
+              <div className="font-heading font-extrabold text-2xl sm:text-3xl text-brand-ink tracking-tight">
+                3 Mediums
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-brand-slate">
+                <span>සිංහල • English • தமிழ்</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700">
+                  Tamil Soon
                 </span>
-                <span>Zero District Left Behind</span>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="card-fill-hover reveal-on-scroll reveal-delay-2 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_22px_45px_-10px_rgba(30,120,200,0.22),0_0_30px_rgba(59,169,224,0.12)] hover:border-sky-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
-                  <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-sky-1/15 text-sky-deep flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-sky-2 group-hover:to-sky-deep group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(30,120,200,0.35)] shadow-2xs">
-                    <GraduationCapIcon className="w-5 h-5 sm:w-6 sm:h-6 text-sky-deep group-hover:text-white transition-colors duration-300" />
-                  </div>
-                  <span className="text-[10.5px] sm:text-[11px] font-extrabold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-sky-1/15 text-sky-deep border border-sky-1/25">
-                    Island Rankers
-                  </span>
-                </div>
-                <div className="font-heading font-extrabold text-3xl sm:text-4xl text-brand-ink tracking-tight">
-                  500+ Mentors
-                </div>
-                <div className="text-xs font-bold text-sky-2 mt-1">
-                  Moratuwa, Colombo &amp; Peradeniya
-                </div>
-                <p className="mt-2.5 sm:mt-3 text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                  Direct guidance from engineering, medical, and technology undergraduates who recently mastered the exact same A/L syllabus and examiner marking criteria.
-                </p>
-              </div>
-              <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 text-[11px] font-bold text-sky-2 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-sky-2" />
-                <span>1-on-1 Doubt Clarification</span>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="card-fill-hover-emerald reveal-on-scroll reveal-delay-3 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_22px_45px_-10px_rgba(16,185,129,0.22),0_0_30px_rgba(16,185,129,0.12)] hover:border-emerald-300/80 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
-                  <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-[#E7F7EE] text-[#0c7a43] flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-emerald-600 group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(16,185,129,0.35)] shadow-2xs">
-                    <SparklesIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#0c7a43] group-hover:text-white transition-colors duration-300" />
-                  </div>
-                  <span className="text-[10.5px] sm:text-[11px] font-extrabold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#E7F7EE] text-[#0c7a43] border border-emerald-200">
-                    Non-Profit
-                  </span>
-                </div>
-                <div className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0c7a43] tracking-tight">
-                  Rs. 0 Forever
-                </div>
-                <div className="text-xs font-bold text-brand-ink mt-1">
-                  Zero Tuition Burden
-                </div>
-                <p className="mt-2.5 sm:mt-3 text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                  No Rs 8,000 monthly tuition fees. No locked chapters or hidden paywalls. Built as Sasnaka Sansada&apos;s youth volunteer gift to empower every Sri Lankan student.
-                </p>
-              </div>
-              <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 text-[11px] font-bold text-emerald-700 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>100% Free Forever for All</span>
-              </div>
-            </div>
-
-            {/* Card 4 */}
-            <div className="card-fill-hover-coral reveal-on-scroll reveal-delay-4 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-xl border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.06),0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_22px_45px_-10px_rgba(255,138,101,0.22),0_0_30px_rgba(255,138,101,0.12)] hover:border-coral/60 hover:-translate-y-2 group relative overflow-hidden flex flex-col justify-between">
-              <div className="card-highlight-line bg-gradient-to-r from-transparent via-coral/40 to-transparent" />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
-                  <div className="smooth-icon-box w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-coral/20 text-[#B05E12] flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-[#FF8A65] group-hover:to-[#FF6F47] group-hover:text-white group-hover:scale-110 group-hover:rotate-2 group-hover:shadow-[0_8px_20px_rgba(255,138,101,0.35)] shadow-2xs">
-                    <LanguagesIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#B05E12] group-hover:text-white transition-colors duration-300" />
-                  </div>
-                  <span className="text-[10.5px] sm:text-[11px] font-extrabold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-coral/15 text-[#B05E12] border border-coral/30">
-                    Trilingual
-                  </span>
-                </div>
-                <div className="font-heading font-extrabold text-3xl sm:text-4xl text-brand-ink tracking-tight">
-                  3 Mediums
-                </div>
-                <div className="text-xs font-bold text-coral-deep mt-1 flex flex-wrap items-center gap-1.5">
-                  <span>සිංහල • English • தமிழ்</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700">
-                    Tamil Coming Soon
-                  </span>
-                </div>
-                <p className="mt-2.5 sm:mt-3 text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                  Complete past paper marking rubrics, question translations, and formula vaults tailored specifically for Sinhala, Tamil, and English medium candidates.
-                </p>
-              </div>
-              <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 text-[11px] font-bold text-[#B05E12] flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#B05E12]" />
-                <span>National Syllabus Aligned</span>
               </div>
             </div>
           </div>
 
-          {/* Inspiring Undergrad Mentor Showcase */}
-          <div className="mt-14 sm:mt-20">
+          {/* Undergrad Mentor Showcase */}
+          <div className="mt-14 sm:mt-16">
             <div className="text-center mb-8 sm:mb-10">
-              <span className="text-[11px] sm:text-xs font-bold tracking-wider uppercase text-sky-2">
-                University Mentors • Island Rankers
-              </span>
-              <h3 className="font-heading font-bold text-xl sm:text-2xl md:text-3xl text-brand-ink mt-1">
+              <h3 className="font-heading font-extrabold text-xl sm:text-2xl md:text-3xl text-brand-ink tracking-tight">
                 Meet the Seniors Standing With You
               </h3>
-              <p className="text-xs sm:text-sm text-brand-slate max-w-xl mx-auto mt-1.5 sm:mt-2">
-                Undergraduates from Moratuwa and Peradeniya sharing the exact revision strategies that got them into state university.
+              <p className="text-xs sm:text-sm text-brand-slate max-w-lg mx-auto mt-1.5">
+                Undergraduates sharing the strategies that took them into state university.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-7">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
               {/* Mentor 1: Engineering */}
-              <div className="card-fill-hover reveal-on-scroll reveal-delay-1 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.05)] hover:border-sky-300 group flex flex-col justify-between relative overflow-hidden">
-                <div className="card-highlight-line bg-gradient-to-r from-transparent via-sky-2/40 to-transparent" />
-                <div className="loading-fill-bar" />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 sm:gap-3.5 mb-3.5 sm:mb-4">
-                    <div className="smooth-icon-box w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-sky-2/30 shadow-sm group-hover:scale-105 group-hover:shadow-md flex-shrink-0">
+              <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-3.5 mb-3.5">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-slate-200 flex-shrink-0">
                       <img
                         src={yasiruPhoto}
                         alt="Yasiru Bandara"
                         className="w-full h-full object-cover scale-110"
                       />
                     </div>
-                    <div>
-                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink">
+                    <div className="min-w-0">
+                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink truncate">
                         Yasiru Bandara
                       </h4>
-                      <p className="text-[11px] sm:text-xs font-semibold text-sky-2">
-                        Faculty of Engineering, University of Moratuwa
+                      <p className="text-[11px] sm:text-xs font-semibold text-sky-2 truncate">
+                        Faculty of Engineering, Univ. of Moratuwa
                       </p>
                     </div>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-bold border border-emerald-200 mb-2.5 sm:mb-3 shadow-xs">
-                    <TrophyIcon className="w-3.5 h-3.5 text-emerald-600 flex-none" />
-                    <span>District 9th (Physical Science) • Kandy</span>
+                  <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-brand-navy text-[11px] font-bold mb-3">
+                    District 9th (Physical Science) • Kandy
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                    &ldquo;අපි A/L පටන් ගන්න කාලෙම COVID-19 වසංගතය නිසා පාසල්, උපකාරක පන්ති වගේ අපිට ඉගෙන ගන්න තිබුණු හැම අවස්ථාවක්ම වගේ සීමා වුණා. ඒ කාලෙ තමයි මට LearnSteer platform එක හම්බුණේ. Chemistry සහ Physics විෂයන් දෙකටම අදාළ පාඩම් සටහන් ඉතා හොඳින් සකස් කරලා තිබුණු නිසා, ඒ කාලෙ මඟහැරුණු පාඩම් cover කරගන්න මට ඒක ලොකු උදව්වක් වුණා. විශේෂයෙන්ම A/L විභාගයට සෑහෙන කාලයකට කලින් විෂය නිර්දේශය තනිවම අධ්‍යයනය කරලා අවසන් කරගන්න LearnSteer එකෙන් මට ලොකු සහයෝගයක් ලැබුණා. මගේ A/L ගමනේ සාර්ථකත්වයට LearnSteer කියන්නේ ලොකු ශක්තියක් වුණු platform එකක්.&rdquo;
+                    &ldquo;Chemistry සහ Physics විෂයන් දෙකටම අදාළ පාඩම් සටහන් ඉතා හොඳින් සකස් කරලා තිබුණු නිසා මඟහැරුණු පාඩම් cover කරගන්නත්, විභාගයට කලින් විෂය නිර්දේශය තනිවම අවසන් කරගන්නත් LearnSteer මගේ A/L ගමනට ලොකු ශක්තියක් වුණා.&rdquo;
                   </p>
-                </div>
-                <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                  <span>Physical Science Mentor</span>
-                  <span className="text-sky-2 font-bold">120+ Sessions</span>
                 </div>
               </div>
 
               {/* Mentor 2: Medicine */}
-              <div className="card-fill-hover-emerald reveal-on-scroll reveal-delay-2 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.05)] hover:border-emerald-300 group flex flex-col justify-between relative overflow-hidden">
-                <div className="card-highlight-line bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-                <div className="loading-fill-bar loading-fill-bar-emerald" />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 sm:gap-3.5 mb-3.5 sm:mb-4">
-                    <div className="smooth-icon-box w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-emerald-500/30 shadow-sm group-hover:scale-105 group-hover:shadow-md flex-shrink-0">
+              <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-3.5 mb-3.5">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-slate-200 flex-shrink-0">
                       <img
                         src={veroshaPhoto}
                         alt="Verosha Gaganathara"
                         className="w-full h-full object-cover scale-110"
                       />
                     </div>
-                    <div>
-                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink">
+                    <div className="min-w-0">
+                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink truncate">
                         Verosha Gaganathara
                       </h4>
-                      <p className="text-[11px] sm:text-xs font-semibold text-emerald-700">
-                        Faculty of Medicine, University of Peradeniya
+                      <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 truncate">
+                        Faculty of Medicine, Univ. of Peradeniya
                       </p>
                     </div>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-bold border border-emerald-200 mb-2.5 sm:mb-3 shadow-xs">
-                    <StethoscopeIcon className="w-3.5 h-3.5 text-emerald-600 flex-none" />
-                    <span>District 108th (Biological Science) • Colombo</span>
+                  <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-brand-navy text-[11px] font-bold mb-3">
+                    Island 405 • District 108 (Bio) • Colombo
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
                     &ldquo;අපි ඉගෙනගන්න විෂය කරුණු ධාරණය කරගන්න හොඳම ක්‍රමය තමයි &quot;active recall&quot; ක්‍රමවේදය. Learn Steer 2.0 එක්ක ඉහළම ප්‍රමිතියේ study material සමග විෂයේ නැවත නැවත යෙදිලා කරුණු ධාරණය කරගන්න ලොකු පිටිවහලක් ලබාගන්න පුළුවන්.&rdquo;
                   </p>
                 </div>
-                <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                  <span>Biological Science Mentor</span>
-                  <span className="text-emerald-700 font-bold">95+ Sessions</span>
-                </div>
               </div>
 
-              {/* Mentor 3: Technology */}
-              <div className="card-fill-hover-coral reveal-on-scroll reveal-delay-3 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-[0_10px_30px_-10px_rgba(15,42,68,0.05)] hover:border-coral/60 group flex flex-col justify-between relative overflow-hidden">
-                <div className="card-highlight-line bg-gradient-to-r from-transparent via-coral/40 to-transparent" />
-                <div className="loading-fill-bar loading-fill-bar-coral" />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 sm:gap-3.5 mb-3.5 sm:mb-4">
-                    <div className="smooth-icon-box w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-amber-500/30 shadow-sm group-hover:scale-105 group-hover:shadow-md flex-shrink-0">
+              {/* Mentor 3: Medicine */}
+              <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-3.5 mb-3.5">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-slate-200 flex-shrink-0">
                       <img
                         src={melaniPhoto}
                         alt="Melani Wijesinghe"
-                        className="w-full h-full object-cover scale-110"
+                        className="w-full h-full object-cover object-top"
                       />
                     </div>
-                    <div>
-                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink">
+                    <div className="min-w-0">
+                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink truncate">
                         Melani Wijesinghe
                       </h4>
-                      <p className="text-[11px] sm:text-xs font-semibold text-[#B05E12]">
-                        Faculty of Medicine, University of Peradeniya
+                      <p className="text-[11px] sm:text-xs font-semibold text-[#B05E12] truncate">
+                        Faculty of Medicine, Univ. of Peradeniya
                       </p>
                     </div>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-50 text-[#B05E12] text-[10.5px] sm:text-[11px] font-bold border border-amber-200 mb-2.5 sm:mb-3 shadow-xs">
-                    <StethoscopeIcon className="w-3.5 h-3.5 text-[#B05E12] flex-none" />
-                    <span>District 1st (Biological Science) • Kandy</span>
+                  <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-brand-navy text-[11px] font-bold mb-3">
+                    District 20th (Biological Science) • Kandy
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                    &ldquo;Technology stream එක කරන බොහෝ දරුවන්ට හරියාකාර past paper විවරණ හෝ practical guidelines හොයාගන්න අමාරුයි. Learn-Steer 2.0 හරහා SFT සහ ET සම්පූර්ණ විවරණ කිසිම මුදල් අයකිරීමකින් තොරව ලංකාවේ ඕනෑම දරුවෙකුට විවෘතව ලබාදෙන්න අපි කැපවෙලා ඉන්නවා.&rdquo;
+                    &ldquo;A/L ජීව විද්‍යාව හදාරන දරුවන්ට නිවැරදි marking scheme අවබෝධයත්, ප්‍රශ්න පත්‍ර පුහුණුවත් අත්‍යවශ්‍යයි. Learn-Steer හරහා දිවයිනේ සෑම දරුවෙකුටම නොමිලේම නිවැරදි මගපෙන්වීම ලබාදීමට අපි කැපවී සිටිනවා.&rdquo;
                   </p>
                 </div>
-                <div className="relative z-10 mt-4 sm:mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                  <span>Biological Science Mentor</span>
-                  <span className="text-[#B05E12] font-bold">80+ Sessions</span>
-                </div>
               </div>
-            </div>
-
-            {/* University alliance row */}
-            <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-500 font-semibold">
-              <span className="text-slate-400 uppercase tracking-wider text-[10px] sm:text-[11px] mr-1">Mentors From:</span>
-              <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
-                <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>University of Moratuwa</span>
-              </span>
-              <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
-                <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>University of Colombo</span>
-              </span>
-              <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
-                <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>University of Peradeniya</span>
-              </span>
-              <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
-                <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>University of Sri Jayewardenepura</span>
-              </span>
-              <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
-                <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>University of Kelaniya</span>
-              </span>
             </div>
           </div>
         </div>
@@ -694,114 +389,29 @@ export default function LandingContent() {
       {/* 4. LEARN-STEER TEAM SECTION */}
       <TeamSection />
 
-      {/* 5. HIGH-ENERGY INSPIRATIONAL STUDENT CTA */}
-      <section className="py-12 sm:py-20 md:py-28 px-3.5 sm:px-6 md:px-8 bg-white relative">
-        <div className="max-w-5xl mx-auto rounded-2xl sm:rounded-3xl bg-gradient-to-br from-brand-ink via-[#0B192C] to-[#0F2A44] text-white p-5 sm:p-8 md:p-12 lg:p-14 text-center relative overflow-hidden shadow-[0_25px_60px_-15px_rgba(15,42,68,0.6),0_0_50px_rgba(59,169,224,0.15)] border border-sky-1/30">
-          {/* Ambient Lighting Accents */}
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-sky-2/30 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-coral/25 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 max-w-3xl mx-auto space-y-6 sm:space-y-7">
-            {/* Top Pill Badges */}
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-1 text-[11px] sm:text-xs font-bold shadow-2xs">
-                <FlameIcon className="w-3.5 h-3.5 text-amber-300 flex-none animate-pulse" />
-                <span>Join 2,500+ A/L Students</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[11px] sm:text-xs font-bold shadow-2xs">
-                <RocketIcon className="w-3.5 h-3.5 text-sky-300 flex-none" />
-                <span>A/L 2026 &amp; 2027 Cohort</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] sm:text-xs font-bold shadow-2xs">
-                <SparklesIcon className="w-3.5 h-3.5 text-emerald-300 flex-none" />
-                <span>100% Free Forever</span>
-              </span>
-            </div>
-
-            {/* Inspiring Student Headline */}
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white tracking-tight leading-tight">
-              Ready to Ace Your A/Ls &amp; Step Into State University? <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-1 via-sky-2 to-blue-300">
-                Your Dream Journey Starts Here.
-              </span>
-            </h2>
-
-            {/* Subtext */}
-            <p className="text-slate-200 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
-              Join over 2,500+ ambitious students across Sri Lanka preparing to conquer their exams with Sasnaka Sansada. Take 2 minutes to share your study challenges in our quick survey to unlock priority access to verified wiwarana, district study circles, and university mentor sessions.
-            </p>
-
-            {/* 4 Interactive Perk Cards Inside the CTA */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 pt-2 text-left">
-              <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 hover:bg-white/[0.14] hover:border-white/35 hover:-translate-y-1.5 hover:shadow-[0_16px_35px_-5px_rgba(59,169,224,0.35)] transition-all duration-500 ease-out group/perk">
-                <BookOpenIcon className="w-4 h-4 sm:w-5 sm:h-5 text-sky-300 mb-1.5 sm:mb-2 group-hover/perk:scale-110 transition-transform duration-500 ease-out" />
-                <div className="text-[11px] sm:text-xs font-bold text-white">Past Paper Wiwarana</div>
-                <div className="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">12+ years marking rubrics</div>
-              </div>
-              <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 hover:bg-white/[0.14] hover:border-white/35 hover:-translate-y-1.5 hover:shadow-[0_16px_35px_-5px_rgba(59,169,224,0.35)] transition-all duration-500 ease-out group/perk">
-                <TimerIcon className="w-4 h-4 sm:w-5 sm:h-5 text-sky-300 mb-1.5 sm:mb-2 group-hover/perk:scale-110 transition-transform duration-500 ease-out" />
-                <div className="text-[11px] sm:text-xs font-bold text-white">Island Mock Ranks</div>
-                <div className="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">Projected Z-score insights</div>
-              </div>
-              <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 hover:bg-white/[0.14] hover:border-white/35 hover:-translate-y-1.5 hover:shadow-[0_16px_35px_-5px_rgba(59,169,224,0.35)] transition-all duration-500 ease-out group/perk">
-                <ChatBubbleIcon className="w-4 h-4 sm:w-5 sm:h-5 text-sky-300 mb-1.5 sm:mb-2 group-hover/perk:scale-110 transition-transform duration-500 ease-out" />
-                <div className="text-[11px] sm:text-xs font-bold text-white">25 District Circles</div>
-                <div className="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">Study with local peers</div>
-              </div>
-              <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 hover:bg-white/[0.14] hover:border-white/35 hover:-translate-y-1.5 hover:shadow-[0_16px_35px_-5px_rgba(59,169,224,0.35)] transition-all duration-500 ease-out group/perk">
-                <GraduationCapIcon className="w-4 h-4 sm:w-5 sm:h-5 text-sky-300 mb-1.5 sm:mb-2 group-hover/perk:scale-110 transition-transform duration-500 ease-out" />
-                <div className="text-[11px] sm:text-xs font-bold text-white">Undergrad Mentors</div>
-                <div className="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">Weekly 1-on-1 guidance</div>
-              </div>
-            </div>
-
-            {/* Prominent Glowing Button */}
-            <div className="pt-2 sm:pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                to="/register"
-                className="btn-fill-hover w-full sm:w-auto inline-flex items-center justify-center gap-2.5 sm:gap-3 px-6 sm:px-10 py-3.5 sm:py-4.5 rounded-full bg-gradient-to-r from-sky-1 via-sky-2 to-blue-600 text-white font-extrabold text-sm sm:text-base shadow-[0_12px_35px_rgba(30,120,200,0.55),0_0_25px_rgba(59,169,224,0.35)] hover:shadow-[0_18px_50px_rgba(30,120,200,0.75),0_0_35px_rgba(59,169,224,0.5)] hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <span className="relative z-10 flex items-center gap-2 sm:gap-3">
-                  <span className="hidden sm:inline">Create Free Account &amp; Start Learning</span>
-                  <span className="sm:hidden">Get Started Free</span>
-                  <span aria-hidden className="text-lg sm:text-xl">→</span>
-                </span>
-              </Link>
-            </div>
-
-            {/* Student Trust Proof */}
-            <div className="pt-2 flex flex-col items-center justify-center gap-3">
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-300 font-medium text-center">
-                {/* Avatar stack */}
-                <div className="flex -space-x-2">
-                  <span className="w-7 h-7 rounded-full bg-sky-2 border-2 border-brand-ink flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-                    KS
-                  </span>
-                  <span className="w-7 h-7 rounded-full bg-emerald-500 border-2 border-brand-ink flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-                    SJ
-                  </span>
-                  <span className="w-7 h-7 rounded-full bg-amber-500 border-2 border-brand-ink flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-                    TF
-                  </span>
-                  <span className="w-7 h-7 rounded-full bg-blue-600 border-2 border-brand-ink flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-                    DW
-                  </span>
-                </div>
-                <span className="text-[11px] sm:text-xs">Over 2,500+ Sri Lankan students already enrolled</span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <span className="text-emerald-400 flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> 100% Free Forever
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="text-emerald-400 flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> Zero Spam Guarantee
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="text-emerald-400 flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/10 flex-none"><CheckIcon className="w-2.5 h-2.5" /></span> Powered by Sasnaka Sansada Foundation
-                </span>
-              </div>
-            </div>
+      {/* 4. MINIMAL STUDENT CTA */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6 md:px-8 bg-white">
+        <div className="max-w-4xl mx-auto rounded-2xl sm:rounded-3xl bg-brand-ink text-white px-6 py-10 sm:px-12 sm:py-14 text-center">
+          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-white tracking-tight">
+            Ready to start practicing?
+          </h2>
+          <p className="mt-2.5 text-slate-300 text-sm sm:text-base max-w-lg mx-auto">
+            Free past papers, daily quizzes, and mentorship — built by Sasnaka Sansada.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-brand-ink font-bold text-sm hover:bg-slate-100 transition-colors"
+            >
+              <span>Sign In</span>
+              <span aria-hidden>→</span>
+            </Link>
+            <Link
+              to="/register"
+              className="inline-flex items-center px-6 py-3 rounded-full border border-white/25 text-white font-bold text-sm hover:bg-white/10 transition-colors"
+            >
+              Create Free Account
+            </Link>
           </div>
         </div>
       </section>
@@ -936,8 +546,8 @@ export default function LandingContent() {
                   </a>
                 </li>
                 <li>
-                  <a href="#mission" className="hover:text-sky-deep hover:underline transition-colors duration-200">
-                    About Us
+                  <a href="#streams" className="hover:text-sky-deep hover:underline transition-colors duration-200">
+                    Streams
                   </a>
                 </li>
                 <li>

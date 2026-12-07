@@ -40,15 +40,9 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/login"
-              className="text-xs sm:text-sm font-semibold text-brand-slate hover:text-sky-2 px-3 py-1.5 transition-colors"
+              className="btn-fill-hover px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-brand-ink text-white font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
             >
               Sign In
-            </Link>
-            <Link
-              to="/register"
-              className="btn-fill-hover px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-brand-ink text-white font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
-            >
-              Get Started Free
             </Link>
           </div>
         </div>
@@ -72,27 +66,22 @@ export default function LandingPage() {
             <br />
             <span className="text-sky-2">Build Your Future.</span>
           </h1>
-          <p className="mt-3 sm:mt-4 max-w-[580px] text-brand-slate text-sm sm:text-base leading-[1.55] sm:leading-[1.6] font-medium">
-            The complete, free learning platform for Sri Lankan A/L students.
-            Master past papers, take daily MCQ quizzes, estimate your Z-score,
-            and connect with peer circles.
+          <p className="mt-3 sm:mt-4 max-w-[540px] text-brand-slate text-sm sm:text-base leading-[1.55] sm:leading-[1.6] font-medium">
+            Free past paper wiwarana, timed MCQ quizzes, and university mentorship for Sri Lankan A/L students.
           </p>
           <div className="mt-5 sm:mt-6 flex flex-col items-center gap-2.5 sm:gap-[13px]">
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
-                to="/register"
+                to="/login"
                 className="btn-fill-hover inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-sky-1 via-sky-2 to-blue-600 text-white font-extrabold text-sm sm:text-base shadow-[0_10px_25px_rgba(30,120,200,0.45)] hover:shadow-[0_16px_35px_rgba(30,120,200,0.6)] hover:-translate-y-0.5 active:scale-[0.98] transition-all"
               >
-                <span>Get Started Free</span>
+                <span>Sign In</span>
                 <span aria-hidden>→</span>
               </Link>
-              {/* Added Temporary Try Quiz Path */}
               <Link
-                // to="/login"
                 to="/mcq-exam"
                 className="inline-flex items-center px-5 sm:px-6 py-3 sm:py-3.5 rounded-full border border-slate-200 bg-white/90 text-brand-ink font-bold text-sm sm:text-base hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm"
               >
-                {/* Student Login */}
                 Try a Free Quiz
               </Link>
             </div>
@@ -105,16 +94,16 @@ export default function LandingPage() {
         {/* Smooth Scroll Indicator to Mission Section */}
         <div className="absolute bottom-3 sm:bottom-4 inset-x-0 z-20 flex justify-center pointer-events-none">
           <a
-            href="#mission"
+            href="#streams"
             aria-label="Scroll down to Learn-Steer platform features"
             className="pointer-events-auto btn-fill-hover group inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full
                        bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm text-xs font-bold
                        text-brand-slate hover:text-white hover:border-transparent hover:-translate-y-0.5 hover:shadow-md transition-all"
           >
             <span className="relative z-10 flex items-center gap-2">
-              <span>Explore Platform</span>
+              <span>Explore</span>
               <svg
-                className="w-3.5 h-3.5 text-sky-2 group-hover:text-white animate-bounce transition-colors"
+                className="w-3.5 h-3.5 text-sky-2 group-hover:text-white transition-colors"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"

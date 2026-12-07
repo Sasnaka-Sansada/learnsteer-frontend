@@ -169,13 +169,13 @@ const DashboardHeaderCard = ({ user }) => {
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5">
-            <Link to="/quiz" className="w-full sm:w-auto">
+            <Link to="/mcq-exam" className="w-full sm:w-auto">
               <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-brand-ink rounded-full py-2.5 sm:py-3 px-5 sm:px-6 font-bold text-xs sm:text-sm shadow-pill-lg hover:shadow-pill-lg-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
                 <span>Start Quiz</span>
                 <ArrowUpRight size={15} />
               </button>
             </Link>
-            <Link to="/resources" className="w-full sm:w-auto">
+            <Link to="/subjectlist" className="w-full sm:w-auto">
               <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer">
                 <Shapes size={14} />
                 <span>Learning Resources</span>
