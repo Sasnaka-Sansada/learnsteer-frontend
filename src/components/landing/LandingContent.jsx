@@ -2,6 +2,9 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import StreamSelector from './StreamSelector';
 import TeamSection from './TeamSection';
+import yasiruPhoto from '../../assets/images/mentors/yasiru-bandara.jpg';
+import veroshaPhoto from '../../assets/images/mentors/verosha-gaganathara.jpg';
+import melaniPhoto from '../../assets/images/mentors/melani-wijesinghe.jpg';
 
 /* =========================================================================
    MODERN BESPOKE VECTOR SVG ICONS (NO RAW EMOJIS)
@@ -411,7 +414,7 @@ export default function LandingContent() {
             </h2>
             <p className="mt-3 sm:mt-4 text-brand-slate text-xs sm:text-sm md:text-base leading-relaxed">
               Sasnaka Sansada is Sri Lanka&apos;s largest non-profit educational movement led by State University undergraduates.
-              We bring elite past paper wiwarana, 1-on-1 mentor guidance, and island mock exams to every school and village — 100% free of charge.
+              We bring elite past paper wiwarana, 1-on-1 mentor guidance, and island mock exams to every school and village - 100% free of charge.
             </p>
           </div>
 
@@ -519,8 +522,11 @@ export default function LandingContent() {
                 <div className="font-heading font-extrabold text-3xl sm:text-4xl text-brand-ink tracking-tight">
                   3 Mediums
                 </div>
-                <div className="text-xs font-bold text-coral-deep mt-1">
-                  සිංහල • தமிழ் • English
+                <div className="text-xs font-bold text-coral-deep mt-1 flex flex-wrap items-center gap-1.5">
+                  <span>සිංහල • English • தமிழ்</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700">
+                    Tamil Coming Soon
+                  </span>
                 </div>
                 <p className="mt-2.5 sm:mt-3 text-xs sm:text-[13px] text-brand-slate leading-relaxed">
                   Complete past paper marking rubrics, question translations, and formula vaults tailored specifically for Sinhala, Tamil, and English medium candidates.
@@ -543,7 +549,7 @@ export default function LandingContent() {
                 Meet the Seniors Standing With You
               </h3>
               <p className="text-xs sm:text-sm text-brand-slate max-w-xl mx-auto mt-1.5 sm:mt-2">
-                Undergraduates from Moratuwa, Colombo, and Peradeniya sharing the exact revision strategies that got them into state university.
+                Undergraduates from Moratuwa and Peradeniya sharing the exact revision strategies that got them into state university.
               </p>
             </div>
 
@@ -554,12 +560,16 @@ export default function LandingContent() {
                 <div className="loading-fill-bar" />
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 sm:gap-3.5 mb-3.5 sm:mb-4">
-                    <div className="smooth-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-1 to-sky-2 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm group-hover:scale-105 group-hover:shadow-md">
-                      KS
+                    <div className="smooth-icon-box w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-sky-2/30 shadow-sm group-hover:scale-105 group-hover:shadow-md flex-shrink-0">
+                      <img
+                        src={yasiruPhoto}
+                        alt="Yasiru Bandara"
+                        className="w-full h-full object-cover scale-110"
+                      />
                     </div>
                     <div>
                       <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink">
-                        Kavindu Senanayake
+                        Yasiru Bandara
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-sky-2">
                         Faculty of Engineering, Univ. of Moratuwa
@@ -568,7 +578,7 @@ export default function LandingContent() {
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-bold border border-emerald-200 mb-2.5 sm:mb-3 shadow-xs">
                     <TrophyIcon className="w-3.5 h-3.5 text-emerald-600 flex-none" />
-                    <span>Island 4th (Physical Science) • Badulla</span>
+                    <span>Island 4th (Physical Science) • Kandy</span>
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
                     &ldquo;බදුල්ලේ ඉඳන් A/L කරපු මට ගමේ දරුවන්ට තියෙන ටියුෂන් සහ සම්පත් සීමා වීම් ගැන ලොකු අත්දැකීමක් තියෙනවා. දිවයිනේ ඉහළම rankers ලාගේ past paper විවරණ සහ direct මගපෙන්වීම සෑම දරුවෙක්ටම නොමිලේ ලබාදෙන්න Learn-Steer 2.0 එක්ක එකතු වෙන්න ලැබීම සතුටක්.&rdquo;
@@ -586,24 +596,28 @@ export default function LandingContent() {
                 <div className="loading-fill-bar loading-fill-bar-emerald" />
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 sm:gap-3.5 mb-3.5 sm:mb-4">
-                    <div className="smooth-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm group-hover:scale-105 group-hover:shadow-md">
-                      SJ
+                    <div className="smooth-icon-box w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-emerald-500/30 shadow-sm group-hover:scale-105 group-hover:shadow-md flex-shrink-0">
+                      <img
+                        src={veroshaPhoto}
+                        alt="Verosha Gaganathara"
+                        className="w-full h-full object-cover scale-110"
+                      />
                     </div>
                     <div>
                       <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink">
-                        Sachini Jayawardena
+                        Verosha Gaganathara
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-emerald-700">
-                        Faculty of Medicine, Univ. of Colombo
+                        Faculty of Medicine, Univ. of Peradeniya
                       </p>
                     </div>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-bold border border-emerald-200 mb-2.5 sm:mb-3 shadow-xs">
                     <StethoscopeIcon className="w-3.5 h-3.5 text-emerald-600 flex-none" />
-                    <span>Island 9th (Biological Science) • Galle</span>
+                    <span>District 108 (Biological Science) • Colombo</span>
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                    &ldquo;A/L බයෝ කියන්නේ අන්ධ විදියට මුළු resource book එකම කටපාඩම් කරන එක නෙවෙයි. Marking scheme එකේ examiners ලා ලකුණු දෙන structured keywords නිවැරදිව හඳුනාගන්න එකයි. අපේ mentor sessions වලින් අපි කියලා දෙන්නේ විභාගයේදී A එකකට ලියන ඒ රහස් ක්‍රමවේදයයි.&rdquo;
+                    &ldquo;අපි ඉගෙනගන්න විෂය කරුණු ධාරණය කරගන්න හොඳම ක්‍රමය තමයි &quot;active recall&quot; ක්‍රමවේදය. Learn Steer 2.0 එක්ක ඉහළම ප්‍රමිතියේ study material සමග විෂයේ නැවත නැවත යෙදිලා කරුණු ධාරණය කරගන්න ලොකු පිටිවහලක් ලබාගන්න පුළුවන්.&rdquo;
                   </p>
                 </div>
                 <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
@@ -618,28 +632,32 @@ export default function LandingContent() {
                 <div className="loading-fill-bar loading-fill-bar-coral" />
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 sm:gap-3.5 mb-3.5 sm:mb-4">
-                    <div className="smooth-icon-box w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-500 to-[#B05E12] text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm group-hover:scale-105 group-hover:shadow-md">
-                      TF
+                    <div className="smooth-icon-box w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-amber-500/30 shadow-sm group-hover:scale-105 group-hover:shadow-md flex-shrink-0">
+                      <img
+                        src={melaniPhoto}
+                        alt="Melani Wijesinghe"
+                        className="w-full h-full object-cover scale-110"
+                      />
                     </div>
                     <div>
                       <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink">
-                        Tharusha Fernando
+                        Melani Wijesinghe
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-[#B05E12]">
-                        Faculty of Technology, Univ. of Sri J&apos;pura
+                        Faculty of Medicine, Univ. of Peradeniya
                       </p>
                     </div>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-50 text-[#B05E12] text-[10.5px] sm:text-[11px] font-bold border border-amber-200 mb-2.5 sm:mb-3 shadow-xs">
-                    <CpuIcon className="w-3.5 h-3.5 text-[#B05E12] flex-none" />
-                    <span>District 1st (Technology Stream) • Kurunegala</span>
+                    <StethoscopeIcon className="w-3.5 h-3.5 text-[#B05E12] flex-none" />
+                    <span>District 1st (Biological Science) • Kandy</span>
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
                     &ldquo;Technology stream එක කරන බොහෝ දරුවන්ට හරියාකාර past paper විවරණ හෝ practical guidelines හොයාගන්න අමාරුයි. Learn-Steer 2.0 හරහා SFT සහ ET සම්පූර්ණ විවරණ කිසිම මුදල් අයකිරීමකින් තොරව ලංකාවේ ඕනෑම දරුවෙකුට විවෘතව ලබාදෙන්න අපි කැපවෙලා ඉන්නවා.&rdquo;
                   </p>
                 </div>
                 <div className="relative z-10 mt-4 sm:mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                  <span>Technology Stream Mentor</span>
+                  <span>Biological Science Mentor</span>
                   <span className="text-[#B05E12] font-bold">80+ Sessions</span>
                 </div>
               </div>
