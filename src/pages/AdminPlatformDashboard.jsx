@@ -20,8 +20,37 @@ import {
   Clock,
   Smartphone,
   ThumbsUp,
+  KeyRound,
+  Copy,
+  Plus,
+  Ban,
+  Sliders,
 } from 'lucide-react';
 import { api } from '../services/api';
+
+const ADMIN_FEATURES = [
+  { key: 'overview', label: 'Overview & Usage' },
+  { key: 'onboarding', label: 'Onboarding Funnel' },
+  { key: 'next_feature', label: 'Next Feature Lab' },
+  { key: 'data_analysis', label: 'Data Analysis' },
+  { key: 'photo_approvals', label: 'Photo Approvals' },
+  { key: 'invite_codes', label: 'Invite Codes' },
+];
+
+const ADMIN_ROLES = [
+  { value: 'super_admin', label: 'Super Admin', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+  { value: 'admin', label: 'Admin', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+  { value: 'developer', label: 'Developer', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  { value: 'data_analyst', label: 'Data Analyst', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { value: 'academic_team', label: 'Academic Team', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+];
+
+const getRoleMeta = (role) =>
+  ADMIN_ROLES.find((r) => r.value === role) || {
+    value: role || 'admin',
+    label: (role || 'Admin').replace(/_/g, ' '),
+    badge: 'bg-slate-100 text-slate-700 border-slate-200',
+  };
 
 const BreakdownCard = ({ title, items = [], barClass = 'bg-sky-2', emptyText = 'No data available yet.' }) => {
   const max = Math.max(1, ...items.map((i) => i.count || 0));
@@ -54,14 +83,37 @@ const BreakdownCard = ({ title, items = [], barClass = 'bg-sky-2', emptyText = '
 
 const AdminPlatformDashboard = () => {
   const [adminToken, setAdminToken] = useState(() => localStorage.getItem('sasnaka_admin_token') || '');
+  const [adminUser, setAdminUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sasnaka_admin_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
   const [username, setUsername] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [signupRole, setSignupRole] = useState('admin');
   const [password, setPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState('metrics'); // 'metrics' | 'onboarding' | 'next_feature' | 'data_science' | 'approvals'
+  const [activeTab, setActiveTab] = useState('overview');
   const [metrics, setMetrics] = useState(null);
   const [pendingPictures, setPendingPictures] = useState([]);
+  const [inviteCodes, setInviteCodes] = useState([]);
+  const [roleMatrix, setRoleMatrix] = useState({});
+  const [savingRole, setSavingRole] = useState('');
+  const [roleSaveMsg, setRoleSaveMsg] = useState('');
+  const [inviteRole, setInviteRole] = useState('admin');
+  const [inviteNote, setInviteNote] = useState('');
+  const [inviteExpiryHours, setInviteExpiryHours] = useState(24);
+  const [creatingInvite, setCreatingInvite] = useState(false);
+  const [newlyGeneratedCode, setNewlyGeneratedCode] = useState('');
+  const [copiedCode, setCopiedCode] = useState('');
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
   const [actionBusyId, setActionBusyId] = useState(null);
@@ -71,12 +123,29 @@ const AdminPlatformDashboard = () => {
     setLoadingData(true);
     setDataError('');
     try {
-      const [metricsRes, pendingRes] = await Promise.all([
-        api.getAdminMetrics(),
-        api.getPendingProfilePictures(),
-      ]);
+      const meRes = await api.getAdminMe();
+      const me = meRes?.data || {};
+      const perms = Array.isArray(me.permissions) ? me.permissions : ['overview'];
+      const isSuper = me.role === 'super_admin';
+      const updatedAdminUser = { username: me.username, role: me.role, permissions: perms };
+      setAdminUser(updatedAdminUser);
+      localStorage.setItem('sasnaka_admin_user', JSON.stringify(updatedAdminUser));
+
+      const tasks = [api.getAdminMetrics()];
+      const canPhotos = isSuper || perms.includes('photo_approvals');
+      const canInvites = isSuper || perms.includes('invite_codes');
+
+      tasks.push(canPhotos ? api.getPendingProfilePictures() : Promise.resolve({ data: [] }));
+      tasks.push(canInvites ? api.getAdminInviteCodes() : Promise.resolve({ data: [] }));
+      tasks.push(isSuper ? api.getAdminRolePermissions() : Promise.resolve({ data: {} }));
+
+      const [metricsRes, pendingRes, invitesRes, rolePermsRes] = await Promise.all(tasks);
       setMetrics(metricsRes?.data || null);
       setPendingPictures(Array.isArray(pendingRes?.data) ? pendingRes.data : []);
+      setInviteCodes(Array.isArray(invitesRes?.data) ? invitesRes.data : []);
+      if (isSuper && rolePermsRes?.data) {
+        setRoleMatrix(rolePermsRes.data);
+      }
     } catch (err) {
       const msg = err?.message || 'Failed to load admin data';
       if (/401|403|token|authentication/i.test(msg)) {
@@ -97,18 +166,32 @@ const AdminPlatformDashboard = () => {
     }
   }, [adminToken, fetchAllAdminData]);
 
-  const handleAdminLogin = async (e) => {
+  const handleAdminAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError('');
     setAuthLoading(true);
     try {
-      const res = await api.adminLogin(username, password);
+      const res =
+        authMode === 'signup'
+          ? await api.adminSignup({
+              username,
+              full_name: fullName,
+              email,
+              password,
+              role: signupRole,
+              invite_code: inviteCode,
+            })
+          : await api.adminLogin(username, password);
       if (res?.token) {
         setAdminToken(res.token);
+        if (res.admin) setAdminUser(res.admin);
         setPassword('');
+        setInviteCode('');
       }
     } catch (err) {
-      setAuthError(err?.message || 'Invalid admin credentials');
+      setAuthError(
+        err?.message || (authMode === 'signup' ? 'Admin sign up failed' : 'Invalid admin credentials')
+      );
     } finally {
       setAuthLoading(false);
     }
@@ -117,8 +200,76 @@ const AdminPlatformDashboard = () => {
   const handleAdminLogout = () => {
     api.adminLogout();
     setAdminToken('');
+    setAdminUser(null);
     setMetrics(null);
     setPendingPictures([]);
+    setInviteCodes([]);
+    setNewlyGeneratedCode('');
+  };
+
+  const handleGenerateInvite = async (e) => {
+    e.preventDefault();
+    setCreatingInvite(true);
+    setDataError('');
+    try {
+      const res = await api.createAdminInviteCode({
+        role: inviteRole,
+        note: inviteNote,
+        expires_in_hours: Number(inviteExpiryHours) || 24,
+      });
+      if (res?.data) {
+        setInviteCodes((prev) => [res.data, ...prev]);
+        setNewlyGeneratedCode(res.data.code);
+        setInviteNote('');
+      }
+    } catch (err) {
+      setDataError(err?.message || 'Failed to generate invite code');
+    } finally {
+      setCreatingInvite(false);
+    }
+  };
+
+  const handleRevokeInvite = async (id) => {
+    setActionBusyId(`invite-${id}`);
+    setDataError('');
+    try {
+      await api.revokeAdminInviteCode(id);
+      setInviteCodes((prev) =>
+        prev.map((inv) => (inv.id === id ? { ...inv, status: 'revoked' } : inv))
+      );
+    } catch (err) {
+      setDataError(err?.message || 'Failed to revoke invite code');
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleCopyCode = (code) => {
+    navigator.clipboard?.writeText(code).catch(() => {});
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(''), 2000);
+  };
+
+  const handleToggleRoleFeature = async (roleKey, featureKey) => {
+    const current = Array.isArray(roleMatrix[roleKey]) ? roleMatrix[roleKey] : [];
+    const next = current.includes(featureKey)
+      ? current.filter((f) => f !== featureKey)
+      : [...current, featureKey];
+
+    setRoleMatrix((prev) => ({ ...prev, [roleKey]: next }));
+    setSavingRole(roleKey);
+    setRoleSaveMsg('');
+    setDataError('');
+    try {
+      await api.updateAdminRolePermissions(roleKey, next);
+      setRoleSaveMsg(`Updated permissions for ${getRoleMeta(roleKey).label}`);
+      setTimeout(() => setRoleSaveMsg(''), 2500);
+    } catch (err) {
+      setRoleMatrix((prev) => ({ ...prev, [roleKey]: current }));
+      setDataError(err?.message || 'Failed to update role permissions');
+    } finally {
+      setSavingRole('');
+    }
   };
 
   const handleApprove = async (userId) => {
@@ -194,16 +345,97 @@ const AdminPlatformDashboard = () => {
             </div>
           </div>
 
+          {/* Mode Toggle */}
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 mb-5">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('login');
+                setAuthError('');
+              }}
+              className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                authMode === 'login'
+                  ? 'bg-white text-brand-ink shadow-xs'
+                  : 'text-brand-slate hover:text-brand-ink'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('signup');
+                setAuthError('');
+              }}
+              className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                authMode === 'signup'
+                  ? 'bg-white text-brand-ink shadow-xs'
+                  : 'text-brand-slate hover:text-brand-ink'
+              }`}
+            >
+              Sign Up
+            </button>
+          </div>
+
           {authError && (
             <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
               {authError}
             </div>
           )}
 
-          <form onSubmit={handleAdminLogin} className="space-y-4">
+          <form onSubmit={handleAdminAuthSubmit} className="space-y-4">
+            {authMode === 'signup' && (
+              <>
+                <div>
+                  <label className="block text-xs font-bold text-brand-ink mb-1.5">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Sasnaka Admin"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#C3C6D7] text-sm text-brand-ink focus:outline-none focus:border-sky-2"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-ink mb-1.5">
+                    Admin Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@sasnaka.org"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#C3C6D7] text-sm text-brand-ink focus:outline-none focus:border-sky-2"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-brand-ink mb-1.5">
+                    Admin Role
+                  </label>
+                  <select
+                    value={signupRole}
+                    onChange={(e) => setSignupRole(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#C3C6D7] text-sm font-semibold text-brand-ink bg-white focus:outline-none focus:border-sky-2"
+                  >
+                    {ADMIN_ROLES.map((r) => (
+                      <option key={r.value} value={r.value}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+
             <div>
               <label className="block text-xs font-bold text-brand-ink mb-1.5">
-                Admin Username
+                {authMode === 'login' ? 'Admin Username or Email' : 'Admin Username'}
               </label>
               <input
                 type="text"
@@ -222,6 +454,7 @@ const AdminPlatformDashboard = () => {
               <input
                 type="password"
                 required
+                minLength={authMode === 'signup' ? 6 : undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
@@ -229,13 +462,35 @@ const AdminPlatformDashboard = () => {
               />
             </div>
 
+            {authMode === 'signup' && (
+              <div>
+                <label className="block text-xs font-bold text-brand-ink mb-1.5">
+                  Admin Invite Code
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="Enter platform invite code"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C3C6D7] text-sm text-brand-ink focus:outline-none focus:border-sky-2"
+                />
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={authLoading}
               className="w-full py-2.5 rounded-full bg-brand-ink text-white text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
             >
               <Lock size={15} />
-              {authLoading ? 'Signing in...' : 'Sign In to Admin Console'}
+              {authLoading
+                ? authMode === 'signup'
+                  ? 'Creating account...'
+                  : 'Signing in...'
+                : authMode === 'signup'
+                ? 'Create Admin Account'
+                : 'Sign In to Admin Console'}
             </button>
           </form>
         </div>
@@ -264,13 +519,25 @@ const AdminPlatformDashboard = () => {
   const breakdowns = metrics?.breakdowns || {};
   const totalAuth = Math.max(1, (authMethods.google || 0) + (authMethods.password || 0));
 
-  const tabs = [
-    { id: 'metrics', label: 'Overview & Usage', icon: BarChart3 },
+  const isSuperAdmin = adminUser?.role === 'super_admin';
+  const allowedFeatures = isSuperAdmin
+    ? ADMIN_FEATURES.map((f) => f.key)
+    : Array.isArray(adminUser?.permissions)
+    ? adminUser.permissions
+    : ['overview'];
+
+  const allTabs = [
+    { id: 'overview', label: 'Overview & Usage', icon: BarChart3 },
     { id: 'onboarding', label: 'Onboarding Funnel', icon: UserPlus },
     { id: 'next_feature', label: 'Next Feature Lab', icon: Sparkles },
-    { id: 'data_science', label: 'Data Analysis', icon: Database },
-    { id: 'approvals', label: 'Photo Approvals', icon: ImageIcon, badge: pendingPictures.length },
+    { id: 'data_analysis', label: 'Data Analysis', icon: Database },
+    { id: 'photo_approvals', label: 'Photo Approvals', icon: ImageIcon, badge: pendingPictures.length },
+    { id: 'invite_codes', label: 'Invite Codes', icon: KeyRound },
+    ...(isSuperAdmin ? [{ id: 'role_access', label: 'Role Access', icon: Sliders }] : []),
   ];
+
+  const tabs = allTabs.filter((t) => t.id === 'role_access' || allowedFeatures.includes(t.id));
+  const effectiveTab = tabs.some((t) => t.id === activeTab) ? activeTab : tabs[0]?.id || 'overview';
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-brand-navy font-sans pb-12">
@@ -292,6 +559,15 @@ const AdminPlatformDashboard = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {adminUser?.role && (
+              <span
+                className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                  getRoleMeta(adminUser.role).badge
+                }`}
+              >
+                {getRoleMeta(adminUser.role).label}
+              </span>
+            )}
             <button
               type="button"
               onClick={fetchAllAdminData}
@@ -318,7 +594,7 @@ const AdminPlatformDashboard = () => {
         <div className="flex flex-wrap items-center gap-2">
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const active = activeTab === tab.id;
+            const active = effectiveTab === tab.id;
             return (
               <button
                 key={tab.id}
@@ -349,7 +625,7 @@ const AdminPlatformDashboard = () => {
         )}
 
         {/* TAB 1: OVERVIEW & USAGE */}
-        {activeTab === 'metrics' && (
+        {effectiveTab === 'overview' && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
@@ -422,26 +698,39 @@ const AdminPlatformDashboard = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-14 gap-1.5 sm:gap-2 items-end h-40 pt-4">
-                {dailySeries.map((day) => (
-                  <div key={day.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    <div className="w-full flex items-end justify-center gap-0.5 sm:gap-1 flex-1">
-                      <div
-                        title={`${day.date}: ${day.signups} signups`}
-                        className="w-2 sm:w-3 rounded-t bg-sky-2/85 transition-all"
-                        style={{ height: `${Math.max(4, Math.round(((day.signups || 0) / maxDaily) * 100))}%` }}
-                      />
-                      <div
-                        title={`${day.date}: ${day.submissions} submissions`}
-                        className="w-2 sm:w-3 rounded-t bg-emerald-500/85 transition-all"
-                        style={{ height: `${Math.max(4, Math.round(((day.submissions || 0) / maxDaily) * 100))}%` }}
-                      />
-                    </div>
-                    <span className="text-[10px] font-semibold text-brand-slate">
+              <div className="overflow-x-auto pb-1">
+                <div className="min-w-[540px] grid grid-cols-[repeat(14,minmax(0,1fr))] gap-2 items-end h-44 pt-4 border-b border-slate-100 pb-2">
+                  {dailySeries.map((day) => {
+                    const signupPct = day.signups > 0 ? Math.max(8, Math.round((day.signups / maxDaily) * 100)) : 3;
+                    const subPct = day.submissions > 0 ? Math.max(8, Math.round((day.submissions / maxDaily) * 100)) : 3;
+                    return (
+                      <div key={day.date} className="flex flex-col items-center h-full justify-end">
+                        <div className="w-full flex items-end justify-center gap-1 flex-1">
+                          <div
+                            title={`${day.date}: ${day.signups} signups`}
+                            className="w-2.5 sm:w-3 rounded-t-md bg-sky-2/90 transition-all"
+                            style={{ height: `${signupPct}%` }}
+                          />
+                          <div
+                            title={`${day.date}: ${day.submissions} submissions`}
+                            className="w-2.5 sm:w-3 rounded-t-md bg-emerald-500/90 transition-all"
+                            style={{ height: `${subPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="min-w-[540px] grid grid-cols-[repeat(14,minmax(0,1fr))] gap-2 pt-2">
+                  {dailySeries.map((day) => (
+                    <span
+                      key={`${day.date}-label`}
+                      className="text-[10px] font-semibold text-brand-slate text-center tabular-nums"
+                    >
                       {day.date.slice(5)}
                     </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -455,7 +744,7 @@ const AdminPlatformDashboard = () => {
         )}
 
         {/* TAB 2: ONBOARDING FUNNEL */}
-        {activeTab === 'onboarding' && (
+        {effectiveTab === 'onboarding' && (
           <>
             {/* Top Onboarding KPIs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -586,7 +875,7 @@ const AdminPlatformDashboard = () => {
         )}
 
         {/* TAB 3: NEXT FEATURE LAB */}
-        {activeTab === 'next_feature' && (
+        {effectiveTab === 'next_feature' && (
           <>
             {recommendedNext && (
               <div className="relative overflow-hidden bg-brand-ink text-white rounded-2xl sm:rounded-[26px] p-6 shadow-pill-sm">
@@ -715,7 +1004,7 @@ const AdminPlatformDashboard = () => {
         )}
 
         {/* TAB 4: DATA ANALYSIS */}
-        {activeTab === 'data_science' && (
+        {effectiveTab === 'data_analysis' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <BreakdownCard
               title="Quiz Score Distribution (Histogram)"
@@ -731,7 +1020,7 @@ const AdminPlatformDashboard = () => {
         )}
 
         {/* TAB 5: PROFILE PICTURE APPROVALS */}
-        {activeTab === 'approvals' && (
+        {effectiveTab === 'photo_approvals' && (
           <div className="bg-white border border-[#C3C6D7]/80 rounded-2xl p-5 sm:p-6 shadow-pill-sm">
             <div className="flex items-center justify-between mb-5">
               <div>
@@ -813,6 +1102,248 @@ const AdminPlatformDashboard = () => {
                 })}
               </div>
             )}
+          </div>
+        )}
+        {/* TAB 6: ONE-TIME INVITE CODES */}
+        {effectiveTab === 'invite_codes' && (
+          <div className="flex flex-col gap-5">
+            <div className="bg-white border border-[#C3C6D7]/80 rounded-2xl p-5 sm:p-6 shadow-pill-sm">
+              <div className="flex items-center gap-2.5 mb-1">
+                <KeyRound size={18} className="text-sky-2" />
+                <h2 className="font-heading text-base sm:text-lg font-extrabold text-brand-ink">
+                  Generate One-Time Admin Invite Code
+                </h2>
+              </div>
+              <p className="text-xs text-brand-slate mb-4">
+                Single-use codes automatically expire after the selected window and can only be redeemed once on the `/admin` Sign Up screen.
+              </p>
+
+              <form onSubmit={handleGenerateInvite} className="grid grid-cols-1 sm:grid-cols-[170px_1fr_150px_auto] gap-3">
+                <select
+                  value={inviteRole}
+                  onChange={(e) => setInviteRole(e.target.value)}
+                  className="px-3 py-2.5 rounded-xl border border-[#C3C6D7] text-sm font-semibold text-brand-ink bg-white focus:outline-none focus:border-sky-2"
+                >
+                  {ADMIN_ROLES.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  value={inviteNote}
+                  onChange={(e) => setInviteNote(e.target.value)}
+                  placeholder="Optional note (e.g. For Kasun - Content Lead)"
+                  className="px-3.5 py-2.5 rounded-xl border border-[#C3C6D7] text-sm text-brand-ink focus:outline-none focus:border-sky-2"
+                />
+                <select
+                  value={inviteExpiryHours}
+                  onChange={(e) => setInviteExpiryHours(Number(e.target.value))}
+                  className="px-3 py-2.5 rounded-xl border border-[#C3C6D7] text-sm font-semibold text-brand-ink bg-white focus:outline-none focus:border-sky-2"
+                >
+                  <option value={6}>Expires in 6h</option>
+                  <option value={24}>Expires in 24h</option>
+                  <option value={72}>Expires in 3 days</option>
+                  <option value={168}>Expires in 7 days</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={creatingInvite}
+                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-ink text-white text-xs sm:text-sm font-bold hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
+                >
+                  <Plus size={15} />
+                  {creatingInvite ? 'Generating...' : 'Generate Code'}
+                </button>
+              </form>
+
+              {newlyGeneratedCode && (
+                <div className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                      New One-Time Code Ready
+                    </p>
+                    <p className="font-mono text-lg font-extrabold text-brand-ink mt-0.5">
+                      {newlyGeneratedCode}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCode(newlyGeneratedCode)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    {copiedCode === newlyGeneratedCode ? <Check size={14} /> : <Copy size={14} />}
+                    {copiedCode === newlyGeneratedCode ? 'Copied!' : 'Copy Code'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white border border-[#C3C6D7]/80 rounded-2xl p-5 sm:p-6 shadow-pill-sm">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-heading text-base font-extrabold text-brand-ink">
+                  Invite Code History
+                </h3>
+                <span className="text-xs font-semibold text-brand-slate">
+                  {inviteCodes.filter((i) => i.status === 'active').length} active
+                </span>
+              </div>
+
+              {inviteCodes.length === 0 ? (
+                <div className="text-center py-10 px-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <p className="text-sm font-bold text-brand-ink">No invite codes generated yet</p>
+                  <p className="text-xs text-brand-slate mt-1">
+                    Generate a one-time code above to onboard another platform admin.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {inviteCodes.map((inv) => {
+                    const isActive = inv.status === 'active';
+                    const statusPill =
+                      inv.status === 'active'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : inv.status === 'used'
+                        ? 'bg-sky-50 text-sky-700 border-sky-200'
+                        : inv.status === 'revoked'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200';
+
+                    return (
+                      <div
+                        key={inv.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-sm font-extrabold text-brand-ink">
+                              {inv.code}
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getRoleMeta(inv.role).badge}`}>
+                              {getRoleMeta(inv.role).label}
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${statusPill}`}>
+                              {inv.status}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-brand-slate mt-1">
+                            Created by <span className="font-bold text-brand-ink">{inv.created_by}</span>
+                            {inv.note ? ` · ${inv.note}` : ''}
+                            {inv.used_by ? ` · Used by ${inv.used_by}` : ` · Expires ${new Date(inv.expires_at).toLocaleString()}`}
+                          </p>
+                        </div>
+
+                        {isActive && (
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCode(inv.code)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#C3C6D7] hover:bg-slate-100 text-xs font-bold text-brand-ink cursor-pointer"
+                            >
+                              {copiedCode === inv.code ? <Check size={13} /> : <Copy size={13} />}
+                              {copiedCode === inv.code ? 'Copied' : 'Copy'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actionBusyId === `invite-${inv.id}`}
+                              onClick={() => handleRevokeInvite(inv.id)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-bold text-rose-700 cursor-pointer disabled:opacity-60"
+                            >
+                              <Ban size={13} />
+                              Revoke
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        {/* TAB 7: SUPER ADMIN ROLE ACCESS CONTROL */}
+        {effectiveTab === 'role_access' && isSuperAdmin && (
+          <div className="bg-white border border-[#C3C6D7]/80 rounded-2xl p-5 sm:p-6 shadow-pill-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Sliders size={18} className="text-sky-2" />
+                  <h2 className="font-heading text-base sm:text-lg font-extrabold text-brand-ink">
+                    Role Feature Access Control
+                  </h2>
+                </div>
+                <p className="text-xs text-brand-slate mt-0.5">
+                  Choose which admin dashboard features each role can access. Super Admin always retains full access.
+                </p>
+              </div>
+              {roleSaveMsg && (
+                <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                  {roleSaveMsg}
+                </span>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0]">
+                    <th className="py-3 pr-4 text-xs font-extrabold uppercase tracking-wider text-brand-slate">
+                      Role
+                    </th>
+                    {ADMIN_FEATURES.map((feat) => (
+                      <th
+                        key={feat.key}
+                        className="py-3 px-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-brand-slate"
+                      >
+                        {feat.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {ADMIN_ROLES.map((r) => {
+                    const isSuperRow = r.value === 'super_admin';
+                    const rolePerms = isSuperRow
+                      ? ADMIN_FEATURES.map((f) => f.key)
+                      : Array.isArray(roleMatrix[r.value])
+                      ? roleMatrix[r.value]
+                      : [];
+                    return (
+                      <tr key={r.value} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="py-3.5 pr-4">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${r.badge}`}>
+                            {r.label}
+                          </span>
+                        </td>
+                        {ADMIN_FEATURES.map((feat) => {
+                          const enabled = rolePerms.includes(feat.key);
+                          return (
+                            <td key={feat.key} className="py-3.5 px-2 text-center">
+                              <button
+                                type="button"
+                                disabled={isSuperRow || savingRole === r.value}
+                                onClick={() => handleToggleRoleFeature(r.value, feat.key)}
+                                aria-label={`Toggle ${feat.label} for ${r.label}`}
+                                className={`w-10 h-6 rounded-full transition-colors inline-flex items-center p-0.5 ${
+                                  enabled ? 'bg-sky-2' : 'bg-slate-200'
+                                } ${isSuperRow ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+                              >
+                                <span
+                                  className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${
+                                    enabled ? 'translate-x-4' : 'translate-x-0'
+                                  }`}
+                                />
+                              </button>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </main>

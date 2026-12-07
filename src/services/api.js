@@ -425,11 +425,31 @@ export const api = {
         if (data.token) {
             localStorage.setItem('sasnaka_admin_token', data.token);
         }
+        if (data.admin) {
+            localStorage.setItem('sasnaka_admin_user', JSON.stringify(data.admin));
+        }
+        return data;
+    },
+
+    adminSignup: async ({ username, full_name, email, password, role, invite_code }) => {
+        const response = await fetch(`${BASE_URL}/admin/signup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, full_name, email, password, role, invite_code }),
+        });
+        const data = await handleResponse(response);
+        if (data.token) {
+            localStorage.setItem('sasnaka_admin_token', data.token);
+        }
+        if (data.admin) {
+            localStorage.setItem('sasnaka_admin_user', JSON.stringify(data.admin));
+        }
         return data;
     },
 
     adminLogout: () => {
         localStorage.removeItem('sasnaka_admin_token');
+        localStorage.removeItem('sasnaka_admin_user');
     },
 
     getAdminMetrics: async () => {
@@ -476,6 +496,80 @@ export const api = {
                 'Content-Type': 'application/json',
                 ...(token && { Authorization: `Bearer ${token}` }),
             },
+        });
+        return handleResponse(response);
+    },
+
+    getAdminInviteCodes: async () => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/invite-codes`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    createAdminInviteCode: async ({ role = 'admin', note = '', expires_in_hours = 24 } = {}) => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/invite-codes`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+            body: JSON.stringify({ role, note, expires_in_hours }),
+        });
+        return handleResponse(response);
+    },
+
+    revokeAdminInviteCode: async (id) => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/invite-codes/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    getAdminMe: async () => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/me`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    getAdminRolePermissions: async () => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/role-permissions`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+        });
+        return handleResponse(response);
+    },
+
+    updateAdminRolePermissions: async (role, features) => {
+        const token = localStorage.getItem('sasnaka_admin_token');
+        const response = await fetch(`${BASE_URL}/admin/role-permissions`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: `Bearer ${token}` }),
+            },
+            body: JSON.stringify({ role, features }),
         });
         return handleResponse(response);
     },

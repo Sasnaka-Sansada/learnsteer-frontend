@@ -614,7 +614,7 @@ export default function LandingContent() {
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-bold border border-emerald-200 mb-2.5 sm:mb-3 shadow-xs">
                     <StethoscopeIcon className="w-3.5 h-3.5 text-emerald-600 flex-none" />
-                    <span>District 108 (Biological Science) • Colombo</span>
+                    <span>District 108th (Biological Science) • Colombo</span>
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
                     &ldquo;අපි ඉගෙනගන්න විෂය කරුණු ධාරණය කරගන්න හොඳම ක්‍රමය තමයි &quot;active recall&quot; ක්‍රමවේදය. Learn Steer 2.0 එක්ක ඉහළම ප්‍රමිතියේ study material සමග විෂයේ නැවත නැවත යෙදිලා කරුණු ධාරණය කරගන්න ලොකු පිටිවහලක් ලබාගන්න පුළුවන්.&rdquo;
