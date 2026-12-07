@@ -1,0 +1,184 @@
+name: CI Build, Google Auth & Docker Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  push:
+    branches:
+      - develop
+      - "feat/**"
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "VITE_API_BASE_URL for verification build"
+        required: false
+        default: ""
+      google_client_id:
+        description: "VITE_GOOGLE_CLIENT_ID for Google OAuth verification"
+        required: false
+        default: ""
+      waitlist_webhook_url:
+        description: "VITE_WAITLIST_WEBHOOK_URL (optional)"
+        required: false
+        default: ""
+      push_image:
+        description: "Push tagged Docker image to GHCR"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Resolve Google Auth & API env vars
+        shell: bash
+        env:
+          INPUT_API_URL: ${{ inputs.api_base_url }}
+          SECRET_API_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VAR_API_URL: ${{ vars.VITE_API_BASE_URL }}
+          INPUT_GOOGLE_ID: ${{ inputs.google_client_id }}
+          SECRET_GOOGLE_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VAR_GOOGLE_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          INPUT_WAITLIST: ${{ inputs.waitlist_webhook_url }}
+          SECRET_WAITLIST: ${{ secrets.VITE_WAITLIST_WEBHOOK_URL }}
+          VAR_WAITLIST: ${{ vars.VITE_WAITLIST_WEBHOOK_URL }}
+        run: |
+          {
+            echo "VITE_API_BASE_URL=${INPUT_API_URL:-${SECRET_API_URL:-${VAR_API_URL:-https://lsapi-1ba493.sasnaka.org/api/v1}}}"
+            echo "VITE_GOOGLE_CLIENT_ID=${INPUT_GOOGLE_ID:-${SECRET_GOOGLE_ID:-${VAR_GOOGLE_ID:-1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com}}}"
+            echo "VITE_WAITLIST_WEBHOOK_URL=${INPUT_WAITLIST:-${SECRET_WAITLIST:-${VAR_WAITLIST:-}}}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run production Vite build
+        run: |
+          npm run build
+          test -f dist/index.html
+          test -f dist/env-config.js
+
+  docker-build-and-smoke-test:
+    needs: build-verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Docker build & runtime env vars
+        shell: bash
+        env:
+          INPUT_API_URL: ${{ inputs.api_base_url }}
+          SECRET_API_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VAR_API_URL: ${{ vars.VITE_API_BASE_URL }}
+          INPUT_GOOGLE_ID: ${{ inputs.google_client_id }}
+          SECRET_GOOGLE_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VAR_GOOGLE_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          INPUT_WAITLIST: ${{ inputs.waitlist_webhook_url }}
+          SECRET_WAITLIST: ${{ secrets.VITE_WAITLIST_WEBHOOK_URL }}
+          VAR_WAITLIST: ${{ vars.VITE_WAITLIST_WEBHOOK_URL }}
+        run: |
+          {
+            echo "RESOLVED_API_BASE_URL=${INPUT_API_URL:-${SECRET_API_URL:-${VAR_API_URL:-https://lsapi-1ba493.sasnaka.org/api/v1}}}"
+            echo "RESOLVED_GOOGLE_CLIENT_ID=${INPUT_GOOGLE_ID:-${SECRET_GOOGLE_ID:-${VAR_GOOGLE_ID:-1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com}}}"
+            echo "RESOLVED_WAITLIST_WEBHOOK_URL=${INPUT_WAITLIST:-${SECRET_WAITLIST:-${VAR_WAITLIST:-}}}"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          tags: learnsteer-frontend:ci-${{ github.sha }}
+          build-args: |
+            VITE_API_BASE_URL=${{ env.RESOLVED_API_BASE_URL }}
+            VITE_GOOGLE_CLIENT_ID=${{ env.RESOLVED_GOOGLE_CLIENT_ID }}
+            VITE_WAITLIST_WEBHOOK_URL=${{ env.RESOLVED_WAITLIST_WEBHOOK_URL }}
+
+      - name: Smoke test container, /healthz, /env-config.js & Google COOP header
+        shell: bash
+        run: |
+          TEST_GOOGLE_ID="${RESOLVED_GOOGLE_CLIENT_ID}"
+          TEST_API_URL="${RESOLVED_API_BASE_URL}"
+
+          docker run -d --rm --name ls-smoke \
+            -p 18080:80 \
+            -e VITE_GOOGLE_CLIENT_ID="$TEST_GOOGLE_ID" \
+            -e VITE_API_BASE_URL="$TEST_API_URL" \
+            learnsteer-frontend:ci-${{ github.sha }}
+
+          trap 'docker rm -f ls-smoke >/dev/null 2>&1 || true' EXIT
+
+          READY=0
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18080/healthz >/dev/null 2>&1; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "::error::Container failed to become ready on :18080"
+            docker logs ls-smoke || true
+            exit 1
+          fi
+
+          curl -fsS http://127.0.0.1:18080/healthz | grep -q "ok"
+
+          ENV_JS="$(curl -fsS http://127.0.0.1:18080/env-config.js)"
+          echo "=== /env-config.js ==="
+          echo "$ENV_JS"
+          echo "$ENV_JS" | grep -qF "$TEST_GOOGLE_ID"
+          echo "$ENV_JS" | grep -qF "$TEST_API_URL"
+
+          HEADERS="$(curl -fsSI http://127.0.0.1:18080/login)"
+          echo "=== /login headers ==="
+          echo "$HEADERS"
+          echo "$HEADERS" | grep -qi "Cross-Origin-Opener-Policy: same-origin-allow-popups"
+
+      - name: Log in to GHCR (when pushing staging/manual image)
+        if: github.event_name != 'pull_request' && (github.ref_name == 'develop' || inputs.push_image == true)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push staging Docker image to GHCR
+        if: github.event_name != 'pull_request' && (github.ref_name == 'develop' || inputs.push_image == true)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          cache-from: type=gha
+          tags: |
+            ghcr.io/sasnaka-sansada/learnsteer-frontend:staging-${{ github.sha }}
+            ghcr.io/sasnaka-sansada/learnsteer-frontend:staging
+          build-args: |
+            VITE_API_BASE_URL=${{ env.RESOLVED_API_BASE_URL }}
+            VITE_GOOGLE_CLIENT_ID=${{ env.RESOLVED_GOOGLE_CLIENT_ID }}
+            VITE_WAITLIST_WEBHOOK_URL=${{ env.RESOLVED_WAITLIST_WEBHOOK_URL }}

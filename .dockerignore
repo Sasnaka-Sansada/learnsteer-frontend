@@ -1,7 +1,14 @@
 node_modules
 dist
+dist-ssr
 .git
 .github
 .DS_Store
+.vscode
+.idea
+.vercel
 .env*
 *.log
+assets
+test.app.txt
+note.md

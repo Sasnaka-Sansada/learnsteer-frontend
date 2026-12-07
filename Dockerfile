@@ -1,21 +1,43 @@
+# ─── Stage 1: Build Vite React SPA ───────────────────────────────────────────
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json package-lock.json* ./
+RUN npm ci --no-audit --no-fund
 
 COPY . .
 
 ARG VITE_API_BASE_URL=https://lsapi-1ba493.sasnaka.org/api/v1
-ARG VITE_GOOGLE_CLIENT_ID
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
-ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+ARG VITE_GOOGLE_CLIENT_ID=1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com
+ARG VITE_WAITLIST_WEBHOOK_URL=
+
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
+    VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID \
+    VITE_WAITLIST_WEBHOOK_URL=$VITE_WAITLIST_WEBHOOK_URL
 
 RUN npm run build
 
-FROM nginx:alpine
+# ─── Stage 2: Production Nginx Runtime with Runtime Env Injection ────────────
+FROM nginx:1.27-alpine AS runtime
+
+ARG VITE_API_BASE_URL=https://lsapi-1ba493.sasnaka.org/api/v1
+ARG VITE_GOOGLE_CLIENT_ID=1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com
+ARG VITE_WAITLIST_WEBHOOK_URL=
+
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
+    VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID \
+    VITE_WAITLIST_WEBHOOK_URL=$VITE_WAITLIST_WEBHOOK_URL
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
+COPY docker/40-env-config.sh /docker-entrypoint.d/40-env-config.sh
+
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-env-config.sh && \
+    chmod +x /docker-entrypoint.d/40-env-config.sh
 
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1
+
 CMD ["nginx", "-g", "daemon off;"]
