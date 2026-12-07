@@ -5,7 +5,7 @@ import { Users, Linkedin, Github, Mail, ExternalLink, GraduationCap, Award, Spar
 export const TEAM_MEMBERS = [
   {
     id: 1,
-    name: 'Project Director',
+    name: 'National Project Coordinator',
     role: 'Lead Coordinator',
     category: 'Leadership',
     affiliation: 'Sasnaka Sansada Foundation',
@@ -203,7 +203,9 @@ export default function TeamSection() {
             <Sparkles size={14} className="text-[#B05E12]" />
             <span>Are you a university undergraduate or educator?</span>
             <a
-              href="mailto:info@sasnaka.org?subject=Join%20Learn-Steer%20Team"
+              href="https://wa.me/94703445342?text=Hi%20Learn-Steer%20Team%2C%20I%20would%20like%20to%20join%20as%20a%20Volunteer%20Mentor!"
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-bold text-sky-2 hover:text-sky-deep underline transition-colors"
             >
               Join us as a Volunteer Mentor →

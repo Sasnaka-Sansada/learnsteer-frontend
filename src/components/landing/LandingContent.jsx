@@ -572,16 +572,16 @@ export default function LandingContent() {
                         Yasiru Bandara
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-sky-2">
-                        Faculty of Engineering, Univ. of Moratuwa
+                        Faculty of Engineering, University of Moratuwa
                       </p>
                     </div>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-bold border border-emerald-200 mb-2.5 sm:mb-3 shadow-xs">
                     <TrophyIcon className="w-3.5 h-3.5 text-emerald-600 flex-none" />
-                    <span>Island 4th (Physical Science) • Kandy</span>
+                    <span>District 9th (Physical Science) • Kandy</span>
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
-                    &ldquo;බදුල්ලේ ඉඳන් A/L කරපු මට ගමේ දරුවන්ට තියෙන ටියුෂන් සහ සම්පත් සීමා වීම් ගැන ලොකු අත්දැකීමක් තියෙනවා. දිවයිනේ ඉහළම rankers ලාගේ past paper විවරණ සහ direct මගපෙන්වීම සෑම දරුවෙක්ටම නොමිලේ ලබාදෙන්න Learn-Steer 2.0 එක්ක එකතු වෙන්න ලැබීම සතුටක්.&rdquo;
+                    &ldquo;අපි A/L පටන් ගන්න කාලෙම COVID-19 වසංගතය නිසා පාසල්, උපකාරක පන්ති වගේ අපිට ඉගෙන ගන්න තිබුණු හැම අවස්ථාවක්ම වගේ සීමා වුණා. ඒ කාලෙ තමයි මට LearnSteer platform එක හම්බුණේ. Chemistry සහ Physics විෂයන් දෙකටම අදාළ පාඩම් සටහන් ඉතා හොඳින් සකස් කරලා තිබුණු නිසා, ඒ කාලෙ මඟහැරුණු පාඩම් cover කරගන්න මට ඒක ලොකු උදව්වක් වුණා. විශේෂයෙන්ම A/L විභාගයට සෑහෙන කාලයකට කලින් විෂය නිර්දේශය තනිවම අධ්‍යයනය කරලා අවසන් කරගන්න LearnSteer එකෙන් මට ලොකු සහයෝගයක් ලැබුණා. මගේ A/L ගමනේ සාර්ථකත්වයට LearnSteer කියන්නේ ලොකු ශක්තියක් වුණු platform එකක්.&rdquo;
                   </p>
                 </div>
                 <div className="relative z-10 mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
@@ -608,7 +608,7 @@ export default function LandingContent() {
                         Verosha Gaganathara
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-emerald-700">
-                        Faculty of Medicine, Univ. of Peradeniya
+                        Faculty of Medicine, University of Peradeniya
                       </p>
                     </div>
                   </div>
@@ -644,7 +644,7 @@ export default function LandingContent() {
                         Melani Wijesinghe
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-[#B05E12]">
-                        Faculty of Medicine, Univ. of Peradeniya
+                        Faculty of Medicine, University of Peradeniya
                       </p>
                     </div>
                   </div>
@@ -668,23 +668,23 @@ export default function LandingContent() {
               <span className="text-slate-400 uppercase tracking-wider text-[10px] sm:text-[11px] mr-1">Mentors From:</span>
               <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
                 <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>Univ. of Moratuwa</span>
+                <span>University of Moratuwa</span>
               </span>
               <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
                 <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>Univ. of Colombo</span>
+                <span>University of Colombo</span>
               </span>
               <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
                 <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>Univ. of Peradeniya</span>
+                <span>University of Peradeniya</span>
               </span>
               <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
                 <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>Univ. of Sri Jayewardenepura</span>
+                <span>University of Sri Jayewardenepura</span>
               </span>
               <span className="smooth-hover-zoom inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100/90 hover:bg-white hover:shadow-xs text-brand-navy text-[11px] sm:text-xs cursor-default">
                 <LandmarkIcon className="w-3.5 h-3.5 text-sky-2 flex-none" />
-                <span>Univ. of Kelaniya</span>
+                <span>University of Kelaniya</span>
               </span>
             </div>
           </div>

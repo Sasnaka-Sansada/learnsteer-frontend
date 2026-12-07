@@ -65,8 +65,8 @@ const STREAMS_DATA = [
       'Direct guidance from University of Moratuwa Engineering undergraduates',
     ],
     mentors: [
-      { name: 'Yasiru Bandara', university: 'Univ. of Moratuwa', rank: 'Island 4th (Physical)' },
-      { name: 'Dulani Wickramasinghe', university: 'Univ. of Moratuwa', rank: 'District 1st (Gampaha)' },
+      { name: 'Yasiru Bandara', university: 'University of Moratuwa', rank: 'Kandy District 9th (Physical)' },
+      { name: 'Dulani Wickramasinghe', university: 'University of Moratuwa', rank: 'District 1st (Gampaha)' },
     ],
   },
   {
@@ -89,8 +89,8 @@ const STREAMS_DATA = [
       'Clinical & science mentorship from Univ. of Colombo Faculty of Medicine',
     ],
     mentors: [
-      { name: 'Thisuri Fernando', university: 'Faculty of Medicine, Colombo', rank: 'Island 9th (Bio)' },
-      { name: 'Hasitha Jayasuriya', university: 'Univ. of Peradeniya', rank: 'District 2nd (Kandy)' },
+      { name: 'Verosha Gaganathara', university: 'Faculty of Medicine, University of Peradeniya', rank: 'District 108th (Biological)' },
+      { name: 'Melani Wijesinghe', university: 'Faculty of Medicine, University of Peradeniya', rank: 'District 2nd (Kandy)' },
     ],
   },
   {
@@ -127,7 +127,7 @@ export default function StreamSelector() {
   return (
     <div className="w-full max-w-5xl mx-auto">
       {/* Stream Tabs */}
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 p-1.5 rounded-full bg-slate-100/90 backdrop-blur-md border border-[#E2E8F0] shadow-sm max-w-2xl mx-auto mb-8 sm:mb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl sm:rounded-full bg-slate-100/90 backdrop-blur-md border border-[#E2E8F0] shadow-sm max-w-3xl mx-auto mb-8 sm:mb-10">
         {STREAMS_DATA.map((stream, idx) => {
           const isActive = activeTab === idx;
           return (
@@ -135,9 +135,9 @@ export default function StreamSelector() {
               key={stream.id}
               type="button"
               onClick={() => setActiveTab(idx)}
-              className={`flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer ${
+              className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-[13px] font-bold transition-all duration-300 cursor-pointer ${
                 isActive
-                  ? 'bg-brand-ink text-white shadow-pill-sm scale-[1.02]'
+                  ? 'bg-brand-ink text-white shadow-pill-sm'
                   : 'text-brand-slate hover:text-brand-ink hover:bg-white/70'
               }`}
             >
@@ -145,13 +145,13 @@ export default function StreamSelector() {
               <span className="whitespace-nowrap">{stream.name}</span>
               {stream.comingSoon && (
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${
+                  className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap leading-none ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : 'bg-amber-100 text-amber-700'
                   }`}
                 >
-                  Coming Soon
+                  Soon
                 </span>
               )}
             </button>

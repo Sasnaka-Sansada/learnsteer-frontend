@@ -119,7 +119,7 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
         localStorage.removeItem("sasnaka_token");
         localStorage.removeItem("sasnaka_user");
         setIsMobileMenuOpen(false);
-        navigate("/login");
+        navigate("/", { replace: true });
       }
     }
   };
