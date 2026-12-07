@@ -47,6 +47,7 @@ const STREAMS_DATA = [
   {
     id: 'Physical Science',
     name: 'Physical Science',
+    comingSoon: true,
     badge: 'Combined Maths, Physics, Chemistry / ICT',
     icon: <CompassIcon className="w-4 h-4 text-sky-2" />,
     description:
@@ -64,7 +65,7 @@ const STREAMS_DATA = [
       'Direct guidance from University of Moratuwa Engineering undergraduates',
     ],
     mentors: [
-      { name: 'Kavindu Senanayake', university: 'Univ. of Moratuwa', rank: 'Island 4th (Physical)' },
+      { name: 'Yasiru Bandara', university: 'Univ. of Moratuwa', rank: 'Island 4th (Physical)' },
       { name: 'Dulani Wickramasinghe', university: 'Univ. of Moratuwa', rank: 'District 1st (Gampaha)' },
     ],
   },
@@ -95,6 +96,7 @@ const STREAMS_DATA = [
   {
     id: 'Technology Stream',
     name: 'Technology Stream',
+    comingSoon: true,
     badge: 'Engineering Tech, Biosystems Tech & Science for Tech',
     icon: <CogIcon className="w-4 h-4 text-[#B05E12]" />,
     description:
@@ -141,6 +143,17 @@ export default function StreamSelector() {
             >
               <span className="flex-none">{stream.icon}</span>
               <span className="whitespace-nowrap">{stream.name}</span>
+              {stream.comingSoon && (
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-amber-100 text-amber-700'
+                  }`}
+                >
+                  Coming Soon
+                </span>
+              )}
             </button>
           );
         })}
@@ -153,9 +166,16 @@ export default function StreamSelector() {
           {/* Left Details */}
           <div className="lg:col-span-7 flex flex-col justify-between h-full">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-sky-1/30 text-sky-deep text-xs font-bold mb-4 shadow-xs">
-                <span className="flex-none">{current.icon}</span>
-                <span>{current.badge}</span>
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-sky-1/30 text-sky-deep text-xs font-bold shadow-xs">
+                  <span className="flex-none">{current.icon}</span>
+                  <span>{current.badge}</span>
+                </div>
+                {current.comingSoon && (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold">
+                    Coming Soon
+                  </span>
+                )}
               </div>
               <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-brand-ink tracking-tight">
                 Complete {current.name} Mastery

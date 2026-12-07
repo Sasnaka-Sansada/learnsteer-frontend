@@ -3,7 +3,7 @@ import React, { Fragment } from 'react';
 export default function SocialProof() {
   return (
     <div
-      className="smooth-hover-zoom inline-flex items-center gap-2 sm:gap-[11px] mb-4 sm:mb-5 pl-1.5 sm:pl-2 pr-3 sm:pr-4 py-1.5 rounded-pill
+      className="smooth-hover-zoom inline-flex items-center gap-2 sm:gap-[11px] mb-3 sm:mb-4 pl-1.5 sm:pl-2 pr-3 sm:pr-4 py-1.5 rounded-pill
                  bg-white/80 backdrop-blur-xs border border-[#E9EEF4] shadow-proof max-w-full cursor-default"
     >
       <div className="flex flex-none">

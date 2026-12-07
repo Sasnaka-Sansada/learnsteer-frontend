@@ -58,9 +58,9 @@ export default function LandingPage() {
       <section className="relative w-full h-[calc(100vh-64px)] sm:h-[calc(100vh-80px)] min-h-[540px] sm:min-h-[580px] max-h-[1050px] overflow-hidden bg-white">
         {/* HERO copy */}
         <div
-          className="absolute inset-x-0 top-0 bottom-1/2 max-md:bottom-[44%] z-[15]
-                     flex flex-col items-center justify-center text-center
-                     px-4 sm:px-6 pt-3 sm:pt-7 pb-3.5"
+          className="absolute inset-x-0 top-0 bottom-[42%] md:bottom-[46%] z-[15]
+                     flex flex-col items-center justify-start text-center
+                     px-4 sm:px-6 pt-5 sm:pt-8 lg:pt-10 pb-3"
         >
           <SocialProof />
           <h1
@@ -96,9 +96,6 @@ export default function LandingPage() {
                 Try a Free Quiz
               </Link>
             </div>
-            <p className="text-[11.5px] sm:text-[12.5px] font-semibold text-brand-slate">
-              100% Free Forever • No Tuition Fees • Powered by Sasnaka Sansada
-            </p>
           </div>
         </div>
 
