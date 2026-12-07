@@ -1,0 +1,23 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://lsapi-1ba493.sasnaka.org/api/v1}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com}
+        VITE_WAITLIST_WEBHOOK_URL: ${VITE_WAITLIST_WEBHOOK_URL:-}
+    container_name: learnsteer-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://lsapi-1ba493.sasnaka.org/api/v1}
+      VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com}
+      VITE_WAITLIST_WEBHOOK_URL: ${VITE_WAITLIST_WEBHOOK_URL:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

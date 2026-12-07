@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { API_BASE_URL, WAITLIST_WEBHOOK_URL } from '../config/env';
 
 export const STREAMS = [
   'Physical Science',
@@ -135,7 +136,7 @@ export async function submitWaitlist(surveyData) {
     createdAt: new Date().toISOString(),
   };
 
-  const webhookUrl = import.meta.env.VITE_WAITLIST_WEBHOOK_URL;
+  const webhookUrl = WAITLIST_WEBHOOK_URL;
   if (webhookUrl) {
     try {
       const res = await fetch(webhookUrl, {
@@ -150,7 +151,7 @@ export async function submitWaitlist(surveyData) {
   }
 
   // Fallback to backend API if available
-  const apiUrl = import.meta.env.VITE_API_BASE_URL;
+  const apiUrl = API_BASE_URL;
   if (apiUrl) {
     try {
       const res = await fetch(`${apiUrl}/waitlist`, {

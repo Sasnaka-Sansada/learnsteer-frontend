@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { GOOGLE_CLIENT_ID } from '../config/env';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer_2 from './Footer_2';
@@ -21,68 +22,75 @@ const Login = () => {
     }
   }, [navigate]);
 
-  // Google GIS initialization
-  useEffect(() => {
-    const googleClientId =
-      import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-      '1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com';
-
-    const handleGoogleResponse = async (response) => {
-      try {
-        setLoading(true);
-        setError('');
-        const data = await api.googleLogin(response.credential);
-        const token = data.token || data.access_token;
-        if (!token) throw new Error('No authentication token received from server');
-        localStorage.setItem('sasnaka_token', token);
-        const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
-        if (user) {
-          const resolvedPicture =
-            user.picture ||
-            user.profile_picture ||
-            user.avatar ||
-            user.avatar_url ||
-            user.profile_image ||
-            user.photo_url ||
-            '';
-          localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
-          window.dispatchEvent(new Event('sasnaka_user_updated'));
-        }
-        navigate('/dashboard');
-      } catch (err) {
-        console.error('Google Login Error:', err);
-        setError(err.message || 'Google authentication failed');
-      } finally {
-        setLoading(false);
+  const handleGoogleResponse = useCallback(async (response) => {
+    try {
+      setLoading(true);
+      setError('');
+      const data = await api.googleLogin(response.credential);
+      const token = data.token || data.access_token;
+      if (!token) throw new Error('No authentication token received from server');
+      localStorage.setItem('sasnaka_token', token);
+      const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+      if (user) {
+        const resolvedPicture =
+          user.picture ||
+          user.profile_picture ||
+          user.avatar ||
+          user.avatar_url ||
+          user.profile_image ||
+          user.photo_url ||
+          '';
+        localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
+        window.dispatchEvent(new Event('sasnaka_user_updated'));
       }
-    };
+      navigate('/dashboard');
+    } catch (err) {
+      console.error('Google Login Error:', err);
+      setError(err.message || 'Google authentication failed');
+    } finally {
+      setLoading(false);
+    }
+  }, [navigate]);
+
+  // Google GIS initialization (waits reliably for async GIS script load)
+  useEffect(() => {
+    let attempts = 0;
+    const maxAttempts = 20;
 
     const renderGoogleBtn = () => {
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: handleGoogleResponse,
-          auto_select: false,
-        });
+      if (!window.google?.accounts?.id) return false;
 
-        const container = document.getElementById('googleIframeContainer');
-        if (container) {
-          container.innerHTML = '';
-          window.google.accounts.id.renderButton(container, {
-            theme: 'outline',
-            size: 'large',
-            width: Math.min(container.offsetWidth || 380, 400),
-            text: 'continue_with',
-            shape: 'pill',
-          });
-        }
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+        auto_select: false,
+      });
+
+      const container = document.getElementById('googleIframeContainer');
+      if (container) {
+        container.innerHTML = '';
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          width: Math.min(container.offsetWidth || 380, 400),
+          text: 'continue_with',
+          shape: 'pill',
+        });
       }
+      return true;
     };
 
-    renderGoogleBtn();
-    const timer = setTimeout(renderGoogleBtn, 600);
-    return () => clearTimeout(timer);
-  }, [navigate]);
+    if (renderGoogleBtn()) return undefined;
+
+    const intervalId = setInterval(() => {
+      attempts += 1;
+      if (renderGoogleBtn() || attempts >= maxAttempts) {
+        clearInterval(intervalId);
+      }
+    }, 300);
+
+    return () => clearInterval(intervalId);
+  }, [handleGoogleResponse]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -120,42 +128,10 @@ const Login = () => {
 
   const handleGoogleLogin = async () => {
     setError('');
-    const googleClientId =
-      import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-      '1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com';
-
     if (window.google?.accounts?.id) {
       window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (response) => {
-          try {
-            setLoading(true);
-            setError('');
-            const data = await api.googleLogin(response.credential);
-            const token = data.token || data.access_token;
-            if (!token) throw new Error('No authentication token received from server');
-            localStorage.setItem('sasnaka_token', token);
-            const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
-            if (user) {
-              const resolvedPicture =
-                user.picture ||
-                user.profile_picture ||
-                user.avatar ||
-                user.avatar_url ||
-                user.profile_image ||
-                user.photo_url ||
-                '';
-              localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
-              window.dispatchEvent(new Event('sasnaka_user_updated'));
-            }
-            navigate('/dashboard');
-          } catch (err) {
-            console.error('Google Login Error:', err);
-            setError(err.message || 'Google authentication failed');
-          } finally {
-            setLoading(false);
-          }
-        },
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
       });
 
       window.google.accounts.id.prompt();
