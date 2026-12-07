@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Clock, ArrowRight, ArrowLeft, BookOpen } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
 import SideBarLayout from "../components/SideBarLayout";
@@ -63,8 +64,10 @@ export default function MCQExamRoom() {
 
   // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
   const [rawExamData, setRawExamData] = useState(initialExamData);
+  const [availableQuizzes, setAvailableQuizzes] = useState([]);
   const [isLoading, setIsLoading] = useState(!initialExamData);
   const [loadError, setLoadError] = useState(null);
+  const isPickerMode = !initialExamData && (routeQuizId === null || routeQuizId === undefined || String(routeQuizId).trim() === "");
   const [hydratedQuizId, setHydratedQuizId] = useState(() =>
     initialExamData && !isInitialRetake ? initialStorageQuizId : null
   );
@@ -155,6 +158,29 @@ export default function MCQExamRoom() {
     [clearRetakeFromRouteState]
   );
 
+  const fetchAvailableQuizzes = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setLoadError(null);
+      const res = await api.getQuizzes();
+      const list = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.quizzes)
+        ? res.quizzes
+        : Array.isArray(res?.data?.quizzes)
+        ? res.data.quizzes
+        : [];
+      setAvailableQuizzes(list);
+    } catch (error) {
+      console.error("Failed to fetch available quizzes:", error);
+      setLoadError(error.message || "Failed to load available exams.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const fetchQuiz = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -177,7 +203,6 @@ export default function MCQExamRoom() {
 
   useEffect(() => {
     if (!isLoggedIn) return;
-    // Only fetch if examData wasn't already passed via router state
     if (initialExamData) {
       if (isInitialRetake && initialStorageQuizId) {
         applyQuizState(
@@ -188,8 +213,12 @@ export default function MCQExamRoom() {
       }
       return;
     }
+    if (isPickerMode) {
+      fetchAvailableQuizzes();
+      return;
+    }
     fetchQuiz();
-  }, [isLoggedIn, initialExamData, isInitialRetake, initialStorageQuizId, applyQuizState, fetchQuiz]);
+  }, [isLoggedIn, initialExamData, isInitialRetake, initialStorageQuizId, isPickerMode, applyQuizState, fetchAvailableQuizzes, fetchQuiz]);
 
   // Normalize once rawExamData is available
   const exam = useMemo(() => {
@@ -431,6 +460,91 @@ export default function MCQExamRoom() {
             >
               Go back
             </button>
+          </div>
+        </div>
+      </LayoutWrapper>
+    );
+  }
+
+  if (isPickerMode) {
+    if (availableQuizzes.length === 0) {
+      return (
+        <LayoutWrapper isLoggedIn={isLoggedIn}>
+          <QuizOverdueCard onRetry={fetchAvailableQuizzes} onBack={() => navigate("/dashboard")} />
+        </LayoutWrapper>
+      );
+    }
+
+    return (
+      <LayoutWrapper isLoggedIn={isLoggedIn}>
+        <div className="w-full max-w-4xl mx-auto py-4 sm:py-6 flex flex-col gap-6 animate-modal-in">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-ink tracking-tight">
+                Available MCQ Exams
+              </h1>
+              <p className="text-xs sm:text-sm text-brand-slate mt-1">
+                Choose an exam below when you are ready to begin.
+              </p>
+            </div>
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] hover:bg-slate-100 text-xs font-bold text-brand-ink transition-colors"
+            >
+              <ArrowLeft size={14} />
+              Back to Dashboard
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {availableQuizzes.map((q) => {
+              const qId = q.id ?? q.quiz_id;
+              return (
+                <div
+                  key={qId}
+                  className="bg-white border border-[#E2E8F0] hover:border-sky-2/50 rounded-2xl p-5 shadow-pill-sm flex flex-col justify-between gap-4 transition-colors"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                      {q.medium && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-sky-1/15 text-sky-deep text-[11px] font-bold">
+                          {q.medium}
+                        </span>
+                      )}
+                      {q.duration_min > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-brand-slate text-[11px] font-bold">
+                          <Clock size={12} />
+                          {q.duration_min} min
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="font-heading text-base sm:text-lg font-extrabold text-brand-ink leading-snug">
+                      {q.title || `Quiz #${qId}`}
+                    </h2>
+                    {q.description && (
+                      <p className="mt-1.5 text-xs sm:text-[13px] text-brand-slate leading-relaxed line-clamp-2">
+                        {q.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-slate">
+                      <BookOpen size={13} className="text-sky-2" />
+                      MCQ Practice
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/mcq-exam/${qId}`)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-ink hover:bg-sky-deep text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <span>Start Exam</span>
+                      <ArrowRight size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </LayoutWrapper>

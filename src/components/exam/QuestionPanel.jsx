@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { CheckCircle, XCircle, Flag } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
@@ -29,7 +30,12 @@ const SpeechBubble = ({ children }) => (
 );
 
 const OptionButton = ({ opt, state, disabled, onSelect }) => {
+  const [optImgError, setOptImgError] = useState(false);
+  useEffect(() => {
+    setOptImgError(false);
+  }, [opt.imageUrl]);
   const s = OPTION_STYLES[state];
+  const hasOptImg = Boolean(opt.imageUrl && String(opt.imageUrl).trim() && !optImgError);
   return (
     <button
       type="button"
@@ -46,10 +52,11 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
             <MarkdownText text={opt.text} />
           </div>
         )}
-        {opt.imageUrl && (
+        {hasOptImg && (
           <img
             src={opt.imageUrl}
             alt={`Option ${opt.label} illustration`}
+            onError={() => setOptImgError(true)}
             className="max-h-36 w-auto self-start object-contain rounded-lg border border-[#E2E8F0] bg-white p-1"
           />
         )}
@@ -58,22 +65,32 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
   );
 };
 
-const ReferenceImage = ({ imageUrl, caption }) => (
-  <div className={`${insetBox} overflow-hidden flex flex-col`}>
-    <div className="p-4 flex justify-center bg-[#EEF1F5]">
-      <img
-        src={imageUrl}
-        alt="Question reference diagram"
-        className="max-w-full h-auto max-h-[220px] object-contain rounded-xl border border-[#E2E8F0] bg-white"
-      />
-    </div>
-    {caption && (
-      <div className="border-t border-[#E2E8F0] px-4 py-3 text-center text-xs md:text-[13px] font-semibold text-brand-slate">
-        {caption}
+const ReferenceImage = ({ imageUrl, caption }) => {
+  const [imgError, setImgError] = useState(false);
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
+
+  if (!imageUrl || !String(imageUrl).trim() || imgError) return null;
+
+  return (
+    <div className={`${insetBox} overflow-hidden flex flex-col`}>
+      <div className="p-4 flex justify-center bg-[#EEF1F5]">
+        <img
+          src={imageUrl}
+          alt="Question reference diagram"
+          onError={() => setImgError(true)}
+          className="max-w-full h-auto max-h-[220px] object-contain rounded-xl border border-[#E2E8F0] bg-white"
+        />
       </div>
-    )}
-  </div>
-);
+      {caption && (
+        <div className="border-t border-[#E2E8F0] px-4 py-3 text-center text-xs md:text-[13px] font-semibold text-brand-slate">
+          {caption}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const FlagToggle = ({ isFlagged, disabled, onToggle }) => (
   <button
@@ -137,7 +154,7 @@ export default function QuestionPanel({
           </div>
         </div>
 
-        <div className={`question lg:grid lg:gap-4 flex justify-evenly gap-3 flex-col ${currentQuestion.imageUrl ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
+        <div className={`question lg:grid lg:gap-4 flex justify-evenly gap-3 flex-col ${currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
           <div className="flex items-center lg:flex-col col-span-3 gap-3">
             <LottiePlayer
               animationData={Sticker}
@@ -147,7 +164,7 @@ export default function QuestionPanel({
             <SpeechBubble>{currentQuestion.content}</SpeechBubble>
           </div>
 
-          {currentQuestion.imageUrl && (
+          {currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() && (
             <div className="extra col-span-1 flex justify-center items-center">
               <ReferenceImage imageUrl={currentQuestion.imageUrl} caption={currentQuestion.imageCaption} />
             </div>
