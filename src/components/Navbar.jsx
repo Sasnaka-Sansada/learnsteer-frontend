@@ -3,7 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import { Search, Menu, X } from 'lucide-react';
 import BrandCard from './BrandCard';
 
-const Navbar = () => {
+const Navbar = ({ sticky = true }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -17,7 +17,11 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-80 w-full bg-white  py-2 md:py-6  transition-all duration-300">
+    <nav
+      className={`${
+        sticky ? 'sticky top-0' : 'relative'
+      } z-50 w-full bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-[0_4px_20px_-10px_rgba(15,42,68,0.06)] py-2.5 md:py-3.5 transition-all duration-300`}
+    >
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo / Brand Name */}

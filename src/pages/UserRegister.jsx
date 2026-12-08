@@ -129,7 +129,7 @@ const UserRegister = () => {
 
   return (
     <div className="min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
-      <Navbar />
+      <Navbar sticky={false} />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12 w-full">
         <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-14 items-start">
