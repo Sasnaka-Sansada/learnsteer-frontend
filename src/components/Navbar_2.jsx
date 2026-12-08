@@ -13,12 +13,20 @@ import {
   Settings,
   HelpCircle,
   ChevronRight,
+  Sun,
+  Moon,
+  Sunset,
 } from "lucide-react";
 import { FaTrophy, FaFire, FaBell, FaRightFromBracket } from "react-icons/fa6";
 import { api } from "../services/api";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
 import BrandCard from "./BrandCard";
+import {
+  getThemePreference,
+  setThemePreference,
+  THEME_CHANGE_EVENT,
+} from "../utils/solarCycle";
 
 // ─── Avatar Component ──────────────────────────────────────────────────────────
 const Avatar = ({
@@ -69,6 +77,21 @@ const Navbar_2 = () => {
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showNotifPopover, setShowNotifPopover] = useState(false);
+  const [showThemePopover, setShowThemePopover] = useState(false);
+  const [themePref, setThemePref] = useState(() => getThemePreference());
+
+  useEffect(() => {
+    const syncTheme = (e) => setThemePref(e?.detail || getThemePreference());
+    window.addEventListener(THEME_CHANGE_EVENT, syncTheme);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, syncTheme);
+  }, []);
+
+  const handleSelectTheme = (mode) => {
+    const next = setThemePreference(mode);
+    setThemePref(next);
+    setShowThemePopover(false);
+  };
   const {data,loading,error} = useDashboardData();
 const userDash = data?.data?.user;
 const rank = !loading ? (userDash?.island_rank ?? 12) : 1;
@@ -194,13 +217,109 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
           >
             <FaFire className="w-3.5 h-3.5" /> {streak}-day Streak
           </Link>
-          <button
-            type="button"
-            className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 cursor-pointer"
-            aria-label="Notifications"
-          >
-            <FaBell className="w-4 h-4" />
-          </button>
+          {/* Theme Mode Switcher (Auto Solar / Light / Dark) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowThemePopover((prev) => !prev);
+                setShowNotifPopover(false);
+              }}
+              title={
+                themePref === "auto"
+                  ? "Theme: Auto (Sunrise & Sunset)"
+                  : themePref === "dark"
+                  ? "Theme: Dark"
+                  : "Theme: Light"
+              }
+              className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 cursor-pointer"
+              aria-label="Switch color theme"
+            >
+              {themePref === "dark" ? (
+                <Moon className="w-4 h-4" />
+              ) : themePref === "light" ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Sunset className="w-4 h-4 text-amber-500" />
+              )}
+            </button>
+
+            {showThemePopover && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowThemePopover(false)}
+                />
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-[#E2E8F0] shadow-modal p-2 z-50 text-left animate-modal-in">
+                  <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-slate">
+                    Appearance
+                  </p>
+                  {[
+                    { id: "auto", label: "Auto (Solar)", sub: "Follows sunrise & sunset", Icon: Sunset },
+                    { id: "light", label: "Light", sub: "Always light mode", Icon: Sun },
+                    { id: "dark", label: "Dark", sub: "Always night mode", Icon: Moon },
+                  ].map(({ id, label, sub, Icon }) => {
+                    const active = themePref === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleSelectTheme(id)}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                          active
+                            ? "bg-sky-50 text-sky-2"
+                            : "text-brand-ink hover:bg-slate-50"
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 flex-shrink-0 ${active ? "text-sky-2" : "text-brand-slate"}`} />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-bold leading-tight">{label}</div>
+                          <div className="text-[10px] text-brand-slate leading-tight mt-0.5">{sub}</div>
+                        </div>
+                        {active && (
+                          <span className="w-2 h-2 rounded-full bg-sky-2 flex-shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowNotifPopover((prev) => !prev);
+                setShowThemePopover(false);
+              }}
+              className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 cursor-pointer"
+              aria-label="Notifications"
+            >
+              <FaBell className="w-4 h-4" />
+            </button>
+
+            {showNotifPopover && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowNotifPopover(false)}
+                />
+                <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-[#E2E8F0] shadow-modal p-4 z-50 text-left animate-modal-in">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-xs font-extrabold text-brand-ink">Smart Alerts</span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">
+                      Coming Soon
+                    </span>
+                  </div>
+                  <p className="text-xs text-brand-slate leading-relaxed">
+                    We&apos;re tuning your study radar. Soon you&apos;ll get instant alerts for new mock papers, streak reminders, and island rank climbs.
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
 
           <Link
             to="/profile"
@@ -343,13 +462,47 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                 <FaBell className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-brand-ink">Notifications</p>
-                <p className="text-xs text-brand-slate">No new alerts</p>
+                <p className="text-sm font-bold text-brand-ink">Smart Alerts</p>
+                <p className="text-xs text-brand-slate">Study radar &amp; rank alerts launching soon</p>
               </div>
             </div>
-            <span className="px-2 py-0.5 text-[10px] font-bold bg-sky-100 text-sky-700 rounded-full">
-              Active
+            <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-700 rounded-full whitespace-nowrap">
+              Coming Soon
             </span>
+          </div>
+
+          {/* 5. Theme Switcher (Auto Solar / Light / Dark) */}
+          <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-brand-ink">Appearance</span>
+              <span className="text-[10px] font-semibold text-brand-slate">
+                {themePref === "auto" ? "Sunrise & Sunset" : themePref === "dark" ? "Dark Mode" : "Light Mode"}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                { id: "auto", label: "Auto", Icon: Sunset },
+                { id: "light", label: "Light", Icon: Sun },
+                { id: "dark", label: "Dark", Icon: Moon },
+              ].map(({ id, label, Icon }) => {
+                const active = themePref === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleSelectTheme(id)}
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-sky-2 text-white shadow-xs"
+                        : "bg-white text-brand-slate hover:text-brand-ink border border-slate-200"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Main Navigation - ONLY visible on mobile (< 768px) where top bar is hidden */}

@@ -345,7 +345,7 @@ export default function LandingContent() {
                     </div>
                   </div>
                   <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-brand-navy text-[11px] font-bold mb-3">
-                    Island 405 • District 108 (Bio) • Colombo
+                    District 108th (Biological Science) • Colombo
                   </div>
                   <p className="font-sinhala text-xs sm:text-[13px] text-brand-slate leading-relaxed">
                     &ldquo;අපි ඉගෙනගන්න විෂය කරුණු ධාරණය කරගන්න හොඳම ක්‍රමය තමයි &quot;active recall&quot; ක්‍රමවේදය. Learn Steer 2.0 එක්ක ඉහළම ප්‍රමිතියේ study material සමග විෂයේ නැවත නැවත යෙදිලා කරුණු ධාරණය කරගන්න ලොකු පිටිවහලක් ලබාගන්න පුළුවන්.&rdquo;
@@ -396,7 +396,7 @@ export default function LandingContent() {
             Ready to start practicing?
           </h2>
           <p className="mt-2.5 text-slate-300 text-sm sm:text-base max-w-lg mx-auto">
-            Free past papers, daily quizzes, and mentorship — built by Sasnaka Sansada.
+            Free past papers, daily quizzes, and mentorship - built by Sasnaka Sansada.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
