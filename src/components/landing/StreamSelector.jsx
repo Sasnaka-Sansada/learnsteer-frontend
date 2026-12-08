@@ -43,8 +43,8 @@ const STREAMS_DATA = [
       { name: 'Agricultural Science', tag: 'Applied Agro-Bio' },
     ],
     mentors: [
-      { name: 'Verosha Gaganathara', university: 'Faculty of Medicine, Univ. of Peradeniya', rank: 'Island 405 • Colombo' },
-      { name: 'Melani Wijesinghe', university: 'Faculty of Medicine, Univ. of Peradeniya', rank: 'District 20th • Kandy' },
+      { name: 'Verosha Gaganathara', university: 'Faculty of Medicine', rank: 'District 108th • Colombo' },
+      { name: 'Melani Wijesinghe', university: 'Faculty of Medicine', rank: 'District 20th • Kandy' },
     ],
   },
   {

@@ -47,3 +47,103 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Automatic Solar Night Mode (Logged-in Learn-Steer Pages Only)
+   Continuously interpolates between day (0) -> sunset twilight -> night (1)
+   and back at sunrise using --solar-night and --solar-glow CSS variables.
+   ========================================================================== */
+html[data-solar-active="true"] {
+  --solar-pct: calc(var(--solar-night, 0) * 100%);
+  --solar-bg-page: color-mix(in srgb, #F8FAFC, #0B1220 var(--solar-pct));
+  --solar-bg-card: color-mix(in srgb, #FFFFFF, #111B2E var(--solar-pct));
+  --solar-bg-elevated: color-mix(in srgb, #F1F5F9, #17233A var(--solar-pct));
+  --solar-bg-soft: color-mix(in srgb, #F8FAFC, #142036 var(--solar-pct));
+  --solar-text-primary: color-mix(in srgb, #13243A, #F1F5F9 var(--solar-pct));
+  --solar-text-secondary: color-mix(in srgb, #334155, #CBD5E1 var(--solar-pct));
+  --solar-text-muted: color-mix(in srgb, #5A6B80, #94A3B8 var(--solar-pct));
+  --solar-border: color-mix(in srgb, #E2E8F0, #23324D var(--solar-pct));
+  --solar-border-soft: color-mix(in srgb, #F1F5F9, #1C2942 var(--solar-pct));
+}
+
+html[data-solar-active="true"] body {
+  background-color: var(--solar-bg-page) !important;
+  color: var(--solar-text-primary) !important;
+  transition: background-color 2.5s ease, color 2.5s ease;
+}
+
+html[data-solar-active="true"] :where(div, section, main, aside, header, nav, footer, article, ul, li, table, thead, tbody, tr, td, th, input, select, textarea) {
+  transition: background-color 2.5s ease, border-color 2.5s ease, color 2.5s ease;
+}
+
+/* Page & shell backgrounds */
+html[data-solar-active="true"] :where(.bg-page, .bg-slate-50, .bg-gray-50, .bg-\[\#F8FAFC\], .bg-\[\#F4F7FA\], .bg-\[\#F8FAFD\], .bg-\[\#EAEFF5\]) {
+  background-color: var(--solar-bg-page) !important;
+}
+
+/* Card, header, sidebar & modal surfaces */
+html[data-solar-active="true"] :where(.bg-white, .bg-canvas) {
+  background-color: var(--solar-bg-card) !important;
+}
+
+html[data-solar-active="true"] :where(.bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background-color: color-mix(in srgb, rgba(255, 255, 255, 0.92), rgba(17, 27, 46, 0.92) var(--solar-pct)) !important;
+}
+
+/* Secondary / subtle surfaces */
+html[data-solar-active="true"] :where(.bg-slate-100, .bg-gray-100, .bg-\[\#F1F5F9\]) {
+  background-color: var(--solar-bg-elevated) !important;
+}
+
+html[data-solar-active="true"] :where(.bg-sky-50, .bg-blue-50, .bg-sasnaka-light) {
+  background-color: color-mix(in srgb, #F0F9FF, #132944 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.bg-emerald-50, .bg-green-50) {
+  background-color: color-mix(in srgb, #ECFDF5, #0F2B24 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.bg-amber-50, .bg-orange-50) {
+  background-color: color-mix(in srgb, #FFFBEB, #2B2111 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.bg-rose-50, .bg-red-50) {
+  background-color: color-mix(in srgb, #FFF1F2, #2E151B var(--solar-pct)) !important;
+}
+
+/* Typography */
+html[data-solar-active="true"] :where(.text-brand-ink, .text-brand-navy, .text-slate-900, .text-gray-900, .text-slate-800, .text-gray-800) {
+  color: var(--solar-text-primary) !important;
+}
+
+html[data-solar-active="true"] :where(.text-slate-700, .text-gray-700) {
+  color: var(--solar-text-secondary) !important;
+}
+
+html[data-solar-active="true"] :where(.text-brand-slate, .text-slate-600, .text-gray-600, .text-slate-500, .text-gray-500) {
+  color: var(--solar-text-muted) !important;
+}
+
+/* Borders & dividers */
+html[data-solar-active="true"] :where(.border-slate-200, .border-gray-200, .border-\[\#E2E8F0\], .border-\[\#E5E7EB\]) {
+  border-color: var(--solar-border) !important;
+}
+
+html[data-solar-active="true"] :where(.border-slate-100, .border-gray-100, .border-\[\#EDF2F7\]) {
+  border-color: var(--solar-border-soft) !important;
+}
+
+html[data-solar-active="true"] :where(.divide-slate-100, .divide-slate-200, .divide-gray-100, .divide-gray-200) > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--solar-border-soft) !important;
+}
+
+/* Form controls */
+html[data-solar-active="true"] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background-color: var(--solar-bg-soft);
+  color: var(--solar-text-primary);
+  border-color: var(--solar-border);
+}
+
+html[data-solar-active="true"] :where(input, textarea)::placeholder {
+  color: var(--solar-text-muted);
+}

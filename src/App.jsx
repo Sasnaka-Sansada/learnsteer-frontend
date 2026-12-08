@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 
 // Layout Component
 import SideBarLayout from './components/SideBarLayout';
+import SolarThemeController from './components/SolarThemeController';
 
 // Route-level Code Splitting for Performance
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -49,6 +50,7 @@ function App() {
         <>
             <Analytics />
             <SpeedInsights />
+            <SolarThemeController />
 
             <Suspense fallback={<RouteLoader />}>
                 <Routes>
