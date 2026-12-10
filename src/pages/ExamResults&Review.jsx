@@ -463,11 +463,11 @@ export default function ExamResultsAndReview() {
                         key={opt.id}
                         className={`flex items-center p-3.5 rounded-2xl border transition-all duration-200 ${optionStyle}`}
                       >
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black mr-3 border shrink-0 ${badgeStyle}`}>
+                        <div className={`font-quiz-answer w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black mr-3 border shrink-0 ${badgeStyle}`}>
                           {opt.label ?? opt.id}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-sinhala text-[13px] leading-tight [&_p]:mb-0">
+                          <div className="font-quiz-answer text-[13px] leading-tight [&_p]:mb-0">
                             <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                               {formatQuizMarkdown(opt.text)}
                             </ReactMarkdown>

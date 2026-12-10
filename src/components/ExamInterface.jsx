@@ -310,7 +310,7 @@ const ExamInterface = () => {
 
                                             <div className="flex-1 flex flex-col text-left">
                                                 {option.text && (
-                                                    <span className={`font-medium text-lg font-sinhala ${isSelected ? 'text-sasnaka-dark' : 'text-slate-700'}`}>
+                                                    <span className={`font-medium text-lg font-quiz-answer ${isSelected ? 'text-sasnaka-dark' : 'text-slate-700'}`}>
                                                         <LatexText text={option.text} />
                                                     </span>
                                                 )}

@@ -45,12 +45,12 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
       disabled={disabled}
       className={`group w-full text-left flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-[20px] border transition-all duration-150 disabled:cursor-not-allowed active:scale-[0.99] ${focusRing} ${s.card}`}
     >
-      <div className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[14px] flex items-center justify-center text-sm font-extrabold border transition-all duration-150 group-hover:scale-105 ${s.badge}`}>
+      <div className={`font-quiz-answer w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[14px] flex items-center justify-center text-sm font-extrabold border transition-all duration-150 group-hover:scale-105 ${s.badge}`}>
         {state === "correct" ? <CheckCircle className="w-5 h-5" /> : state === "wrong" ? <XCircle className="w-5 h-5" /> : opt.label}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         {opt.text && (
-          <div className={`font-sinhala text-[14px] md:text-[15px] font-bold transition-colors duration-150 ${s.text}`}>
+          <div className={`font-quiz-answer text-[14px] md:text-[15px] font-bold transition-colors duration-150 ${s.text}`}>
             <MarkdownText text={opt.text} />
           </div>
         )}

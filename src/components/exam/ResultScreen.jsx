@@ -523,11 +523,11 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                       key={opt.id}
                       className={`flex items-start gap-3 p-3 rounded-xl border text-[13px] leading-snug ${cardClass}`}
                     >
-                      <span className={`w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeClass}`}>
+                      <span className={`font-quiz-answer w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeClass}`}>
                         {opt.label}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <MarkdownBlock text={opt.text} />
+                        <MarkdownBlock text={opt.text} className="font-quiz-answer" />
                         {opt.imageUrl && (
                           <img
                             src={opt.imageUrl}

@@ -354,6 +354,11 @@ body {
   line-height: 1.72;
 }
 
+.font-quiz-answer {
+  font-family: 'Roboto', 'Sinhala Sangam MN', 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif !important;
+  line-height: 1.65;
+}
+
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(24px);
