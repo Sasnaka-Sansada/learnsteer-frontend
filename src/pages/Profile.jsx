@@ -341,7 +341,7 @@ const Profile = () => {
           
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl text-xs font-semibold transition-all border border-blue-100 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 hover:opacity-90 rounded-xl text-xs font-semibold transition-all border border-blue-100 cursor-pointer"
           >
             <Edit3 className="w-4 h-4" />
             <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
@@ -383,7 +383,8 @@ const Profile = () => {
                 src={formData.picture}
                 alt={fullName}
                 onError={() => setImgError(true)}
-                className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
+                style={{ borderColor: 'var(--solar-bg-card, #ffffff)' }}
+                className="w-24 h-24 rounded-full object-cover border-4 shadow-md"
               />
             ) : (
               <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-lg shadow-blue-500/20">
@@ -395,7 +396,8 @@ const Profile = () => {
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadingPhoto}
               title="Upload profile picture"
-              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-ink hover:bg-sky-2 text-white border-2 border-white shadow-md flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
+              style={{ borderColor: 'var(--solar-bg-card, #ffffff)' }}
+              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-sky-2 hover:bg-sky-deep text-white border-2 shadow-md flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
             >
               {uploadingPhoto ? (
                 <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -660,7 +662,7 @@ const Profile = () => {
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-6 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-sm transition-all cursor-pointer"
+                className="px-6 py-2.5 border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-sm transition-all cursor-pointer"
               >
                 Cancel
               </button>

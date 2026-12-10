@@ -87,8 +87,15 @@ const Navbar_2 = () => {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, syncTheme);
   }, []);
 
-  const handleSelectTheme = (mode) => {
-    const next = setThemePreference(mode);
+  const handleSelectTheme = (mode, event) => {
+    if (mode === themePref) {
+      setShowThemePopover(false);
+      return;
+    }
+    const next = setThemePreference(mode, event, (resolved) => {
+      setThemePref(resolved);
+      setShowThemePopover(false);
+    });
     setThemePref(next);
     setShowThemePopover(false);
   };
@@ -267,7 +274,7 @@ const Navbar_2 = () => {
                       <button
                         key={id}
                         type="button"
-                        onClick={() => handleSelectTheme(id)}
+                        onClick={(e) => handleSelectTheme(id, e)}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${active
                             ? "bg-sky-50 text-sky-2"
                             : "text-brand-ink hover:bg-slate-50"
@@ -491,7 +498,7 @@ const Navbar_2 = () => {
                   <button
                     key={id}
                     type="button"
-                    onClick={() => handleSelectTheme(id)}
+                    onClick={(e) => handleSelectTheme(id, e)}
                     className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${active
                         ? "bg-sky-2 text-white shadow-xs"
                         : "bg-white text-brand-slate hover:text-brand-ink border border-slate-200"

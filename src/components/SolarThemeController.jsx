@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
     getNetworkLocation,
-    computeSolarState,
+    resolveThemeSolarState,
+    applySolarRootAttributes,
     getThemePreference,
     THEME_CHANGE_EVENT,
     THEME_PREF_KEY,
@@ -94,21 +95,9 @@ export default function SolarThemeController() {
         }
 
         const applySolarTheme = () => {
-            let state;
-            if (themePref === 'light') {
-                state = { phase: 'day', nightFactor: 0, sunsetGlow: 0 };
-            } else if (themePref === 'dark') {
-                state = { phase: 'night', nightFactor: 1, sunsetGlow: 0 };
-            } else {
-                if (!coords) return;
-                state = computeSolarState(new Date(), coords.lat, coords.lon);
-            }
-
+            const state = resolveThemeSolarState(themePref, coords);
             setSolarState(state);
-            root.setAttribute('data-solar-active', 'true');
-            root.setAttribute('data-solar-phase', state.phase);
-            root.style.setProperty('--solar-night', state.nightFactor.toFixed(4));
-            root.style.setProperty('--solar-glow', state.sunsetGlow.toFixed(4));
+            applySolarRootAttributes(state);
         };
 
         applySolarTheme();
