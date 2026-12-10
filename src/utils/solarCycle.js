@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+
 /**
  * Solar Cycle & Network Geolocation Utility
  *
@@ -38,18 +40,162 @@ export function getThemePreference() {
 }
 
 /**
- * Persists the user's theme preference and notifies SolarThemeController immediately.
+ * Returns cached IP geolocation coordinates synchronously if present, else Colombo fallback.
  */
-export function setThemePreference(pref) {
+export function getCachedCoordinates() {
+    try {
+        const cachedRaw = localStorage.getItem(LOCATION_CACHE_KEY);
+        if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (cached && typeof cached.lat === 'number' && typeof cached.lon === 'number') {
+                return { lat: cached.lat, lon: cached.lon };
+            }
+        }
+    } catch {
+        // Ignore storage errors
+    }
+    return { lat: DEFAULT_LOCATION.lat, lon: DEFAULT_LOCATION.lon };
+}
+
+/**
+ * Resolves the target solar visual state for any theme preference ('light' | 'dark' | 'auto').
+ */
+export function resolveThemeSolarState(pref, coords) {
+    if (pref === 'light') {
+        return { phase: 'day', nightFactor: 0, sunsetGlow: 0 };
+    }
+    if (pref === 'dark') {
+        return { phase: 'night', nightFactor: 1, sunsetGlow: 0 };
+    }
+    const loc = coords && typeof coords.lat === 'number' && typeof coords.lon === 'number'
+        ? coords
+        : getCachedCoordinates();
+    return computeSolarState(new Date(), loc.lat, loc.lon);
+}
+
+/**
+ * Applies solar CSS attributes and variables directly onto <html>.
+ */
+export function applySolarRootAttributes(state) {
+    if (typeof document === 'undefined' || !state) return;
+    const root = document.documentElement;
+    root.setAttribute('data-solar-active', 'true');
+    root.setAttribute('data-solar-phase', state.phase);
+    root.style.setProperty('--solar-night', state.nightFactor.toFixed(4));
+    root.style.setProperty('--solar-glow', state.sunsetGlow.toFixed(4));
+}
+
+function getTransitionOrigin(originEvent) {
+    if (typeof window === 'undefined') return { x: 0, y: 0 };
+
+    if (originEvent) {
+        if (typeof originEvent.clientX === 'number' && typeof originEvent.clientY === 'number' &&
+            (originEvent.clientX !== 0 || originEvent.clientY !== 0)) {
+            return { x: originEvent.clientX, y: originEvent.clientY };
+        }
+        const target = originEvent.currentTarget || originEvent.target;
+        if (target && typeof target.getBoundingClientRect === 'function') {
+            const rect = target.getBoundingClientRect();
+            return {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+            };
+        }
+    }
+
+    return { x: window.innerWidth - 64, y: 36 };
+}
+
+let fastFallbackTimer = null;
+
+/**
+ * Persists the user's theme preference and triggers a smooth circular View Transition
+ * expanding from the clicked control when supported by the browser.
+ */
+export function setThemePreference(pref, originEvent = null, onSyncUpdate = null) {
     const valid = pref === 'auto' || pref === 'dark' ? pref : 'light';
     try {
         localStorage.setItem(THEME_PREF_KEY, valid);
     } catch {
         // Ignore storage errors
     }
-    if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: valid }));
+
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+        return valid;
     }
+
+    const root = document.documentElement;
+    const prefersReducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSolarActive = root.getAttribute('data-solar-active') === 'true';
+
+    const applyUpdate = () => {
+        if (isSolarActive) {
+            applySolarRootAttributes(resolveThemeSolarState(valid));
+        }
+        if (typeof onSyncUpdate === 'function') {
+            onSyncUpdate(valid);
+        }
+        window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: valid }));
+    };
+
+    if (!prefersReducedMotion && typeof document.startViewTransition === 'function') {
+        const { x, y } = getTransitionOrigin(originEvent);
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        root.setAttribute('data-theme-vt', 'true');
+
+        try {
+            const transition = document.startViewTransition(() => {
+                flushSync(applyUpdate);
+            });
+
+            transition.ready
+                .then(() => {
+                    root.animate(
+                        {
+                            clipPath: [
+                                `circle(0px at ${x}px ${y}px)`,
+                                `circle(${endRadius}px at ${x}px ${y}px)`,
+                            ],
+                        },
+                        {
+                            duration: 620,
+                            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                            pseudoElement: '::view-transition-new(root)',
+                        }
+                    );
+                })
+                .catch(() => {
+                    // Ignore interrupted transitions
+                });
+
+            transition.finished
+                .catch(() => {})
+                .finally(() => {
+                    root.removeAttribute('data-theme-vt');
+                });
+        } catch {
+            root.removeAttribute('data-theme-vt');
+            applyUpdate();
+        }
+
+        return valid;
+    }
+
+    // Fallback for browsers without View Transitions API
+    if (!prefersReducedMotion) {
+        root.setAttribute('data-theme-fast', 'true');
+        if (fastFallbackTimer) clearTimeout(fastFallbackTimer);
+        fastFallbackTimer = setTimeout(() => {
+            root.removeAttribute('data-theme-fast');
+        }, 500);
+    }
+
+    applyUpdate();
     return valid;
 }
 
