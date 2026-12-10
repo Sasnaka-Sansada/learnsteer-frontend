@@ -174,7 +174,7 @@ export function setThemePreference(pref, originEvent = null, onSyncUpdate = null
                 });
 
             transition.finished
-                .catch(() => {})
+                .catch(() => { })
                 .finally(() => {
                     root.removeAttribute('data-theme-vt');
                 });

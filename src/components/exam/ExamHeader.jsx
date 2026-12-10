@@ -66,7 +66,7 @@ export default function ExamHeader({
             </div>
 
             {examTitle && (
-              <span className="hidden lg:inline-block text-xs font-bold text-white/75 truncate max-w-[280px]">
+              <span className="hidden lg:inline-block font-sinhala text-xs font-bold text-white/75 truncate max-w-[280px]">
                 {examTitle}
               </span>
             )}

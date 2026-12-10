@@ -34,7 +34,7 @@ const MarkdownText = ({ text, className = "" }) => {
 const SpeechBubble = ({ children }) => (
   <div className="relative flex-1 w-full">
     <div className="hidden lg:hidden sm:block absolute left-[-7px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-[#F8FAFC] border-l border-b border-[#E2E8F0] rotate-45" />
-    <div className={`relative ${insetBox} p-4 md:p-5 font-heading text-[16px] md:text-[18px] font-bold text-brand-ink tracking-[-0.015em] leading-snug`}>
+    <div className={`relative ${insetBox} p-4 md:p-5 font-heading font-sinhala text-[16px] md:text-[18px] font-bold text-brand-ink tracking-[-0.015em]`}>
       <MarkdownText text={children} />
     </div>
   </div>
@@ -52,14 +52,14 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
       type="button"
       onClick={() => onSelect(opt.id)}
       disabled={disabled}
-      className={`group w-full text-left flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-[20px] border transition-all duration-200 disabled:cursor-not-allowed active:scale-[0.99] ${focusRing} ${s.card}`}
+      className={`group w-full text-left flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-[20px] border transition-all duration-150 disabled:cursor-not-allowed active:scale-[0.99] ${focusRing} ${s.card}`}
     >
-      <div className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[14px] flex items-center justify-center text-sm font-extrabold border transition-transform group-hover:scale-105 ${s.badge}`}>
+      <div className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[14px] flex items-center justify-center text-sm font-extrabold border transition-all duration-150 group-hover:scale-105 ${s.badge}`}>
         {state === "correct" ? <CheckCircle className="w-5 h-5" /> : state === "wrong" ? <XCircle className="w-5 h-5" /> : opt.label}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         {opt.text && (
-          <div className={`text-[14px] md:text-[15px] font-bold leading-snug ${s.text}`}>
+          <div className={`font-sinhala text-[14px] md:text-[15px] font-bold transition-colors duration-150 ${s.text}`}>
             <MarkdownText text={opt.text} />
           </div>
         )}

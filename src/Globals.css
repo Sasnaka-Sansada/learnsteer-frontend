@@ -3,6 +3,7 @@
    outside a Tailwind utility context (inline styles, third-party
    components, prefers-reduced-motion overrides, etc). */
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
 :root {
   /* Color */
   --color-sky-1: #3BA9E0;
@@ -43,8 +44,8 @@
 
   /* Font families — pair with next/font (or equivalent) loaders that
      set these variables; never fall back to system-ui/Arial. */
-  --font-heading: 'Bricolage Grotesque', serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'Sinhala Sangam MN', 'Bricolage Grotesque', serif;
+  --font-body: 'Sinhala Sangam MN', 'Plus Jakarta Sans', sans-serif;
 }
 
 @keyframes soft-pulse {
@@ -349,7 +350,7 @@ body {
 }
 
 .font-sinhala {
-  font-family: 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif !important;
+  font-family: 'Sinhala Sangam MN', 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif !important;
   line-height: 1.72;
 }
 
