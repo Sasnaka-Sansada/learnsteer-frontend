@@ -313,6 +313,8 @@ export default function MCQExamRoom() {
     playSound("select", soundOn);
   };
 
+  
+
   const handleCheck = () => {
     if (
       !currentQuestion ||

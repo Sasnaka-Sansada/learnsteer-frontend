@@ -371,9 +371,20 @@ const ResourceItem = ({ resource }) => (
 
 const FormatMarkdown = ({ text }) => {
   return (
-    <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-      {text}
-    </ReactMarkdown>
+     <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[
+          [
+            rehypeKatex,
+            {
+              strict: "ignore",
+              throwOnError: false,
+            },
+          ],
+        ]}
+      >
+        {text}
+      </ReactMarkdown>
   );
 };
 
