@@ -23,7 +23,7 @@ const MarkdownText = ({ text, className = "" }) => {
 const SpeechBubble = ({ children }) => (
   <div className="relative flex-1 w-full">
     <div className="hidden lg:hidden sm:block absolute left-[-7px] top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-[#F8FAFC] border-l border-b border-[#E2E8F0] rotate-45" />
-    <div className={`relative ${insetBox} p-4 md:p-5 font-heading text-[16px] md:text-[18px] font-bold text-brand-ink tracking-[-0.015em] leading-snug`}>
+    <div className={`relative ${insetBox} p-4 md:p-5 font-heading font-sinhala text-[16px] md:text-[18px] font-bold text-brand-ink tracking-[-0.015em]`}>
       <MarkdownText text={children} />
     </div>
   </div>
@@ -48,7 +48,7 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         {opt.text && (
-          <div className={`text-[14px] md:text-[15px] font-bold leading-snug ${s.text}`}>
+          <div className={`font-sinhala text-[14px] md:text-[15px] font-bold ${s.text}`}>
             <MarkdownText text={opt.text} />
           </div>
         )}

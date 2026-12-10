@@ -2,6 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Sinhala Sangam MN — registered per weight for static WOFF2 compatibility across bold/regular quiz text */
+@font-face {
+  font-family: "Sinhala Sangam MN";
+  src: url("/fonts/sinhala-sangam-mn.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Sinhala Sangam MN";
+  src: url("/fonts/sinhala-sangam-mn.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Sinhala Sangam MN";
+  src: url("/fonts/sinhala-sangam-mn.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Sinhala Sangam MN";
+  src: url("/fonts/sinhala-sangam-mn.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Sinhala Sangam MN";
+  src: url("/fonts/sinhala-sangam-mn.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+
 /* Base optimization for smooth rendering and font clarity */
 html {
   text-rendering: optimizeSpeed;

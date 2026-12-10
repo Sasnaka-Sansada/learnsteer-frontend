@@ -45,9 +45,10 @@ export default {
 
             },
             fontFamily: {
-                sans: ['Inter', 'system-ui', 'sans-serif'],
-                heading: ['var(--font-bricolage)', 'Bricolage Grotesque', 'serif'],
-                body: ['var(--font-jakarta)', 'Plus Jakarta Sans', 'sans-serif'],
+                sans: ['"Sinhala Sangam MN"', 'Inter', 'system-ui', 'sans-serif'],
+                heading: ['"Sinhala Sangam MN"', 'var(--font-bricolage)', 'Bricolage Grotesque', 'serif'],
+                body: ['"Sinhala Sangam MN"', 'var(--font-jakarta)', 'Plus Jakarta Sans', 'sans-serif'],
+                sinhala: ['"Sinhala Sangam MN"', 'Noto Sans Sinhala', 'Iskoola Pota', 'sans-serif'],
             },
             fontSize: {
                 'display-xl': [
