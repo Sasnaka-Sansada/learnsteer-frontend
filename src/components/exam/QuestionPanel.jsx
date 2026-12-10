@@ -109,11 +109,10 @@ const FlagToggle = ({ isFlagged, disabled, onToggle }) => (
     onClick={onToggle}
     disabled={disabled}
     aria-label="Flag for review"
-    className={`${pillBadge} ${lift} ${focusRing} ${
-      isFlagged
+    className={`${pillBadge} ${lift} ${focusRing} ${isFlagged
         ? "text-[#B05E12] bg-[#FFB25A]/25 border-[#B05E12]/40"
         : "text-brand-slate bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#FFB25A]/10"
-    }`}
+      }`}
   >
     <Flag className={`w-3.5 h-3.5 ${isFlagged ? "fill-current" : ""}`} />
     <span>{isFlagged ? "Flagged" : "Flag"}</span>
@@ -167,16 +166,16 @@ export default function QuestionPanel({
 
         <div className={`question lg:grid lg:gap-4 flex justify-evenly gap-3 flex-col ${currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
           <div className="flex items-center lg:flex-col col-span-3 gap-3">
-            
+
             {currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() && (
-            <div className="extra col-span-1 flex justify-center items-center">
-              <ReferenceImage imageUrl={currentQuestion.imageUrl} caption={currentQuestion.imageCaption} />
-            </div>
-          )}
+              <div className="extra col-span-1 flex justify-center items-center">
+                <ReferenceImage imageUrl={currentQuestion.imageUrl} caption={currentQuestion.imageCaption} />
+              </div>
+            )}
             <SpeechBubble>{currentQuestion.content}</SpeechBubble>
           </div>
 
-          
+
 
           <div className="flex flex-col gap-2.5 sm:gap-3 col-span-3 justify-center">
             {currentQuestion.options.map((opt) => (
