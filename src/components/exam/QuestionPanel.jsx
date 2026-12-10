@@ -168,14 +168,15 @@ export default function QuestionPanel({
         <div className={`question lg:grid lg:gap-4 flex justify-evenly gap-3 flex-col ${currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
           <div className="flex items-center lg:flex-col col-span-3 gap-3">
             
-            <SpeechBubble>{currentQuestion.content}</SpeechBubble>
-          </div>
-
-          {currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() && (
+            {currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() && (
             <div className="extra col-span-1 flex justify-center items-center">
               <ReferenceImage imageUrl={currentQuestion.imageUrl} caption={currentQuestion.imageCaption} />
             </div>
           )}
+            <SpeechBubble>{currentQuestion.content}</SpeechBubble>
+          </div>
+
+          
 
           <div className="flex flex-col gap-2.5 sm:gap-3 col-span-3 justify-center">
             {currentQuestion.options.map((opt) => (
