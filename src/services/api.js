@@ -278,6 +278,39 @@ export const api = {
             return res;
         }
     },
+
+    // 1f. FORGOT PASSWORD (Request 15-min reset link; rate-limited 60s)
+    forgotPassword: async (email) => {
+        const response = await fetch(`${BASE_URL}/auth/forgot-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: String(email || '').trim().toLowerCase() }),
+        });
+        return handleResponse(response);
+    },
+
+    // 1g. VERIFY RESET TOKEN
+    verifyResetToken: async (token) => {
+        const response = await fetch(
+            `${BASE_URL}/auth/verify-reset-token?token=${encodeURIComponent(token)}`,
+            {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            }
+        );
+        return handleResponse(response);
+    },
+
+    // 1h. RESET PASSWORD WITH TOKEN
+    resetPassword: async (token, newPassword) => {
+        const response = await fetch(`${BASE_URL}/auth/reset-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, new_password: newPassword }),
+        });
+        return handleResponse(response);
+    },
+
     // User Dashboard (deduplicated & cached)
     getDashboard: async ({ force = false } = {}) => {
         if (force) {

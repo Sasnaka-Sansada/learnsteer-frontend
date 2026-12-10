@@ -1,26 +1,83 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { GOOGLE_CLIENT_ID } from '../config/env';
-import { Eye, EyeOff, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
-import Navbar from './Navbar';
-import Footer_2 from './Footer_2';
+import { Eye, EyeOff, ArrowRight, ArrowLeft, AlertCircle, CheckCircle2, Mail } from 'lucide-react';
 import logo from '../assets/learnsteer-mark.png';
 
-const Login = () => {
+const Login = ({ initialMode = 'login' }) => {
+  const [searchParams] = useSearchParams();
+  const urlToken = searchParams.get('token') || '';
+
+  const [authMode, setAuthMode] = useState(() => (urlToken ? 'reset' : initialMode));
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Forgot / Reset Password state
+  const [resetEmail, setResetEmail] = useState('');
+  const [cooldownSec, setCooldownSec] = useState(0);
+  const [resetToken, setResetToken] = useState(urlToken);
+  const [tokenStatus, setTokenStatus] = useState(urlToken ? 'verifying' : 'idle'); // 'idle' | 'verifying' | 'valid' | 'invalid'
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const navigate = useNavigate();
 
-  // Route Guard: bounce to dashboard if token exists
+  // Route Guard: bounce to dashboard if token exists (unless verifying/resetting password via email link)
   useEffect(() => {
-    if (localStorage.getItem('sasnaka_token')) {
+    if (localStorage.getItem('sasnaka_token') && !urlToken && initialMode === 'login') {
       navigate('/dashboard');
     }
-  }, [navigate]);
+  }, [navigate, urlToken, initialMode]);
+
+  // Sync mode if route changes between /login, /forgot-password, /reset-password
+  useEffect(() => {
+    if (urlToken) {
+      setResetToken(urlToken);
+      setAuthMode('reset');
+    } else {
+      setAuthMode(initialMode);
+    }
+  }, [initialMode, urlToken]);
+
+  // Verify reset token automatically when arriving from email link (?token=...)
+  useEffect(() => {
+    if (!urlToken) return;
+    let cancelled = false;
+    setTokenStatus('verifying');
+    setError('');
+
+    api.verifyResetToken(urlToken)
+      .then((res) => {
+        if (cancelled) return;
+        if (res?.valid === false) {
+          setTokenStatus('invalid');
+          setError('This password reset link is invalid or has expired.');
+        } else {
+          setTokenStatus('valid');
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setTokenStatus('invalid');
+        setError(err?.message || 'This password reset link is invalid or has expired.');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [urlToken]);
+
+  // 60-second resend cooldown timer (matches backend rate limit)
+  useEffect(() => {
+    if (cooldownSec <= 0) return undefined;
+    const id = setTimeout(() => setCooldownSec((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldownSec]);
 
   const handleGoogleResponse = useCallback(async (response) => {
     try {
@@ -140,6 +197,85 @@ const Login = () => {
     }
   };
 
+  const openForgotMode = () => {
+    setError('');
+    setSuccessMsg('');
+    if (!resetEmail && emailOrPhone.includes('@')) {
+      setResetEmail(emailOrPhone.trim());
+    }
+    setAuthMode('forgot');
+  };
+
+  const backToLogin = () => {
+    setError('');
+    setAuthMode('login');
+  };
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    const email = resetEmail.trim();
+    if (!email) {
+      setError('Please enter your registered email address.');
+      return;
+    }
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      const res = await api.forgotPassword(email);
+      setSuccessMsg(
+        res?.message ||
+          'If an account with that email exists, a 15-minute password reset link has been sent.'
+      );
+      setCooldownSec(60);
+    } catch (err) {
+      setError(err?.message || 'Failed to send password reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    const token = resetToken.trim();
+    if (!token) {
+      setError('Please enter the password reset token from your email.');
+      return;
+    }
+    if (newPassword.length < 6) {
+      setError('New password must be at least 6 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      const verifyRes = await api.verifyResetToken(token);
+      if (verifyRes?.valid === false) {
+        throw new Error('This reset token is invalid or has expired.');
+      }
+      const res = await api.resetPassword(token, newPassword);
+      setSuccessMsg(
+        res?.message ||
+          'Password has been reset successfully. You can now log in with your new password.'
+      );
+      setNewPassword('');
+      setConfirmPassword('');
+      setResetToken('');
+      setTokenStatus('idle');
+      setAuthMode('login');
+    } catch (err) {
+      setError(err?.message || 'Could not reset password. Please request a new reset link.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
 
@@ -181,64 +317,94 @@ const Login = () => {
           {/* Heading */}
           <div className="text-center mb-6 sm:mb-8">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-ink tracking-tight">
-              Welcome Back
+              {authMode === 'forgot'
+                ? 'Forgot Password'
+                : authMode === 'reset'
+                ? 'Set New Password'
+                : 'Welcome Back'}
             </h1>
             <p className="text-brand-slate text-xs sm:text-sm mt-1.5 font-normal">
-              Sign in to continue your mock exams and progress tracking.
+              {authMode === 'forgot'
+                ? 'Enter your registered email and we will send a 15-minute reset link.'
+                : authMode === 'reset'
+                ? 'Choose a strong new password (at least 6 characters).'
+                : 'Sign in to continue your mock exams and progress tracking.'}
             </p>
           </div>
 
-          {/* Modern Google Login Button */}
-          <div className="relative mb-5 sm:mb-6">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              className="relative w-full flex items-center justify-center gap-3 min-h-[48px] py-3 px-5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50/80 hover:border-slate-300 active:bg-slate-100 font-bold text-brand-ink text-sm transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer group"
-            >
-              <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
-                </svg>
+          {authMode === 'login' && (
+            <>
+              {/* Modern Google Login Button */}
+              <div className="relative mb-5 sm:mb-6">
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  className="relative w-full flex items-center justify-center gap-3 min-h-[48px] py-3 px-5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50/80 hover:border-slate-300 active:bg-slate-100 font-bold text-brand-ink text-sm transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer group"
+                >
+                  <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24">
+                      <path
+                        fill="#4285F4"
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                      />
+                    </svg>
+                  </div>
+                  <span className="font-bold text-brand-ink tracking-tight text-[14.5px]">
+                    Continue with Google
+                  </span>
+                </button>
+
+                {/* Invisible Google GIS Overlay: forwards native click safely to GIS */}
+                <div
+                  id="googleIframeContainer"
+                  className="absolute inset-0 w-full h-full opacity-0 overflow-hidden cursor-pointer z-10 pointer-events-auto flex items-center justify-center [&>div]:!w-full [&>div]:!h-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-125"
+                  aria-hidden="true"
+                />
               </div>
-              <span className="font-bold text-brand-ink tracking-tight text-[14.5px]">
-                Continue with Google
-              </span>
-            </button>
 
-            {/* Invisible Google GIS Overlay: forwards native click safely to GIS */}
-            <div
-              id="googleIframeContainer"
-              className="absolute inset-0 w-full h-full opacity-0 overflow-hidden cursor-pointer z-10 pointer-events-auto flex items-center justify-center [&>div]:!w-full [&>div]:!h-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-125"
-              aria-hidden="true"
-            />
-          </div>
+              {/* Divider */}
+              <div className="relative my-5 sm:my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-[#E3E8EF]" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="bg-white px-3 text-brand-slate/80 font-bold uppercase tracking-wider text-[11px]">
+                    or sign in with email
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
 
-          {/* Divider */}
-          <div className="relative my-5 sm:my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#E3E8EF]" />
+          {/* Success Banner */}
+          {successMsg && (
+            <div className="bg-emerald-50 text-emerald-800 p-3.5 text-xs rounded-xl mb-5 border border-emerald-200 flex items-center justify-between font-semibold">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <span>{successMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSuccessMsg('')}
+                className="text-emerald-600 hover:text-emerald-800 font-bold ml-2 p-1 cursor-pointer"
+                aria-label="Dismiss message"
+              >
+                ✕
+              </button>
             </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-brand-slate/80 font-bold uppercase tracking-wider text-[11px]">
-                or sign in with email
-              </span>
-            </div>
-          </div>
+          )}
 
           {/* Error Banner */}
           {error && (
@@ -258,7 +424,178 @@ const Login = () => {
             </div>
           )}
 
+          {/* Forgot Password Form */}
+          {authMode === 'forgot' && (
+            <form onSubmit={handleForgotPassword} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5">
+                  Registered Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-brand-slate/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#C3C6D7] text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 hover:border-slate-400"
+                    placeholder="kasun@example.com"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!resetEmail.trim() || loading || cooldownSec > 0}
+                className="w-full bg-brand-ink hover:bg-brand-navy text-white min-h-[48px] py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer"
+              >
+                {loading ? (
+                  <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                ) : cooldownSec > 0 ? (
+                  <span>Resend available in {cooldownSec}s</span>
+                ) : (
+                  <>
+                    <span>Send Reset Link</span>
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center justify-start pt-2 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={backToLogin}
+                  className="inline-flex items-center gap-1.5 text-brand-slate hover:text-sky-2 transition-colors cursor-pointer"
+                >
+                  <ArrowLeft size={14} />
+                  <span>Back to Sign In</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Reset Password Form (only via email link ?token=...) */}
+          {authMode === 'reset' && (
+            tokenStatus === 'verifying' ? (
+              <div className="py-10 flex flex-col items-center gap-3 text-center">
+                <div className="w-8 h-8 border-3 border-sky-2 border-t-transparent rounded-full animate-spin" />
+                <p className="text-xs font-semibold text-brand-slate">Verifying reset link...</p>
+              </div>
+            ) : (!urlToken || tokenStatus === 'invalid') ? (
+              <div className="space-y-4 text-center py-2">
+                <p className="text-xs sm:text-sm text-brand-slate">
+                  {!urlToken
+                    ? 'Please use the password reset link sent to your email address.'
+                    : 'Reset links expire after 15 minutes and can only be used once.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setTokenStatus('idle');
+                    setAuthMode('forgot');
+                  }}
+                  className="w-full bg-brand-ink hover:bg-brand-navy text-white min-h-[46px] py-3 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-pill-sm transition-all cursor-pointer"
+                >
+                  <span>Request a New Reset Link</span>
+                  <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={backToLogin}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-slate hover:text-sky-2 transition-colors cursor-pointer"
+                >
+                  <ArrowLeft size={14} />
+                  <span>Back to Sign In</span>
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleResetPassword} className="space-y-4">
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showNewPassword ? 'text' : 'password'}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      minLength={6}
+                      className="w-full px-3.5 sm:px-4 py-2.5 pr-11 rounded-xl border border-[#C3C6D7] text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 hover:border-slate-400"
+                      placeholder="At least 6 characters"
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((v) => !v)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-brand-slate hover:text-brand-ink cursor-pointer"
+                      aria-label="Toggle new password visibility"
+                    >
+                      {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5">
+                    Confirm New Password
+                  </label>
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    minLength={6}
+                    className="w-full px-3.5 sm:px-4 py-2.5 rounded-xl border border-[#C3C6D7] text-base sm:text-sm text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 hover:border-slate-400"
+                    placeholder="Re-enter new password"
+                    autoComplete="new-password"
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || !newPassword || !confirmPassword || !resetToken.trim()}
+                  className="w-full bg-brand-ink hover:bg-brand-navy text-white min-h-[48px] py-3.5 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer"
+                >
+                  {loading ? (
+                    <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                  ) : (
+                    <>
+                      <span>Reset Password</span>
+                      <ArrowRight size={16} />
+                    </>
+                  )}
+                </button>
+
+                <div className="flex items-center justify-between pt-2 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={backToLogin}
+                    className="inline-flex items-center gap-1.5 text-brand-slate hover:text-sky-2 transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft size={14} />
+                    <span>Back to Sign In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setAuthMode('forgot');
+                    }}
+                    className="text-sky-2 hover:text-sky-deep transition-colors cursor-pointer"
+                  >
+                    Request new link
+                  </button>
+                </div>
+              </form>
+            )
+          )}
+
           {/* Main Form */}
+          {authMode === 'login' && (
           <form onSubmit={handleLogin} autoComplete="off" className="space-y-4 sm:space-y-4.5">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5">
@@ -276,9 +613,18 @@ const Login = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={openForgotMode}
+                  className="text-xs font-bold text-sky-2 hover:text-sky-deep transition-colors cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              </div>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -335,6 +681,7 @@ const Login = () => {
               Create Free Account
             </Link>
           </form>
+          )}
         </div>
       </main>
 
