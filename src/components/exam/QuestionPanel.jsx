@@ -7,14 +7,16 @@ import "katex/dist/katex.min.css";
 import Sticker from "../../assets/lottie/red_hair_girl_sticker.json";
 import LottiePlayer from "../LottiePlayer";
 import { getCorrectIds } from "../../utils/examHelpers";
+import { formatQuizMarkdown } from "../../utils/quizFormat";
 import { card, insetBox, pillBadge, focusRing, lift, OPTION_STYLES } from "../../styles/examTokens";
 
 const MarkdownText = ({ text, className = "" }) => {
   if (!text) return null;
+  const formatted = formatQuizMarkdown(text);
   return (
-    <div className={`[&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}>
+    <div className={`[&_p]:mb-2.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2.5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2.5 [&_ol]:space-y-1 [&_li]:leading-relaxed [&_strong]:font-extrabold ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-        {text}
+        {formatted}
       </ReactMarkdown>
     </div>
   );
@@ -41,14 +43,14 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
       type="button"
       onClick={() => onSelect(opt.id)}
       disabled={disabled}
-      className={`group w-full text-left flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-[20px] border transition-all duration-200 disabled:cursor-not-allowed active:scale-[0.99] ${focusRing} ${s.card}`}
+      className={`group w-full text-left flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-[20px] border transition-all duration-150 disabled:cursor-not-allowed active:scale-[0.99] ${focusRing} ${s.card}`}
     >
-      <div className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[14px] flex items-center justify-center text-sm font-extrabold border transition-transform group-hover:scale-105 ${s.badge}`}>
+      <div className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[14px] flex items-center justify-center text-sm font-extrabold border transition-all duration-150 group-hover:scale-105 ${s.badge}`}>
         {state === "correct" ? <CheckCircle className="w-5 h-5" /> : state === "wrong" ? <XCircle className="w-5 h-5" /> : opt.label}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         {opt.text && (
-          <div className={`font-sinhala text-[14px] md:text-[15px] font-bold ${s.text}`}>
+          <div className={`font-sinhala text-[14px] md:text-[15px] font-bold transition-colors duration-150 ${s.text}`}>
             <MarkdownText text={opt.text} />
           </div>
         )}

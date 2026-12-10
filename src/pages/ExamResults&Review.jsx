@@ -10,6 +10,7 @@ import {
   applySubmissionResult,
   optionLetterToId,
 } from '../utils/examHelpers';
+import { formatQuizMarkdown } from '../utils/quizFormat';
 import { api } from '../services/api';
 import { getToken, isTokenValid } from '../utils/auth';
 import {
@@ -396,9 +397,9 @@ export default function ExamResultsAndReview() {
                     </div>
                     {/* Question Content */}
                     <div className="flex-1 min-w-0">
-                      <div className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5">
+                      <div className="font-sinhala text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_strong]:font-extrabold">
                         <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-                          {q.content}
+                          {formatQuizMarkdown(q.content)}
                         </ReactMarkdown>
                       </div>
                       {q.imageUrl && (
@@ -466,9 +467,9 @@ export default function ExamResultsAndReview() {
                           {opt.label ?? opt.id}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-[13px] leading-tight [&_p]:mb-0">
+                          <div className="font-sinhala text-[13px] leading-tight [&_p]:mb-0">
                             <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-                              {opt.text}
+                              {formatQuizMarkdown(opt.text)}
                             </ReactMarkdown>
                           </div>
                           {opt.imageUrl && (
@@ -510,7 +511,11 @@ export default function ExamResultsAndReview() {
                       ))}
                     </ul>
                   ) : q.explanation ? (
-                    <span className="whitespace-pre-line block">{q.explanation}</span>
+                    <div className="font-sinhala [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5">
+                      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                        {formatQuizMarkdown(q.explanation)}
+                      </ReactMarkdown>
+                    </div>
                   ) : !q.wiwaranaImageUrl ? (
                     <span>No explanation provided for this question.</span>
                   ) : null}

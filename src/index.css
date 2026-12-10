@@ -121,11 +121,7 @@ html[data-solar-active="true"] {
 html[data-solar-active="true"] body {
   background-color: var(--solar-bg-page) !important;
   color: var(--solar-text-primary) !important;
-  transition: background-color 2.5s ease, color 2.5s ease;
-}
-
-html[data-solar-active="true"] :where(div, section, main, aside, header, nav, footer, article, ul, li, table, thead, tbody, tr, td, th, input, select, textarea) {
-  transition: background-color 2.5s ease, border-color 2.5s ease, color 2.5s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Page & shell backgrounds */

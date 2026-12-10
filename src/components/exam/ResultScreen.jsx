@@ -9,6 +9,7 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import CircularProgress from "../CircularProgress";
 import { getCorrectIds, isAnswerCorrect, hasAnswerKey, examHasAnswerKeys } from "../../utils/examHelpers";
+import { formatQuizMarkdown } from "../../utils/quizFormat";
 import { btnBase, btn, insetBox, pillBadge } from "../../styles/examTokens";
 import BrandCard from "../BrandCard";
 
@@ -355,10 +356,11 @@ const MobileRegisterBar = ({ onRegister }) => (
 // ─── 10. Member explanations (shown after results when logged in) ────────────
 const MarkdownBlock = ({ text, className = "" }) => {
   if (!text) return null;
+  const formatted = formatQuizMarkdown(text);
   return (
-    <div className={`[&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}>
+    <div className={`font-sinhala [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_ol]:space-y-1 [&_li]:leading-relaxed [&_strong]:font-extrabold ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-        {text}
+        {formatted}
       </ReactMarkdown>
     </div>
   );
@@ -577,7 +579,7 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                         ))}
                       </div>
                     ) : q.explanation ? (
-                      <div className="rounded-lg px-3 py-2.5 text-[12.5px] sm:text-[13px] leading-relaxed border bg-white border-[#E2E8F0] text-brand-slate whitespace-pre-line">
+                      <div className="rounded-lg px-3 py-2.5 text-[12.5px] sm:text-[13px] leading-relaxed border bg-white border-[#E2E8F0] text-brand-slate">
                         <MarkdownBlock text={q.explanation} />
                       </div>
                     ) : null}
