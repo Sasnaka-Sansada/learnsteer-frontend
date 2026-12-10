@@ -357,7 +357,18 @@ const MarkdownBlock = ({ text, className = "" }) => {
   if (!text) return null;
   return (
     <div className={`[&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+      <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[
+          [
+            rehypeKatex,
+            {
+              strict: "ignore",
+              throwOnError: false,
+            },
+          ],
+        ]}
+      >
         {text}
       </ReactMarkdown>
     </div>

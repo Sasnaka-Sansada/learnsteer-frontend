@@ -13,7 +13,18 @@ const MarkdownText = ({ text, className = "" }) => {
   if (!text) return null;
   return (
     <div className={`[&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+      <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[
+          [
+            rehypeKatex,
+            {
+              strict: "ignore",
+              throwOnError: false,
+            },
+          ],
+        ]}
+      >
         {text}
       </ReactMarkdown>
     </div>
@@ -156,11 +167,7 @@ export default function QuestionPanel({
 
         <div className={`question lg:grid lg:gap-4 flex justify-evenly gap-3 flex-col ${currentQuestion.imageUrl && String(currentQuestion.imageUrl).trim() ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
           <div className="flex items-center lg:flex-col col-span-3 gap-3">
-            <LottiePlayer
-              animationData={Sticker}
-              speed={1.2}
-              className="w-32 h-32 sm:w-44 sm:h-44 lg:w-64 lg:h-64 shrink-0"
-            />
+            
             <SpeechBubble>{currentQuestion.content}</SpeechBubble>
           </div>
 

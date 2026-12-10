@@ -160,10 +160,10 @@ export default function ExamResultsAndReview() {
         ? Math.round((answeredCount / totalCount) * 100)
         : 0
       : totalPoints > 0
-      ? Math.round((earnedPoints / totalPoints) * 100)
-      : totalCount > 0
-      ? Math.round((correctCount / totalCount) * 100)
-      : 0;
+        ? Math.round((earnedPoints / totalPoints) * 100)
+        : totalCount > 0
+          ? Math.round((correctCount / totalCount) * 100)
+          : 0;
 
     return {
       questions: mappedQuestions,
@@ -176,8 +176,8 @@ export default function ExamResultsAndReview() {
       mcqScoreText: !isGraded
         ? `${answeredCount}/${totalCount}`
         : totalPoints > 0
-        ? `${earnedPoints}/${totalPoints}`
-        : `${correctCount}/${totalCount}`,
+          ? `${earnedPoints}/${totalPoints}`
+          : `${correctCount}/${totalCount}`,
       mcqPct: scorePct,
     };
   }, [hasExamState, reviewState]);
@@ -246,10 +246,10 @@ export default function ExamResultsAndReview() {
 
       {/* MAIN CONTAINER */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6">
-        
+
         {/* LEFT COLUMN: Performance & Answer Review */}
         <div className="flex flex-col gap-6">
-          
+
           {/* TOP CARD: FINAL SCORE HEADER */}
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 md:p-5 flex flex-col md:flex-row items-stretch gap-6">
             {/* Score Showcase */}
@@ -264,10 +264,10 @@ export default function ExamResultsAndReview() {
                 {!reviewData.isGraded
                   ? 'Submitted'
                   : reviewData.scorePct >= 80
-                  ? 'Excellent!'
-                  : reviewData.scorePct >= 60
-                  ? 'Solid Work!'
-                  : 'Keep Practicing!'}
+                    ? 'Excellent!'
+                    : reviewData.scorePct >= 60
+                      ? 'Solid Work!'
+                      : 'Keep Practicing!'}
               </span>
             </div>
 
@@ -348,31 +348,28 @@ export default function ExamResultsAndReview() {
               <div className="flex gap-2.5">
                 <button
                   onClick={() => setFilter('all')}
-                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border ${
-                    filter === 'all'
+                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border ${filter === 'all'
                       ? 'bg-slate-800 border-slate-800 text-white shadow-sm'
                       : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-                  }`}
+                    }`}
                 >
                   All
                 </button>
                 <button
                   onClick={() => setFilter('correct')}
-                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${
-                    filter === 'correct'
+                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${filter === 'correct'
                       ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
                       : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100/50'
-                  }`}
+                    }`}
                 >
                   {reviewData.correctCount} Correct
                 </button>
                 <button
                   onClick={() => setFilter('incorrect')}
-                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${
-                    filter === 'incorrect'
+                  className={`text-[12px] font-bold px-3.5 py-1.5 rounded-full transition-all border flex items-center gap-1.5 ${filter === 'incorrect'
                       ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
                       : 'bg-rose-50 border-rose-100 text-rose-600 hover:bg-rose-100/50'
-                  }`}
+                    }`}
                 >
                   {reviewData.incorrectCount} Incorrect
                 </button>
@@ -397,9 +394,21 @@ export default function ExamResultsAndReview() {
                     {/* Question Content */}
                     <div className="flex-1 min-w-0">
                       <div className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5">
-                        <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                        <ReactMarkdown
+                          remarkPlugins={[remarkMath]}
+                          rehypePlugins={[
+                            [
+                              rehypeKatex,
+                              {
+                                strict: "ignore",
+                                throwOnError: false,
+                              },
+                            ],
+                          ]}
+                        >
                           {q.content}
                         </ReactMarkdown>
+
                       </div>
                       {q.imageUrl && (
                         <img
@@ -570,7 +579,7 @@ export default function ExamResultsAndReview() {
 
         {/* RIGHT COLUMN: Sidebar Stats (Z-Score, Island Rank, Badges, History Chart) */}
         <div className="flex flex-col gap-6">
-          
+
           {/* PREDICTED Z-SCORE CARD */}
           <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
             <div className="absolute top-4 right-4 text-slate-200">
@@ -647,7 +656,7 @@ export default function ExamResultsAndReview() {
                 Assessment History
               </span>
             </div>
-            
+
             <div className="p-5 flex flex-col gap-4">
               {/* Custom SVG Line Chart */}
               <div className="relative w-full h-[120px] bg-slate-50/50 rounded-xl border border-slate-100 overflow-hidden flex items-end">
@@ -664,7 +673,7 @@ export default function ExamResultsAndReview() {
                       <stop offset="100%" stopColor="#0B56D2" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
-                  
+
                   {/* The chart area path */}
                   <path
                     d="M 0 100 Q 60 90 120 75 T 240 50 T 300 35 L 300 120 L 0 120 Z"
