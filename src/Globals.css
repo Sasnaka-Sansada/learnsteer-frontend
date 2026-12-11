@@ -371,3 +371,93 @@ body {
 .reveal-delay-4 { transition-delay: 0.32s; }
 .reveal-delay-5 { transition-delay: 0.40s; }
 .reveal-delay-6 { transition-delay: 0.48s; }
+
+/* =========================================================================
+   LANDING + PUBLIC PAGES: design-system typography + focus ring.
+   Every selector is scoped to .ls-landing (the root <main> of
+   LandingPage.jsx) or its alias .ls-public (the root of the logged-out
+   pages: login, register, contact, about, privacy, terms), so no other page
+   is affected. The font variables are re-declared on the scope element only.
+   ========================================================================= */
+.ls-landing,
+.ls-public,
+.ls-public.font-sans {
+  --font-heading: 'Bricolage Grotesque', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
+}
+
+.ls-landing :where(h1, h2, h3, h4),
+.ls-landing .font-heading,
+.ls-public :where(h1, h2, h3, h4),
+.ls-public .font-heading {
+  font-family: var(--font-heading);
+  /* Pin the optical-size axis to the default text cut (matches the Coming
+     Soon page); otherwise large headings auto-select the condensed display cut. */
+  font-variation-settings: 'opsz' 14;
+}
+
+.ls-landing .font-body,
+.ls-landing .font-sans,
+.ls-public .font-body,
+.ls-public .font-sans {
+  font-family: var(--font-body);
+}
+
+.ls-landing :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible,
+.ls-public :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--color-sky-2);
+  outline-offset: 2px;
+}
+
+.ls-landing h2,
+.ls-landing .ls-balance,
+.ls-public h2 {
+  text-wrap: balance;
+}
+
+.ls-landing [id],
+.ls-public [id] {
+  scroll-margin-top: 76px;
+}
+
+/* Hero pill: rotating status message (SocialProof.jsx). All messages sit in
+   one grid cell so the pill keeps the width of the longest one; only the
+   active one is visible. Dot: success-fg = live, badge-fg = coming soon. */
+.ls-landing .ls-hero-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transition: background-color .35s var(--ease-modal);
+}
+.ls-landing .ls-hero-pill-dot.is-live { background-color: #0C7A43; }
+.ls-landing .ls-hero-pill-dot.is-soon { background-color: #B05E12; }
+
+.ls-landing .ls-hero-pill-stack {
+  display: inline-grid;
+  justify-items: start;
+  text-align: left;
+}
+.ls-landing .ls-hero-pill-msg {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity .35s var(--ease-modal), transform .35s var(--ease-modal), visibility 0s linear .35s;
+}
+.ls-landing .ls-hero-pill-msg.is-before {
+  transform: translateY(-6px);
+}
+.ls-landing .ls-hero-pill-msg.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-landing .ls-hero-pill-msg,
+  .ls-landing .ls-hero-pill-dot {
+    transition: none;
+  }
+}
