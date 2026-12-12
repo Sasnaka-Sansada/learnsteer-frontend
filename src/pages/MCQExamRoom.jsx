@@ -24,6 +24,8 @@ import {
 } from "../utils/examProgressStorage";
 
 import Keyframes from "../components/exam/Keyframes";
+import LottiePlayer from "../components/LottiePlayer";
+import findAnimLottie from "../assets/lottie/find_anim.json";
 import QuizOverdueCard from "../components/exam/QuizOverdueCard";
 import ExamHeader from "../components/exam/ExamHeader";
 import QuestionPanel from "../components/exam/QuestionPanel";
@@ -445,6 +447,14 @@ export default function MCQExamRoom() {
     return (
       <LayoutWrapper isLoggedIn={isLoggedIn}>
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center text-brand-ink">
+          <div className="w-44 h-44 sm:w-52 sm:h-52 mb-4 flex items-center justify-center">
+            <LottiePlayer
+              animationData={findAnimLottie}
+              className="w-full h-full object-contain"
+              loop={true}
+              autoplay={true}
+            />
+          </div>
           <h1 className="font-heading text-2xl font-extrabold mb-2">Unable to load exam</h1>
           <p className="text-sm text-brand-slate mb-5 max-w-md">{loadError}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
