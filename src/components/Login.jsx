@@ -3,9 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { GOOGLE_CLIENT_ID } from '../config/env';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
-import Navbar from './Navbar';
-import Footer_2 from './Footer_2';
-import logo from '../assets/learnsteer-mark.png';
+import SiteHeader from './layout/SiteHeader';
+import SiteFooter from './layout/SiteFooter';
 
 const Login = () => {
   const [emailOrPhone, setEmailOrPhone] = useState('');
@@ -141,40 +140,18 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
-
+    <div className="ls-public min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
+      <SiteHeader />
       <main className="flex-1 flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-8 sm:py-12 w-full">
         <div className="w-full max-w-[460px] bg-white rounded-2xl sm:rounded-[26px] shadow-modal border border-[#E3E8EF] p-5 sm:p-9 md:p-10 transition-all duration-300 animate-modal-in">
           {/* Back to Landing Page */}
-          <div className="mb-4">
+          <div className="mb-5 sm:mb-6">
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-slate hover:text-sky-2 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Home
-            </Link>
-          </div>
-
-          {/* Brand Logo Header */}
-          <div className="flex justify-center mb-5 sm:mb-6">
-            <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
-              <img
-                src={logo}
-                alt="Learn-Steer logo"
-                className="w-11 h-11 object-contain flex-shrink-0 drop-shadow-sm"
-              />
-              <div className="flex flex-col leading-tight text-left">
-                <span className="text-[20px] font-extrabold tracking-[-0.4px] text-brand-ink flex items-center gap-1.5">
-                  Learn-Steer
-                  <span className="inline-flex h-[18px] items-center px-1.5 rounded-[5px] bg-gradient-to-br from-sky-1 to-sky-2 text-white text-[10px] font-bold shadow-xs">
-                    2.0
-                  </span>
-                </span>
-                <span className="text-[11px] font-semibold text-brand-slate">
-                  by Sasnaka Sansada
-                </span>
-              </div>
             </Link>
           </div>
 
@@ -337,7 +314,7 @@ const Login = () => {
           </form>
         </div>
       </main>
-
+      <SiteFooter />
     </div>
   );
 };
