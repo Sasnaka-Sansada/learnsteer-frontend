@@ -29,10 +29,12 @@ const TermsPage = lazy(() => import('./pages/TermsPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const StudentDashboard = lazy(()=> import('./components/StudentDashboard'))
 const ExamInterface = lazy(() => import('./components/ExamInterface'))
-import SubjectList from './pages/SubjectList';
+
+
 import LessonView from './pages/LessonView';
 import SubjectHub from './pages/SubjectHub';
 import LessonListPage from './pages/LessonListPage';
+import AllSubjects from './components/subject/AllSubjects';
 // High-performance route loader
 const RouteLoader = () => (
     <div className="min-h-screen bg-page flex items-center justify-center">
@@ -76,9 +78,9 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/studentdashboard" element={<SideBarLayout><StudentDashboard /></SideBarLayout>} />
                 <Route path="/exam/:examId" element={<SideBarLayout><ExamInterface /></SideBarLayout>} />
-                <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
-                <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
-                <Route path="/subjectlist" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                <Route path="/subjecthub/:subjectId" element={<SideBarLayout><SubjectHub /></SideBarLayout>} />
+                <Route path="/subjecthub/:subjectId/lessonlist" element={<SideBarLayout><LessonListPage /></SideBarLayout>} />
+                <Route path="/subjectlist" element={<SideBarLayout><AllSubjects /></SideBarLayout>} />
                 <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<SideBarLayout><LessonView /></SideBarLayout>} />
                 {/* <Route path="/revision" element={<RevisionPage />} /> */}
                  <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
@@ -96,6 +98,7 @@ function App() {
                     {/* Progress & Rankings */}
                     <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
                     <Route path="/coming-soon" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                    <Route path="/subjectlist" element={<AllSubjects />} />
 
                     {/* Compatibility / Fallback Redirects */}
                     <Route path="/subjects" element={<Navigate to="/subjectlist" replace />} />
