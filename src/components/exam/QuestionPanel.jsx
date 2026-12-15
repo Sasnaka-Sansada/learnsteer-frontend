@@ -110,8 +110,8 @@ const FlagToggle = ({ isFlagged, disabled, onToggle }) => (
     disabled={disabled}
     aria-label="Flag for review"
     className={`${pillBadge} ${lift} ${focusRing} ${isFlagged
-        ? "text-[#B05E12] bg-[#FFB25A]/25 border-[#B05E12]/40"
-        : "text-brand-slate bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#FFB25A]/10"
+      ? "text-[#B05E12] bg-[#FFB25A]/25 border-[#B05E12]/40"
+      : "text-brand-slate bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#FFB25A]/10"
       }`}
   >
     <Flag className={`w-3.5 h-3.5 ${isFlagged ? "fill-current" : ""}`} />
@@ -172,12 +172,23 @@ export default function QuestionPanel({
                 <ReferenceImage imageUrl={currentQuestion.imageUrl} caption={currentQuestion.imageCaption} />
               </div>
             )}
-            <SpeechBubble>{currentQuestion.content}</SpeechBubble>
+            <div
+              className="select-none"
+              onCopy={(e) => e.preventDefault()}
+              onCut={(e) => e.preventDefault()}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              <SpeechBubble>{currentQuestion.content}</SpeechBubble>
+            </div>
           </div>
 
 
 
-          <div className="flex flex-col gap-2.5 sm:gap-3 col-span-3 justify-center">
+          <div className="flex flex-col gap-2.5 sm:gap-3 col-span-3 justify-center select-none"
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            onContextMenu={(e) => e.preventDefault()}
+          >
             {currentQuestion.options.map((opt) => (
               <OptionButton
                 key={opt.id}
