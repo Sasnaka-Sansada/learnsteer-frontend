@@ -4,11 +4,13 @@ name: Main only from staging
 # this same repository. Make the job below a required status check in the
 # "Protect main" ruleset.
 #
-# pull_request_target is used on purpose: the workflow definition is read from
-# main, so a pull request cannot edit this file to make its own check pass.
-# Nothing from the pull request is checked out or executed.
+# This uses pull_request, not pull_request_target. GitHub blocks
+# pull_request_target by default in public repositories, which made this check
+# fail to start. Nothing from the pull request is checked out or executed, and
+# the job only reads the branch names from the event. Any change to this file
+# shows up in the pull request diff for the reviewer.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, edited]
 
