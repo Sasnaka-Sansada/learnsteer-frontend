@@ -49,7 +49,6 @@ export default function AllSubjects() {
 
       const response = await api.subjects();
 
-      console.log("Subjects API Response:", response);
 
       let data = [];
 
@@ -69,7 +68,6 @@ export default function AllSubjects() {
 
       setSubjects(data);
 
-      console.log("Loaded Subjects:", data);
     } catch (err) {
       console.error("Subjects loading error:", err);
       setError(
