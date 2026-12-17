@@ -146,8 +146,6 @@ const Navbar_2 = () => {
       } catch (err) {
         console.warn("Logout error:", err);
       } finally {
-        localStorage.removeItem("sasnaka_token");
-        localStorage.removeItem("sasnaka_user");
         setIsMobileMenuOpen(false);
         navigate("/", { replace: true });
       }
