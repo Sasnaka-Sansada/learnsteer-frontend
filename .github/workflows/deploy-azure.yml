@@ -18,6 +18,12 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
+
+# Never run two production deploys at once, and never cancel one half way.
+concurrency:
+  group: azure-frontend-prod
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -68,16 +74,19 @@ jobs:
           cache-to: type=gha,mode=max
           tags: |
             ghcr.io/sasnaka-sansada/learnsteer-frontend:${{ github.sha }}
-            ghcr.io/sasnaka-sansada/learnsteer-frontend:latest
           build-args: |
             VITE_API_BASE_URL=${{ env.RESOLVED_API_BASE_URL }}
             VITE_GOOGLE_CLIENT_ID=${{ env.RESOLVED_GOOGLE_CLIENT_ID }}
             VITE_WAITLIST_WEBHOOK_URL=${{ env.RESOLVED_WAITLIST_WEBHOOK_URL }}
 
+      # OIDC login: no stored password. The federated credential on the Entra app
+      # trusts this repo's main branch only.
       - name: Log in to Azure
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Deploy to Azure Container Apps
         run: |

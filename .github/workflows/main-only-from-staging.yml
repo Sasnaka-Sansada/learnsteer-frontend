@@ -1,0 +1,33 @@
+name: Main only from staging
+
+# Fails any pull request into main unless it comes from the staging branch of
+# this same repository. Make the job below a required status check in the
+# "Protect main" ruleset.
+#
+# pull_request_target is used on purpose: the workflow definition is read from
+# main, so a pull request cannot edit this file to make its own check pass.
+# Nothing from the pull request is checked out or executed.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  source-branch:
+    name: PR into main must come from staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$HEAD_REF" = "staging" ]; then
+            echo "OK: staging into main."
+            exit 0
+          fi
+          echo "::error::Pull requests into main must come from the staging branch. Open this PR against staging instead."
+          exit 1
