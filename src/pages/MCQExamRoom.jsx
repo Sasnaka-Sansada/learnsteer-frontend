@@ -261,31 +261,32 @@ export default function MCQExamRoom() {
     fetchQuiz,
   ]);
 
-  // Search quizzes by title, description, medium, or ID
-  const filteredQuizzes = useMemo(() => {
-    const search = quizSearch.trim().toLowerCase();
+// Search quizzes by title, description, medium, or ID
+const filteredQuizzes = useMemo(() => {
+  const search = quizSearch.trim().toLowerCase();
 
-    if (!search) return availableQuizzes;
+  if (!search) return availableQuizzes;
 
-    return availableQuizzes.filter((quiz) => {
-      const quizId = String(quiz.id ?? quiz.quiz_id ?? "");
-      const title = String(quiz.title ?? "");
-      const description = String(quiz.description ?? "");
-      const medium = String(quiz.medium ?? "");
+  return availableQuizzes.filter((quiz) => {
+    const quizId = String(quiz.id ?? quiz.quiz_id ?? "");
+    const title = String(quiz.title ?? "");
+    const description = String(quiz.description ?? "");
+    const medium = String(quiz.medium ?? "");
 
-      return (
-        title.toLowerCase().includes(search) ||
-        description.toLowerCase().includes(search) ||
-        quizId.toLowerCase().includes(search) ||
-        medium.toLowerCase().includes(search)
-      );
-    });
-  }, [availableQuizzes, quizSearch]);
+    return (
+      title.toLowerCase().includes(search) ||
+      description.toLowerCase().includes(search) ||
+      quizId.toLowerCase().includes(search) ||
+      medium.toLowerCase().includes(search)
+    );
+  });
+}, [availableQuizzes, quizSearch]);
 
-  // Normalize once rawExamData is available
-  const exam = useMemo(() => {
-    return normalizeExamData(rawExamData ?? {});
-  }, [rawExamData]);
+  // Normalize incoming API payload
+// Normalize once rawExamData is available
+const exam = useMemo(() => {
+  return normalizeExamData(rawExamData ?? {});
+}, [rawExamData]);
 
   const storageQuizId = useMemo(() => {
     if (routeQuizId !== null && routeQuizId !== undefined && routeQuizId !== "") {
@@ -629,7 +630,7 @@ export default function MCQExamRoom() {
               type="search"
               value={quizSearch}
               onChange={(event) => setQuizSearch(event.target.value)}
-              placeholder="Search quizzes by title, description, or ID..."
+              placeholder="Search quizzes by title, description, medium, or ID..."
               aria-label="Search quizzes"
               className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-1/20"
             />
