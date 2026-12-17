@@ -2,10 +2,8 @@ import React, { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
-  BookOpen,
-  FileText,
+  ClipboardList,
   BadgeQuestionMark,
-  Layers,
   BarChart3,
   Settings2,
   HelpCircle,
@@ -17,11 +15,9 @@ import Navbar_2 from './Navbar_2'
 
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Subjects', path: '/subjectlist', icon: BookOpen },
+  { label: 'My Subjects', path: '/subjectlist', icon: ClipboardList },
   { label: 'Quiz', path: '/mcq-exam', icon: BadgeQuestionMark },
-  { label: 'Progress', path: '/progress', icon: BarChart3 },
-  { label: 'Exams', path: '/pastpapers', icon: FileText },
-  { label: 'Resources', path: '/revision', icon: Layers }
+  { label: 'Progress & Achievements', path: '/progress', icon: BarChart3 },
 ]
 
 const SideBarLayout = ({ children }) => {
@@ -51,7 +47,7 @@ const SideBarLayout = ({ children }) => {
       <div className="flex">
         {/* Sidebar */}
         <aside
-          className={`relative hidden md:flex md:flex-col ${isCollapsed ? 'md:w-20' : 'md:w-56 lg:w-80'
+          className={`relative hidden md:flex md:flex-col ${isCollapsed ? 'md:w-20' : 'md:w-56 lg:w-60'
             } bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] sticky top-16 transition-[width] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] motion-reduce:transition-none flex-shrink-0 z-10`}
         >
           {/* Floating Expand/Collapse Button on Border */}
@@ -72,7 +68,7 @@ const SideBarLayout = ({ children }) => {
 
 
           {/* Navigation */}
-          <nav className="flex-1 px-5 py-4 space-y-1.5">
+          <nav className="flex-1 px-3 py-4 space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon
               return (
@@ -81,7 +77,7 @@ const SideBarLayout = ({ children }) => {
                   to={item.path}
                   title={isCollapsed ? item.label : undefined}
                   className={({ isActive }) =>
-                    `group relative flex items-center rounded-full text-[18px] px-2 py-2.5 w-full transition-[background-color,color,box-shadow] duration-200 ${isActive
+                    `group relative flex items-center rounded-full text-[13px] px-2 py-2.5 w-full transition-[background-color,color,box-shadow] duration-200 ${isActive
                       ? 'bg-gradient-to-r from-[#0F5FA8]/[0.14] via-[#3BA9E0]/[0.10] to-[#3BA9E0]/[0.03] text-brand-navy font-semibold shadow-[inset_0_0_0_1px_rgba(30,120,200,0.14)]'
                       : 'text-brand-slate font-medium hover:bg-[#3BA9E0]/[0.07] hover:text-brand-ink'
                     }`
@@ -96,15 +92,15 @@ const SideBarLayout = ({ children }) => {
                       />
                       <span className="flex h-5 w-[39px] flex-shrink-0 items-center justify-center">
                         <Icon
-                          size={22}
+                          size={18}
                           className={`transition-[transform,color] duration-200 group-hover:scale-105 ${isActive ? 'text-sky-2' : 'text-brand-slate group-hover:text-sky-2'
                             }`}
                         />
                       </span>
                       <span
-                        className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform,margin] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isCollapsed
-                          ? 'max-w-0 opacity-0 -translate-x-2 ml-0 pointer-events-none'
-                          : 'max-w-[180px] opacity-100 translate-x-0 ml-1'
+                        className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isCollapsed
+                          ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none'
+                          : 'max-w-[200px] opacity-100 translate-x-0'
                           }`}
                       >
                         {item.label}
