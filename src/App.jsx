@@ -80,7 +80,7 @@ function App() {
                     <Route path="/exam/:examId" element={<SideBarLayout><ExamInterface /></SideBarLayout>} />
                     <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
                     <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
-                    <Route path="/subjectlist" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                    <Route path="/subjectlist" element={<SideBarLayout><SubjectList /></SideBarLayout>} />
                     <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<SideBarLayout><LessonView /></SideBarLayout>} />
                     {/* <Route path="/revision" element={<RevisionPage />} /> */}
                     <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />

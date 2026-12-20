@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import SidebarWidgets from "../components/SidebarWidgets";
 import SideBarLayout from "../components/SideBarLayout";
@@ -48,62 +48,85 @@ function LessonListPage() {
     <SideBarLayout>
       <main className="main-content text-brand-ink px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate mb-4">
-          <span>Dashboard</span>
+          <Link
+            to="/dashboard"
+            className="hover:text-sky-2 transition-colors"
+          >
+            Dashboard
+          </Link>
+
           <ChevronRight size={12} />
-          <span>My subjects</span>
+
+          <Link
+            to="/subjectlist"
+            className="hover:text-sky-2 transition-colors"
+          >
+            My subjects
+          </Link>
+
           <ChevronRight size={12} />
-          <span>{lessonPage.title}</span>
+
+          <Link
+            to={`/subjecthub/${subjectId}`}
+            className="hover:text-sky-2 transition-colors"
+          >
+            {lessonPage.title}
+          </Link>
+
           <ChevronRight size={12} />
-          <span className="text-sky-2 font-bold">Lessons</span>
+
+          <span className="text-sky-2 font-bold">
+            Lessons
+          </span>
         </div>
 
-        
-          
 
-          {!isMounted ? (
-            <PageLoading
-              message="Lesson List is Loading Please wait"
-              className="h-screen"
-            />
-          ) : (
-            <><div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+
+        {!isMounted ? (
+          <PageLoading
+            message="Lesson List is Loading Please wait"
+            className="h-screen"
+          />
+        ) : (
+          <><div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="widgets-bar-container order-1 lg:order-2 lg:col-span-4 flex flex-col gap-6">
-            <SidebarWidgets
-              subject_progress={subject_progress}
-              island_rank_goal={islandRankGoal}
-              upcomingMock={upcomingMock}
-            />
-          </div>
-              <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-8">
-                <div className="header">
-                  <h1
-                    className="font-heading font-extrabold text-brand-ink leading-tight"
-                    style={{ fontSize: 26, letterSpacing: "-0.02em" }}
-                  >
-                    {lessonPage.title} units
-                  </h1>
-                  <p className="text-base font-medium leading-[1.6] text-brand-slate pt-2 max-w-[640px]">
-                    {lessonPage.details}
-                  </p>
-                </div>
+              <SidebarWidgets
+                subject_progress={subject_progress}
+                island_rank_goal={islandRankGoal}
+                upcomingMock={upcomingMock}
+              />
+            </div>
+            <div className="lesson-content-container order-2 lg:order-1 lg:col-span-8 flex flex-col gap-8">
+              <div className="header">
+                <h1
+                  className="font-heading font-extrabold text-brand-ink leading-tight"
+                  style={{ fontSize: 26, letterSpacing: "-0.02em" }}
+                >
+                  {lessonPage.title} units
+                </h1>
+                <p className="text-base font-medium leading-[1.6] text-brand-slate pt-2 max-w-[640px]">
+                  {lessonPage.details}
+                </p>
+              </div>
 
-                <div className="units-container flex flex-col gap-6">
-                  {units.map((unit) => (
-                    <UnitCard
-                      key={unit.id}
-                      uniProgress={unit.progress_ratio}
-                      uniName={unit.name}
-                      uniNum={unit.id}
-                      lessons={unit.lessons}
-                      uniColor={unit.color}
-                    />
-                  ))}
-                </div>
+              <div className="units-container flex flex-col gap-6">
+                {units.map((unit) => (
+                  <UnitCard
+                    key={unit.id}
+                    uniProgress={unit.progress_ratio}
+                    uniName={unit.name}
+                    uniNum={unit.id}
+                    lessons={unit.lessons}
+                    uniColor={unit.color}
+                  />
+                ))}
               </div>
-              </div>
-            </>
-          )}
-        
+            </div>
+          </div>
+          </>
+        )}
+
 
 
       </main>
