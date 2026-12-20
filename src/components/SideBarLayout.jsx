@@ -47,8 +47,8 @@ const SideBarLayout = ({ children }) => {
       <div className="flex">
         {/* Sidebar */}
         <aside
-          className={`relative hidden md:flex md:flex-col ${isCollapsed ? 'md:w-20' : 'md:w-56 lg:w-60'
-            } bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] sticky top-16 transition-[width] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] motion-reduce:transition-none flex-shrink-0 z-10`}
+          className={`sticky top-[70px] h-[calc(100vh-70px)] self-start hidden md:flex md:flex-col ${isCollapsed ? 'md:w-20' : 'md:w-56 lg:w-60'
+            } bg-white border-r border-slate-200 transition-[width] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] motion-reduce:transition-none flex-shrink-0 z-10`}
         >
           {/* Floating Expand/Collapse Button on Border */}
           <button
