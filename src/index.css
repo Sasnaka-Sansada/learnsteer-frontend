@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+
+
 /* Base optimization for smooth rendering and font clarity */
 html {
   text-rendering: optimizeSpeed;

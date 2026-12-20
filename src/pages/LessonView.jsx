@@ -420,9 +420,9 @@ const NoteSection = ({ note }) => {
       <h3 className="font-heading text-[17px] font-extrabold tracking-[-0.01em] text-brand-ink">
         <FormatMarkdown text={note.title} />
       </h3>
-      <p className="text-[15px] font-medium text-brand-slate leading-[1.6]">
+      <div className="prose prose-sm max-w-none text-[15px] text-brand-slate leading-[1.6] prose-headings:text-brand-ink prose-headings:font-heading prose-strong:text-brand-ink ">
         <FormatMarkdown text={note.content_markdown} />
-      </p>
+      </div>
       {note.subPoints && (
         <div className="flex gap-4 mt-3">
           <div className="flex-1 bg-[#F3F3FE] rounded-[13px] p-4 space-y-3 border border-[#C3C6D7]">
