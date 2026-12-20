@@ -55,21 +55,22 @@ const LessonHeader = ({ lessondata, isCompleted, setIsCompleted }) => {
   );
 };
 const VideoPlayer = ({ lessondata }) => {
-  return (
-    <>
-      <div className="relative w-full bg-brand-ink rounded-[26px] overflow-hidden shadow-xl aspect-video">
-        <iframe
-          className="w-full h-full"
-          src={lessondata?.video_url}
-          title={lessondata?.title}
-          frameBorder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-        />
-      </div>
-    </>
-  );
+  return <></>;
+  // return (
+  //   <>
+  //     <div className="relative w-full bg-brand-ink rounded-[26px] overflow-hidden shadow-xl aspect-video">
+  //       <iframe
+  //         className="w-full h-full"
+  //         src={lessondata?.video_url}
+  //         title={lessondata?.title}
+  //         frameBorder="0"
+  //         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  //         referrerPolicy="strict-origin-when-cross-origin"
+  //         allowFullScreen
+  //       />
+  //     </div>
+  //   </>
+  // );
 };
 
 const Tabs = ({ tabs, activeTab, setActiveTab }) => {
