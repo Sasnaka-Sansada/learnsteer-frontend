@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import SideBarLayout from "../components/SideBarLayout";
 import { api } from "../services/api";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
@@ -19,35 +18,6 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import PageLoading from "../components/PageLoading";
-
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-// const lessondata = {
-//   title: 'Cell Division: Mitosis',
-//   unit: 'Unit 01: Cell Biology',
-//   instructor: 'Dr. S. Perera',
-//   videoUrl: 'https://www.youtube.com/embed/fJfTDc3WzQ8?si=RiUL7S5QrngP6anM',
-// };
-
-// const resources = [
-//   { id: 1, title: 'Mitosis Diagram Pack', size: '4.2 MB', type: 'PDF', color: 'from-red-500 to-rose-600' },
-//   { id: 2, title: 'Full Unit Notes', size: '1.11 MB', type: 'DOCX', color: 'from-blue-500 to-indigo-600' },
-//   { id: 3, title: 'Practice MCQ Set', size: '389 KB', type: 'PDF', color: 'from-emerald-500 to-teal-600' },
-// ];
-
-// const nextLesson = {
-//   title: "Cytoplasmic Organelles & Functions",
-//   duration: "45 min",
-//   resources: 8,
-//   unit: "LESSON 4",
-// };
-
-// const unitProgress = {
-//   percent: 45,
-//   completed: 3,
-//   total: 7,
-//   tip: "Keep going! Focus on this unit to complete the Cell Biology unit by Sunday.",
-// };
-
 const LessonHeader = ({ lessondata, isCompleted, setIsCompleted }) => {
   return (
     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -289,7 +259,6 @@ const Annotatedtab = ({ annotated }) => {
     </>
   );
 };
-// const lessonNotes = [
 //   {
 //     id: 1,
 //     title: 'Introduction to Mitosis',
@@ -454,6 +423,7 @@ const NoteSection = ({ note }) => {
 };
 
 const UnitProgressWidget = ({ progress }) => {
+  if(!progress) return;
   return (
     <>
       {/* Unit Progress Widget */}
@@ -510,6 +480,7 @@ const UnitProgressWidget = ({ progress }) => {
   );
 };
 const NextUpWidget = ({ next }) => {
+  if(!next) return;
   return (
     <>
       <div className="bg-white border border-[#C3C6D7] rounded-[26px] overflow-hidden shadow-sm">
