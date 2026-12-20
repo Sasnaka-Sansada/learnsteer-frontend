@@ -5,6 +5,7 @@ import { api } from "../services/api";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
 import {
   ChevronRight,
   Play,
@@ -370,21 +371,25 @@ const ResourceItem = ({ resource }) => (
 );
 
 const FormatMarkdown = ({ text }) => {
+  const cleanText = (text || "")
+    .replace(/<p>\s*\uFFFC\s*<\/p>/g, "") // Removes the empty <p>￼</p> wrapper
+    .replace(/\uFFFC/g, "")
   return (
-     <ReactMarkdown
-        remarkPlugins={[remarkMath]}
-        rehypePlugins={[
-          [
-            rehypeKatex,
-            {
-              strict: "ignore",
-              throwOnError: false,
-            },
-          ],
-        ]}
-      >
-        {text}
-      </ReactMarkdown>
+    <ReactMarkdown
+      remarkPlugins={[remarkMath]}
+      rehypePlugins={[
+        rehypeRaw,
+        [
+          rehypeKatex,
+          {
+            strict: "ignore",
+            throwOnError: false,
+          },
+        ],
+      ]}
+    >
+      {cleanText}
+    </ReactMarkdown>
   );
 };
 
@@ -623,84 +628,79 @@ export default function LessonView() {
   //   );
   // }
   return (
-    <SideBarLayout>
-      <div className="min-h-screen font-sans">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-[13px] text-brand-slate font-semibold mb-5 flex-wrap">
-          <Link to="/dashboard" className="hover:text-sky-2 transition-colors">
-            Dashboard
-          </Link>
-          <ChevronRight size={12} />
-          <Link
-            to="/subjectlist"
-            className="hover:text-sky-2 transition-colors"
-          >
-            My Subjects
-          </Link>
-          <ChevronRight size={12} />
-          <Link to="/subjecthub" className="hover:text-sky-2 transition-colors">
-            Biology
-          </Link>
-          <ChevronRight size={12} />
-          <span className="text-sky-2 font-bold">Lesson 3: Cell Division</span>
-        </div>
-        {isLoading ? (
-          <PageLoading
-            message={"Loading Lesson view Please Wait"}
-            className="h-screen"
-          />
-        ) : (
-          //  {/* Main Grid */}
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
-            {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
-            <div className="flex flex-col gap-5">
-              {/* Video Player */}
-              <VideoPlayer lessondata={lessondata} />
-              {/* Lesson Header */}
-              <LessonHeader
-                lessondata={lessondata}
-                isCompleted={isCompleted}
-                setIsCompleted={setIsCompleted}
-              />
-              {/* Tabs */}
-              <Tabs
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                tabs={TABS}
-              />
-
-              {/* Tab Content */}
-              <TabContent
-                activeTab={activeTab}
-                lessonNotes={lessonNotes}
-                qaData={qaData}
-                resources={resources}
-                annotated={annotated}
-              />
-            </div>
-
-            {/* ── RIGHT SIDEBAR ────────────────────────────────────────────── */}
-            <div className="flex flex-col gap-5">
-              {/* Resources Widget */}
-              <div className="bg-white border border-[#C3C6D7] rounded-[26px] p-5 shadow-sm">
-                <h3 className="text-[11px] font-bold text-brand-slate uppercase tracking-[1.2px] mb-3">
-                  Resources
-                </h3>
-                <div className="space-y-2">
-                  {resources.map((r) => (
-                    <ResourceItem key={r.id} resource={r} />
-                  ))}
-                </div>
-              </div>
-
-              {/* Next Up Widget */}
-
-              <NextUpWidget next={nextLesson} />
-              <UnitProgressWidget progress={unitProgress} />
-            </div>
-          </div>
-        )}
+    <div className="min-h-screen font-sans">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-1.5 text-[13px] text-brand-slate font-semibold mb-5 flex-wrap">
+        <Link to="/dashboard" className="hover:text-sky-2 transition-colors">
+          Dashboard
+        </Link>
+        <ChevronRight size={12} />
+        <Link to="/subjectlist" className="hover:text-sky-2 transition-colors">
+          My Subjects
+        </Link>
+        <ChevronRight size={12} />
+        <Link to="/subjecthub" className="hover:text-sky-2 transition-colors">
+          Biology
+        </Link>
+        <ChevronRight size={12} />
+        <span className="text-sky-2 font-bold">Lesson 3: Cell Division</span>
       </div>
-    </SideBarLayout>
+      {isLoading ? (
+        <PageLoading
+          message={"Loading Lesson view Please Wait"}
+          className="h-screen"
+        />
+      ) : (
+        //  {/* Main Grid */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
+          {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
+          <div className="flex flex-col gap-5">
+            {/* Video Player */}
+            <VideoPlayer lessondata={lessondata} />
+            {/* Lesson Header */}
+            <LessonHeader
+              lessondata={lessondata}
+              isCompleted={isCompleted}
+              setIsCompleted={setIsCompleted}
+            />
+            {/* Tabs */}
+            <Tabs
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              tabs={TABS}
+            />
+
+            {/* Tab Content */}
+            <TabContent
+              activeTab={activeTab}
+              lessonNotes={lessonNotes}
+              qaData={qaData}
+              resources={resources}
+              annotated={annotated}
+            />
+          </div>
+
+          {/* ── RIGHT SIDEBAR ────────────────────────────────────────────── */}
+          <div className="flex flex-col gap-5">
+            {/* Resources Widget */}
+            <div className="bg-white border border-[#C3C6D7] rounded-[26px] p-5 shadow-sm">
+              <h3 className="text-[11px] font-bold text-brand-slate uppercase tracking-[1.2px] mb-3">
+                Resources
+              </h3>
+              <div className="space-y-2">
+                {resources.map((r) => (
+                  <ResourceItem key={r.id} resource={r} />
+                ))}
+              </div>
+            </div>
+
+            {/* Next Up Widget */}
+
+            <NextUpWidget next={nextLesson} />
+            <UnitProgressWidget progress={unitProgress} />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
