@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Clock, ArrowRight, ArrowLeft, BookOpen, Search } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
@@ -60,6 +60,7 @@ export default function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
   const { quizId: paramQuizId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const routeQuizId = paramQuizId ?? location.state?.quizId ?? null;
   const initialExamData = location.state?.examData;
   const isInitialRetake = Boolean(location.state?.retake);
@@ -84,7 +85,8 @@ export default function MCQExamRoom() {
   // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
   const [rawExamData, setRawExamData] = useState(initialExamData);
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
-  const [quizPage, setQuizPage] = useState(1);
+  const pageFromUrl = Number.parseInt(searchParams.get("page") ?? "", 10);
+  const quizPage = Number.isInteger(pageFromUrl) && pageFromUrl > 0 ? pageFromUrl : 1;
   const [quizSearch, setQuizSearch] = useState("");
   const [isLoading, setIsLoading] = useState(!initialExamData);
   const [loadError, setLoadError] = useState(null);
@@ -194,8 +196,13 @@ export default function MCQExamRoom() {
         ? res.data.quizzes
         : [];
       setAvailableQuizzes(list);
-      setQuizPage(1);
     } catch (error) {
+      // The server answers "no mock exams live" with a 404 when a student has no exams yet.
+      // That is an empty list, not a failure, so it gets the same screen as an empty list.
+      if (/no mock exams/i.test(String(error?.message))) {
+        setAvailableQuizzes([]);
+        return;
+      }
       console.error("Failed to fetch available quizzes:", error);
       setLoadError(error.message || "Failed to load available exams.");
     } finally {
@@ -510,17 +517,27 @@ export default function MCQExamRoom() {
       );
     }
 
-    const totalQuizPages = Math.max(1, Math.ceil(availableQuizzes.length / QUIZZES_PER_PAGE));
+    const totalQuizPages = Math.max(1, Math.ceil(filteredQuizzes.length / QUIZZES_PER_PAGE));
     const safeQuizPage = Math.min(Math.max(1, quizPage), totalQuizPages);
     const quizStartIndex = (safeQuizPage - 1) * QUIZZES_PER_PAGE;
-    const paginatedQuizzes = availableQuizzes.slice(quizStartIndex, quizStartIndex + QUIZZES_PER_PAGE);
-    const showingEnd = Math.min(quizStartIndex + QUIZZES_PER_PAGE, availableQuizzes.length);
+    const paginatedQuizzes = filteredQuizzes.slice(quizStartIndex, quizStartIndex + QUIZZES_PER_PAGE);
+    const showingEnd = Math.min(quizStartIndex + QUIZZES_PER_PAGE, filteredQuizzes.length);
     const pageNumbers = getVisiblePageNumbers(safeQuizPage, totalQuizPages);
+
+    // Page 1 keeps the address clean; other pages are kept as ?page=N so a reload or Back stays on that page
+    const setQuizPageInUrl = (page, options) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (page <= 1) next.delete("page");
+        else next.set("page", String(page));
+        return next;
+      }, options);
+    };
 
     const handleQuizPageChange = (nextPage) => {
       const clamped = Math.min(Math.max(1, nextPage), totalQuizPages);
       if (clamped === safeQuizPage) return;
-      setQuizPage(clamped);
+      setQuizPageInUrl(clamped);
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -536,9 +553,9 @@ export default function MCQExamRoom() {
               </h1>
               <p className="text-xs sm:text-sm text-brand-slate mt-1">
                 Choose an exam below when you are ready to begin.
-                {availableQuizzes.length > QUIZZES_PER_PAGE && (
+                {filteredQuizzes.length > QUIZZES_PER_PAGE && (
                   <span className="ml-1.5 font-semibold text-brand-ink/80">
-                    (Showing {quizStartIndex + 1}–{showingEnd} of {availableQuizzes.length})
+                    (Showing {quizStartIndex + 1}–{showingEnd} of {filteredQuizzes.length})
                   </span>
                 )}
               </p>
@@ -560,7 +577,10 @@ export default function MCQExamRoom() {
             <input
               type="search"
               value={quizSearch}
-              onChange={(event) => setQuizSearch(event.target.value)}
+              onChange={(event) => {
+                setQuizSearch(event.target.value);
+                setQuizPageInUrl(1, { replace: true });
+              }}
               placeholder="Search exams"
               aria-label="Search exams by title, description, medium or ID"
               className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-2"
