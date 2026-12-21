@@ -196,7 +196,7 @@ export default function StreamSelector() {
                     className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-brand-ink truncate">{mentor.name}</div>
+                      <div className="text-sm font-bold text-brand-ink line-clamp-2 break-words">{mentor.name}</div>
                       <div className="text-xs text-brand-slate truncate">{mentor.university}</div>
                     </div>
                     <div className="text-[11px] font-bold text-[#0c7a43] bg-[#E7F7EE] px-2.5 py-1 rounded-full whitespace-nowrap flex-none">
