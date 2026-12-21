@@ -38,6 +38,13 @@ const clampQuestionIndex = (index, totalQuestions) => {
   return Math.min(Math.max(0, Math.floor(index)), totalQuestions - 1);
 };
 
+// Lower-case, trim and squeeze runs of spaces so "unit  3" matches "unit 3"
+const normalizeSearchText = (value) =>
+  String(value ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+
 export default function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -63,6 +70,7 @@ export default function MCQExamRoom() {
 
   const { isLoggedIn } = useAuth();
 
+  // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
   const [rawExamData, setRawExamData] = useState(initialExamData);
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
   const [isLoading, setIsLoading] = useState(!initialExamData);
@@ -261,28 +269,27 @@ export default function MCQExamRoom() {
     fetchQuiz,
   ]);
 
-// Search quizzes by title, description, medium, or ID
-const filteredQuizzes = useMemo(() => {
-  const search = quizSearch.trim().toLowerCase();
+  // Search quizzes by title, description, medium, or ID
+  const filteredQuizzes = useMemo(() => {
+    const search = normalizeSearchText(quizSearch);
 
-  if (!search) return availableQuizzes;
+    if (!search) return availableQuizzes;
 
-  return availableQuizzes.filter((quiz) => {
-    const quizId = String(quiz.id ?? quiz.quiz_id ?? "");
-    const title = String(quiz.title ?? "");
-    const description = String(quiz.description ?? "");
-    const medium = String(quiz.medium ?? "");
+    return availableQuizzes.filter((quiz) => {
+      const quizId = normalizeSearchText(quiz.id ?? quiz.quiz_id);
+      const title = normalizeSearchText(quiz.title);
+      const description = normalizeSearchText(quiz.description);
+      const medium = normalizeSearchText(quiz.medium);
 
-    return (
-      title.toLowerCase().includes(search) ||
-      description.toLowerCase().includes(search) ||
-      quizId.toLowerCase().includes(search) ||
-      medium.toLowerCase().includes(search)
-    );
-  });
-}, [availableQuizzes, quizSearch]);
+      return (
+        title.includes(search) ||
+        description.includes(search) ||
+        quizId.includes(search) ||
+        medium.includes(search)
+      );
+    });
+  }, [availableQuizzes, quizSearch]);
 
-  // Normalize incoming API payload
 // Normalize once rawExamData is available
 const exam = useMemo(() => {
   return normalizeExamData(rawExamData ?? {});
@@ -630,9 +637,9 @@ const exam = useMemo(() => {
               type="search"
               value={quizSearch}
               onChange={(event) => setQuizSearch(event.target.value)}
-              placeholder="Search quizzes by title, description, medium, or ID..."
-              aria-label="Search quizzes"
-              className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-1/20"
+              placeholder="Search exams"
+              aria-label="Search exams by title, description, medium or ID"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-1"
             />
           </div>
 
@@ -704,7 +711,7 @@ const exam = useMemo(() => {
               </h2>
 
               <p className="mt-1.5 text-xs sm:text-sm text-brand-slate">
-                Try searching with a different quiz title or ID.
+                We looked at the title, description, medium and ID of each exam. Try a different word.
               </p>
             </div>
           )}
