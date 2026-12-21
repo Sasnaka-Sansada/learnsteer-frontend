@@ -525,12 +525,12 @@ export default function MCQExamRoom() {
               onChange={(event) => setQuizSearch(event.target.value)}
               placeholder="Search exams"
               aria-label="Search exams by title, description, medium or ID"
-              className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-1"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-2"
             />
           </div>
 
           {filteredQuizzes.length === 0 && (
-            <div className="bg-white border border-dashed border-[#C3C6D7] rounded-2xl px-5 py-12 text-center">
+            <div role="status" className="bg-white border border-dashed border-[#C3C6D7] rounded-2xl px-5 py-12 text-center">
               <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <Search size={19} className="text-brand-slate" />
               </div>
