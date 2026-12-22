@@ -3,10 +3,7 @@ import {
   CheckCircle, XCircle, ArrowRight, Lock, Sparkles, Lightbulb, FileText,
   Users, TrendingUp, Trophy, Target, Check, X, GraduationCap, UserPlus, RotateCcw,
 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import "katex/dist/katex.min.css";
+import QuizMarkdown from "./QuizMarkdown";
 import CircularProgress from "../CircularProgress";
 import { getCorrectIds, isAnswerCorrect, hasAnswerKey, examHasAnswerKeys } from "../../utils/examHelpers";
 import { btnBase, btn, insetBox, pillBadge } from "../../styles/examTokens";
@@ -353,27 +350,13 @@ const MobileRegisterBar = ({ onRegister }) => (
 );
 
 // ─── 10. Member explanations (shown after results when logged in) ────────────
-const MarkdownBlock = ({ text, className = "" }) => {
-  if (!text) return null;
-  return (
-    <div className={`[&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}>
-      <ReactMarkdown
-        remarkPlugins={[remarkMath]}
-        rehypePlugins={[
-          [
-            rehypeKatex,
-            {
-              strict: "ignore",
-              throwOnError: false,
-            },
-          ],
-        ]}
-      >
-        {text}
-      </ReactMarkdown>
-    </div>
-  );
-};
+const MarkdownBlock = ({ text, className = "", kind = "question" }) => (
+  <QuizMarkdown
+    text={text}
+    kind={kind}
+    className={`[&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}
+  />
+);
 
 const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
   const [filter, setFilter] = useState("all"); // "all" | "correct" | "missed" | "answered"
@@ -536,7 +519,7 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                         {opt.label}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <MarkdownBlock text={opt.text} />
+                        <MarkdownBlock text={opt.text} kind="option" />
                         {opt.imageUrl && (
                           <img
                             src={opt.imageUrl}
@@ -583,13 +566,13 @@ const MemberExplanationsSection = ({ questions = [], answers = {} }) => {
                                 {exp.label}
                               </span>
                             )}
-                            <MarkdownBlock text={exp.text} className="inline [&_p]:inline" />
+                            <MarkdownBlock text={exp.text} kind="explanation" className="inline [&_p]:inline" />
                           </div>
                         ))}
                       </div>
                     ) : q.explanation ? (
                       <div className="rounded-lg px-3 py-2.5 text-[12.5px] sm:text-[13px] leading-relaxed border bg-white border-[#E2E8F0] text-brand-slate whitespace-pre-line">
-                        <MarkdownBlock text={q.explanation} />
+                        <MarkdownBlock text={q.explanation} kind="explanation" />
                       </div>
                     ) : null}
 
