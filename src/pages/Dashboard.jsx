@@ -298,7 +298,7 @@ const MockExamCard = ({ nextMock }) => {
   const unitsProgress = nextMock?.units_progress || "Ready to attempt";
   const progressPct = Number.isFinite(nextMock?.progress_pct) ? Math.min(100, Math.max(0, nextMock.progress_pct)) : 0;
   const durationMin = nextMock?.duration_min || 0;
-  const targetPath = nextMock?.id ? `/mcq-exam/${nextMock.id}` : "/mock-exams";
+  const targetPath = "/mcq-exam";
 
   return (
     <div
