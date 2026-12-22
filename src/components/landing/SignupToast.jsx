@@ -98,7 +98,7 @@ const STUDENT_AVATARS = [
   {
     id: "boy-1",
     gender: "boy",
-    bg: "from-indigo-400 to-sky-500",
+    bg: "from-sky-1 to-sky-2",
     skin: "#DDA67D",
     hair: "#1B1B22",
     shirt: "#2563EB",
@@ -128,10 +128,10 @@ const STUDENT_AVATARS = [
   {
     id: "girl-3",
     gender: "girl",
-    bg: "from-violet-400 to-fuchsia-500",
+    bg: "from-coral to-coral-deep",
     skin: "#F7CBA8",
     hair: "#3B2314",
-    shirt: "#8B5CF6",
+    shirt: "#0F5FA8",
     glasses: false,
     hairStyle: "ponytail",
   },
@@ -148,7 +148,7 @@ const STUDENT_AVATARS = [
   {
     id: "girl-4",
     gender: "girl",
-    bg: "from-cyan-400 to-indigo-500",
+    bg: "from-sky-1 to-sky-deep",
     skin: "#D69B72",
     hair: "#191520",
     shirt: "#0284C7",
@@ -158,10 +158,10 @@ const STUDENT_AVATARS = [
   {
     id: "boy-4",
     gender: "boy",
-    bg: "from-blue-500 to-violet-600",
+    bg: "from-sky-2 to-brand-navy",
     skin: "#E9B48B",
     hair: "#221D23",
-    shirt: "#4F46E5",
+    shirt: "#FF8A65",
     glasses: true,
     hairStyle: "spiky",
   },
@@ -456,10 +456,6 @@ export default function SignupToast() {
         </div>
       ) : (
         <div className="relative overflow-hidden bg-white/95 backdrop-blur-md border border-sky-2/30 shadow-[0_16px_38px_-8px_rgba(15,42,68,0.24)] rounded-2xl p-4">
-          <div
-            className="absolute -top-10 -right-10 w-28 h-28 bg-sky-1/15 rounded-full blur-2xl pointer-events-none"
-            aria-hidden="true"
-          />
 
           <div className="relative z-10 flex items-start gap-3">
             <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-sky-1 to-sky-2 text-white flex items-center justify-center shadow-sm">

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import SriLankaHeatmap from '../components/SriLankaHeatmap';
+import LogoutConfirmModal from '../components/LogoutConfirmModal';
 
 const ADMIN_FEATURES = [
   { key: 'overview', label: 'Overview & Usage' },
@@ -101,6 +102,7 @@ const AdminPlatformDashboard = () => {
   const [inviteCode, setInviteCode] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [showAdminLogoutModal, setShowAdminLogoutModal] = useState(false);
 
   const [activeTab, setActiveTab] = useState('overview');
   const [metrics, setMetrics] = useState(null);
@@ -247,7 +249,12 @@ const AdminPlatformDashboard = () => {
   };
 
   const handleAdminLogout = () => {
+    setShowAdminLogoutModal(true);
+  };
+
+  const confirmAdminLogout = () => {
     api.adminLogout();
+    setShowAdminLogoutModal(false);
     setAdminToken('');
     setAdminUser(null);
     setMetrics(null);
@@ -1428,6 +1435,14 @@ const AdminPlatformDashboard = () => {
           </div>
         )}
       </main>
+
+      <LogoutConfirmModal
+        isOpen={showAdminLogoutModal}
+        title="Log out of Admin Console?"
+        message="Are you sure you want to end your administrator session?"
+        onCancel={() => setShowAdminLogoutModal(false)}
+        onConfirm={confirmAdminLogout}
+      />
     </div>
   );
 };

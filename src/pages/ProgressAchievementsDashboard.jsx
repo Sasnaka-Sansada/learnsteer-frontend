@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   Trophy,
   Flame,
@@ -12,6 +13,8 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import useDashboardData from '../hooks/useDashboardData';
+import { selectCurrentUser } from '../store/authSlice';
+import RankCard from '../components/RankCard';
 
 const LeaderboardAvatar = ({ name = 'Student', picture, size = 'w-10 h-10', textSize = 'text-xs', bg = 'bg-[#EEF2F6] text-brand-slate' }) => {
   const [imgError, setImgError] = useState(false);
@@ -52,6 +55,7 @@ const LeaderboardAvatar = ({ name = 'Student', picture, size = 'w-10 h-10', text
 
 const ProgressAchievementsDashboard = () => {
   const { data: dashboardRes } = useDashboardData();
+  const reduxUser = useSelector(selectCurrentUser);
   const userStats = dashboardRes?.data?.user;
 
   const [entries, setEntries] = useState([]);
@@ -82,6 +86,31 @@ const ProgressAchievementsDashboard = () => {
   const topThree = entries.slice(0, 3);
   const currentUserEntry = entries.find((e) => e.is_current);
 
+  const studentName =
+    [reduxUser?.first_name, reduxUser?.last_name].filter(Boolean).join(' ').trim() ||
+    reduxUser?.name ||
+    userStats?.name ||
+    (currentUserEntry?.name
+      ? currentUserEntry.name.replace(/^You\s*\((.+)\)$/i, '$1')
+      : '') ||
+    'Student';
+  const studentDistrict =
+    reduxUser?.district || userStats?.district || currentUserEntry?.district || '—';
+  const studentStream =
+    (reduxUser?.stream && reduxUser.stream !== 'N/A' ? reduxUser.stream : '') ||
+    (userStats?.stream && userStats.stream !== 'N/A' ? userStats.stream : '') ||
+    currentUserEntry?.stream ||
+    'A/L Student';
+  const studentPhoto =
+    reduxUser?.picture ||
+    reduxUser?.profile_picture ||
+    reduxUser?.avatar ||
+    reduxUser?.avatar_url ||
+    reduxUser?.profile_image ||
+    reduxUser?.photo_url ||
+    currentUserEntry?.picture ||
+    '';
+
   return (
     <div className="w-full text-brand-navy flex flex-col gap-6 animate-modal-in pb-10">
       {/* Breadcrumb */}
@@ -93,8 +122,9 @@ const ProgressAchievementsDashboard = () => {
         <span className="text-sky-2 font-bold">Progress & Achievements</span>
       </div>
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-5 sm:p-7 shadow-pill-sm">
+      {/* Header Banner + Student Rank Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-stretch">
+      <div className="relative overflow-hidden bg-white border border-[#C3C6D7] rounded-2xl sm:rounded-[26px] p-5 sm:p-7 shadow-pill-sm flex flex-col justify-between">
         <div
           className="absolute -top-20 -right-16 w-64 h-64 bg-sky-1/15 rounded-full blur-3xl pointer-events-none"
           aria-hidden="true"
@@ -133,26 +163,40 @@ const ProgressAchievementsDashboard = () => {
 
         {/* Personal Summary Strip */}
         <div className="relative z-10 mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex items-center justify-between">
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex flex-col gap-0.5">
             <span className="text-xs font-semibold text-brand-slate">Your Weekly Rank</span>
-            <span className="font-heading text-lg font-extrabold text-sky-2">
+            <span className="font-heading text-xl font-extrabold text-sky-2 whitespace-nowrap">
               #{currentUserEntry?.rank ?? userStats?.island_rank ?? '—'}
             </span>
           </div>
-          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex items-center justify-between">
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex flex-col gap-0.5">
             <span className="text-xs font-semibold text-brand-slate">Weekly XP</span>
-            <span className="font-heading text-lg font-extrabold text-brand-ink">
+            <span className="font-heading text-xl font-extrabold text-brand-ink whitespace-nowrap">
               {(currentUserEntry?.xp ?? userStats?.xp ?? 0).toLocaleString()} XP
             </span>
           </div>
-          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex items-center justify-between">
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex flex-col gap-0.5">
             <span className="text-xs font-semibold text-brand-slate">Day Streak</span>
-            <span className="font-heading text-lg font-extrabold text-coral flex items-center gap-1">
+            <span className="font-heading text-xl font-extrabold text-coral flex items-center gap-1 whitespace-nowrap">
               <Flame size={16} />
               {userStats?.day_streak ?? 0}d
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="flex items-center justify-center">
+        <RankCard
+          name={studentName}
+          district={studentDistrict}
+          stream={studentStream}
+          islandRank={userStats?.island_rank ?? currentUserEntry?.rank}
+          districtRank={userStats?.district_rank ?? reduxUser?.district_rank}
+          zScore={userStats?.z_score ?? reduxUser?.z_score}
+          photo={studentPhoto}
+          className="mx-auto"
+        />
+      </div>
       </div>
 
       {/* Top 3 Podium */}

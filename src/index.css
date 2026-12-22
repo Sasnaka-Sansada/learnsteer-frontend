@@ -18,9 +18,12 @@ body {
 
 /* Hardware accelerated gentle float animation */
 @keyframes float-gentle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, 0px, 0);
   }
+
   50% {
     transform: translate3d(0, -8px, 0);
   }
@@ -40,7 +43,10 @@ body {
 
 /* Disable expensive continuous animations when reduced-motion is requested or power saving */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -77,7 +83,7 @@ html[data-solar-active="true"] :where(div, section, main, aside, header, nav, fo
 }
 
 /* Page & shell backgrounds */
-html[data-solar-active="true"] :where(.bg-page, .bg-slate-50, .bg-gray-50, .bg-\[\#F8FAFC\], .bg-\[\#F4F7FA\], .bg-\[\#F8FAFD\], .bg-\[\#EAEFF5\]) {
+html[data-solar-active="true"] :where(.bg-page, .bg-slate-50, .bg-gray-50, .bg-\[\#F8FAFC\], .bg-\[\#F4F7FA\], .bg-\[\#F8FAFD\], .bg-\[\#EAEFF5\], .bg-\[\#f5f6f8\]) {
   background-color: var(--solar-bg-page) !important;
 }
 
@@ -91,7 +97,7 @@ html[data-solar-active="true"] :where(.bg-white\/95, .bg-white\/90, .bg-white\/8
 }
 
 /* Secondary / subtle surfaces */
-html[data-solar-active="true"] :where(.bg-slate-100, .bg-gray-100, .bg-\[\#F1F5F9\]) {
+html[data-solar-active="true"] :where(.bg-slate-100, .bg-gray-100, .bg-\[\#F1F5F9\], .hover\:bg-slate-100:hover, .hover\:bg-slate-50:hover, .hover\:bg-\[\#EEF1F5\]:hover) {
   background-color: var(--solar-bg-elevated) !important;
 }
 
@@ -112,7 +118,7 @@ html[data-solar-active="true"] :where(.bg-rose-50, .bg-red-50) {
 }
 
 /* Typography */
-html[data-solar-active="true"] :where(.text-brand-ink, .text-brand-navy, .text-slate-900, .text-gray-900, .text-slate-800, .text-gray-800) {
+html[data-solar-active="true"] :where(.text-brand-ink, .text-brand-navy, .text-slate-900, .text-gray-900, .text-slate-800, .text-gray-800, .hover\:text-slate-800:hover, .hover\:text-brand-ink:hover) {
   color: var(--solar-text-primary) !important;
 }
 
@@ -124,8 +130,28 @@ html[data-solar-active="true"] :where(.text-brand-slate, .text-slate-600, .text-
   color: var(--solar-text-muted) !important;
 }
 
+html[data-solar-active="true"] :where(.text-blue-700, .text-blue-600) {
+  color: color-mix(in srgb, #1D4ED8, #60A5FA var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.text-indigo-600) {
+  color: color-mix(in srgb, #4F46E5, #818CF8 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.text-emerald-800, .text-emerald-600) {
+  color: color-mix(in srgb, #065F46, #6EE7B7 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.text-amber-700) {
+  color: color-mix(in srgb, #B45309, #FCD34D var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.text-rose-800, .text-rose-600) {
+  color: color-mix(in srgb, #9F1239, #FDA4AF var(--solar-pct)) !important;
+}
+
 /* Borders & dividers */
-html[data-solar-active="true"] :where(.border-slate-200, .border-gray-200, .border-\[\#E2E8F0\], .border-\[\#E5E7EB\]) {
+html[data-solar-active="true"] :where(.border-slate-200, .border-slate-200\/80, .border-gray-200, .border-\[\#E2E8F0\], .border-\[\#E5E7EB\], .border-\[\#C3C6D7\]) {
   border-color: var(--solar-border) !important;
 }
 
@@ -133,17 +159,73 @@ html[data-solar-active="true"] :where(.border-slate-100, .border-gray-100, .bord
   border-color: var(--solar-border-soft) !important;
 }
 
-html[data-solar-active="true"] :where(.divide-slate-100, .divide-slate-200, .divide-gray-100, .divide-gray-200) > :not([hidden]) ~ :not([hidden]) {
+html[data-solar-active="true"] :where(.border-blue-100, .border-blue-200) {
+  border-color: color-mix(in srgb, #DBEAFE, #1E3A5F var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.border-emerald-200) {
+  border-color: color-mix(in srgb, #A7F3D0, #164E3E var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.border-amber-200) {
+  border-color: color-mix(in srgb, #FDE68A, #5C3D14 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.border-rose-200) {
+  border-color: color-mix(in srgb, #FECDD3, #5B212C var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.divide-slate-100, .divide-slate-200, .divide-gray-100, .divide-gray-200)> :not([hidden])~ :not([hidden]) {
   border-color: var(--solar-border-soft) !important;
 }
 
-/* Form controls */
+/* Form controls (including disabled fields & native select options) */
 html[data-solar-active="true"] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-  background-color: var(--solar-bg-soft);
+  background-color: var(--solar-bg-soft) !important;
+  color: var(--solar-text-primary) !important;
+  border-color: var(--solar-border) !important;
+}
+
+html[data-solar-active="true"] :where(input:not([type="checkbox"]):not([type="radio"]):disabled, select:disabled, textarea:disabled) {
+  background-color: color-mix(in srgb, #F8FAFC, #0E1729 var(--solar-pct)) !important;
+  color: var(--solar-text-muted) !important;
+  border-color: var(--solar-border-soft) !important;
+}
+
+html[data-solar-active="true"] :where(select option) {
+  background-color: var(--solar-bg-card);
   color: var(--solar-text-primary);
-  border-color: var(--solar-border);
 }
 
 html[data-solar-active="true"] :where(input, textarea)::placeholder {
   color: var(--solar-text-muted);
+}
+
+/* ==========================================================================
+   Circular Fill Theme Transition (View Transitions API + Fallback)
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Pause passive 2.5s solar fade during manual View Transition snapshot */
+html[data-theme-vt="true"],
+html[data-theme-vt="true"] * {
+  transition: none !important;
+}
+
+/* Fast smooth transition fallback when View Transitions API is unavailable */
+html[data-theme-fast="true"] body,
+html[data-theme-fast="true"] :where(div, section, main, aside, header, nav, footer, article, ul, li, table, thead, tbody, tr, td, th, input, select, textarea) {
+  transition-duration: 0.45s !important;
 }

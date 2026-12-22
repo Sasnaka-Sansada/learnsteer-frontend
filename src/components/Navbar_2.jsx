@@ -22,6 +22,7 @@ import { api } from "../services/api";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
 import BrandCard from "./BrandCard";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 import {
   getThemePreference,
   setThemePreference,
@@ -79,6 +80,8 @@ const Navbar_2 = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const [showThemePopover, setShowThemePopover] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [themePref, setThemePref] = useState(() => getThemePreference());
 
   useEffect(() => {
@@ -87,15 +90,22 @@ const Navbar_2 = () => {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, syncTheme);
   }, []);
 
-  const handleSelectTheme = (mode) => {
-    const next = setThemePreference(mode);
+  const handleSelectTheme = (mode, event) => {
+    if (mode === themePref) {
+      setShowThemePopover(false);
+      return;
+    }
+    const next = setThemePreference(mode, event, (resolved) => {
+      setThemePref(resolved);
+      setShowThemePopover(false);
+    });
     setThemePref(next);
     setShowThemePopover(false);
   };
-  const {data,loading,error} = useDashboardData();
-const userDash = data?.data?.user;
-const rank = !loading ? (userDash?.island_rank ?? 12) : 1;
-const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
+  const { data, loading, error } = useDashboardData();
+  const userDash = data?.data?.user;
+  const rank = !loading ? (userDash?.island_rank ?? 12) : 1;
+  const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
 
 
   // Fetch logged in user profile only if not already loaded in Redux store
@@ -132,18 +142,22 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
     };
   }, [isMobileMenuOpen]);
 
-  const handleLogout = async () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      try {
-        await api.logout();
-      } catch (err) {
-        console.warn("Logout error:", err);
-      } finally {
-        localStorage.removeItem("sasnaka_token");
-        localStorage.removeItem("sasnaka_user");
-        setIsMobileMenuOpen(false);
-        navigate("/", { replace: true });
-      }
+  const handleLogout = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await api.logout();
+    } catch (err) {
+      console.warn("Logout error:", err);
+    } finally {
+      setIsLoggingOut(false);
+      setShowLogoutModal(false);
+      setIsMobileMenuOpen(false);
+      navigate("/", { replace: true });
     }
   };
 
@@ -151,7 +165,7 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { name: "Subjects", path: "/subjectlist", icon: BookOpen },
     { name: "Exams", path: "/pastpapers", icon: FileText },
-     { name: "Quiz", path: "/mcq-exam", icon: Sparkles },
+    { name: "Quiz", path: "/mcq-exam", icon: Sparkles },
     // { name: "Quiz", path: "/quiz", icon: Sparkles },
     { name: "Resources", path: "/revision", icon: Layers },
   ];
@@ -184,23 +198,6 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
           <div className="logo flex flex-shrink-0">
             <BrandCard path="/dashboard" />
           </div>
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                className={({ isActive }) =>
-                  `px-3.5 py-1.5 rounded-full text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${
-                    isActive
-                      ? "text-sky-2 font-bold bg-sky-2/10"
-                      : "text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5]"
-                  }`
-                }
-              >
-                {item.name}
-              </NavLink>
-            ))}
-          </nav>
         </div>
 
         {/* Desktop User Section - Only visible on desktop >= 1350px */}
@@ -213,9 +210,13 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
           </Link>
           <Link
             to="/progress"
-            className="flex items-center gap-1.5 bg-[#EEF1F5] text-brand-ink px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#E3E8EF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${themePref === "dark"
+                ? "bg-slate-800 text-slate-100 hover:bg-slate-700"
+                : "bg-[#EEF1F5] text-brand-ink hover:bg-[#E3E8EF]"
+              }`}
           >
-            <FaFire className="w-3.5 h-3.5" /> {streak}-day Streak
+            <FaFire className="w-3.5 h-3.5 text-orange-500" />
+            {streak}-day Streak
           </Link>
           {/* Theme Mode Switcher (Auto Solar / Light / Dark) */}
           <div className="relative">
@@ -227,10 +228,10 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
               }}
               title={
                 themePref === "auto"
-                  ? "Theme: Auto (Sunrise & Sunset)"
+                  ? "Theme: Auto (Device)"
                   : themePref === "dark"
-                  ? "Theme: Dark"
-                  : "Theme: Light"
+                    ? "Theme: Dark"
+                    : "Theme: Light"
               }
               className="p-2 text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 cursor-pointer"
               aria-label="Switch color theme"
@@ -255,7 +256,7 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                     Appearance
                   </p>
                   {[
-                    { id: "auto", label: "Auto (Solar)", sub: "Follows sunrise & sunset", Icon: Sunset },
+                    { id: "auto", label: "Auto (Device)", sub: "Matches your phone or computer", Icon: Sunset },
                     { id: "light", label: "Light", sub: "Always light mode", Icon: Sun },
                     { id: "dark", label: "Dark", sub: "Always night mode", Icon: Moon },
                   ].map(({ id, label, sub, Icon }) => {
@@ -264,12 +265,11 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                       <button
                         key={id}
                         type="button"
-                        onClick={() => handleSelectTheme(id)}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
-                          active
+                        onClick={(e) => handleSelectTheme(id, e)}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${active
                             ? "bg-sky-50 text-sky-2"
                             : "text-brand-ink hover:bg-slate-50"
-                        }`}
+                          }`}
                       >
                         <Icon className={`w-4 h-4 flex-shrink-0 ${active ? "text-sky-2" : "text-brand-slate"}`} />
                         <div className="min-w-0 flex-1">
@@ -375,7 +375,7 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
             {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
-      
+
       </header>
 
       {/* Backdrop Overlay for screens < 1350px */}
@@ -389,9 +389,8 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
 
       {/* Side Drawer Navigation for screens < 1350px */}
       <aside
-        className={`fixed top-0 right-0 bottom-0 w-[290px] sm:w-[320px] bg-white z-50 min-[1350px]:hidden shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${
-          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed top-0 right-0 bottom-0 w-[290px] sm:w-[320px] bg-white z-50 min-[1350px]:hidden shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         {/* Drawer Header */}
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -476,7 +475,7 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-brand-ink">Appearance</span>
               <span className="text-[10px] font-semibold text-brand-slate">
-                {themePref === "auto" ? "Sunrise & Sunset" : themePref === "dark" ? "Dark Mode" : "Light Mode"}
+                {themePref === "auto" ? "Auto (Device)" : themePref === "dark" ? "Dark Mode" : "Light Mode"}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
@@ -490,12 +489,11 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                   <button
                     key={id}
                     type="button"
-                    onClick={() => handleSelectTheme(id)}
-                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                      active
+                    onClick={(e) => handleSelectTheme(id, e)}
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${active
                         ? "bg-sky-2 text-white shadow-xs"
                         : "bg-white text-brand-slate hover:text-brand-ink border border-slate-200"
-                    }`}
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{label}</span>
@@ -519,10 +517,9 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                     to={item.path}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                        isActive
-                          ? "bg-brand-ink text-white shadow-md shadow-blue-500/15"
-                          : "text-slate-700 hover:bg-slate-100 hover:text-brand-ink"
+                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive
+                        ? "bg-brand-ink text-white shadow-md shadow-blue-500/15"
+                        : "text-slate-700 hover:bg-slate-100 hover:text-brand-ink"
                       }`
                     }
                   >
@@ -530,16 +527,14 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                       <>
                         <div className="flex items-center gap-3">
                           <Icon
-                            className={`w-4 h-4 ${
-                              isActive ? "text-white" : "text-slate-500"
-                            }`}
+                            className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-500"
+                              }`}
                           />
                           <span>{item.name}</span>
                         </div>
                         <ChevronRight
-                          className={`w-4 h-4 ${
-                            isActive ? "text-white/70" : "text-slate-400"
-                          }`}
+                          className={`w-4 h-4 ${isActive ? "text-white/70" : "text-slate-400"
+                            }`}
                         />
                       </>
                     )}
@@ -563,10 +558,9 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
                     to={item.path}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                        isActive
-                          ? "bg-slate-100 text-brand-ink font-bold"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-brand-ink"
+                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive
+                        ? "bg-slate-100 text-brand-ink font-bold"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-brand-ink"
                       }`
                     }
                   >
@@ -594,6 +588,13 @@ const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
           </button>
         </div>
       </aside>
+
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        isLoggingOut={isLoggingOut}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </>
   );
 };

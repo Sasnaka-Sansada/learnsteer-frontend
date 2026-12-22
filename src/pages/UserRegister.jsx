@@ -10,9 +10,9 @@ import {
   BarChart3,
   AlertCircle,
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
+import SiteHeader from '../components/layout/SiteHeader';
 import studentsImg from '../assets/images/students-register.webp';
-import Footer_2 from '../components/Footer_2';
+import SiteFooter from '../components/layout/SiteFooter';
 import { api } from '../services/api';
 
 const UserRegister = () => {
@@ -128,8 +128,8 @@ const UserRegister = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
-      <Navbar sticky={false} />
+    <div className="ls-public min-h-screen bg-page flex flex-col justify-between font-sans selection:bg-sky-1/20 selection:text-brand-ink">
+      <SiteHeader sticky={false} />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12 w-full">
         <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-14 items-start">
@@ -509,7 +509,7 @@ const UserRegister = () => {
         </div>
       </main>
 
-      <Footer_2 />
+      <SiteFooter />
     </div>
   );
 };

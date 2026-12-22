@@ -371,9 +371,20 @@ const ResourceItem = ({ resource }) => (
 
 const FormatMarkdown = ({ text }) => {
   return (
-    <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-      {text}
-    </ReactMarkdown>
+     <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[
+          [
+            rehypeKatex,
+            {
+              strict: "ignore",
+              throwOnError: false,
+            },
+          ],
+        ]}
+      >
+        {text}
+      </ReactMarkdown>
   );
 };
 
@@ -612,7 +623,6 @@ export default function LessonView() {
   //   );
   // }
   return (
-    <SideBarLayout>
       <div className="min-h-screen font-sans">
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-[13px] text-brand-slate font-semibold mb-5 flex-wrap">
@@ -690,6 +700,5 @@ export default function LessonView() {
           </div>
         )}
       </div>
-    </SideBarLayout>
   );
 }

@@ -5,6 +5,7 @@ import TeamSection from './TeamSection';
 import yasiruPhoto from '../../assets/images/mentors/yasiru-bandara.jpg';
 import veroshaPhoto from '../../assets/images/mentors/verosha-gaganathara.jpg';
 import melaniPhoto from '../../assets/images/mentors/melani-wijesinghe.jpg';
+import AL2026Achievements from '../achievements/AL2026Achievements';
 
 /* =========================================================================
    MODERN BESPOKE VECTOR SVG ICONS (NO RAW EMOJIS)
@@ -183,17 +184,21 @@ export default function LandingContent() {
       const target = e.target.closest('a[href^="#"]');
       if (!target) return;
       const href = target.getAttribute('href');
-      if (!href) return;
+      // The skip link focuses its own target (LandingPage); leave it alone.
+      if (!href || href === '#hero-content') return;
+      const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth';
       if (href === '#' || href === '#top') {
         e.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior });
         return;
       }
       try {
         const el = document.querySelector(href);
         if (el) {
           e.preventDefault();
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.scrollIntoView({ behavior, block: 'start' });
           window.history.pushState(null, '', href);
         }
       } catch {
@@ -307,7 +312,7 @@ export default function LandingContent() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink truncate">
+                      <h4 className="font-heading font-bold text-sm sm:text-base sm:max-lg:text-sm text-brand-ink line-clamp-2 break-words">
                         Yasiru Bandara
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-sky-2 truncate">
@@ -336,7 +341,7 @@ export default function LandingContent() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink truncate">
+                      <h4 className="font-heading font-bold text-sm sm:text-base sm:max-lg:text-sm text-brand-ink line-clamp-2 break-words">
                         Verosha Gaganathara
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 truncate">
@@ -365,7 +370,7 @@ export default function LandingContent() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-heading font-bold text-sm sm:text-base text-brand-ink truncate">
+                      <h4 className="font-heading font-bold text-sm sm:text-base sm:max-lg:text-sm text-brand-ink line-clamp-2 break-words">
                         Melani Wijesinghe
                       </h4>
                       <p className="text-[11px] sm:text-xs font-semibold text-[#B05E12] truncate">
@@ -385,6 +390,9 @@ export default function LandingContent() {
           </div>
         </div>
       </section>
+
+      {/* 2026 A/L STUDENT ACHIEVEMENTS */}
+      <AL2026Achievements />
 
       {/* 4. LEARN-STEER TEAM SECTION */}
       <TeamSection />
@@ -546,6 +554,16 @@ export default function LandingContent() {
                   </a>
                 </li>
                 <li>
+                  <a
+                    href="https://sasnaka.org/About-Us"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-sky-deep hover:underline transition-colors duration-200"
+                  >
+                    About Us
+                  </a>
+                </li>
+                <li>
                   <a href="#streams" className="hover:text-sky-deep hover:underline transition-colors duration-200">
                     Streams
                   </a>
@@ -566,12 +584,9 @@ export default function LandingContent() {
                   </a>
                 </li>
                 <li>
-                  <a
-                    href="mailto:info@sasnaka.org"
-                    className="hover:text-sky-deep hover:underline transition-colors duration-200"
-                  >
+                  <Link to="/contact" className="hover:text-sky-deep hover:underline transition-colors duration-200">
                     Contact Us
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
@@ -602,11 +617,11 @@ export default function LandingContent() {
               </h4>
               <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed">
                 <div>
-                  <a
+                 <a
                     href="tel:+94112882015"
-                    className="hover:text-sky-deep transition-colors duration-200 font-medium text-brand-navy"
+                    className="hover:text-sky-deep transition-colors duration-200 font-medium text-sky-2 hover:underline"
                   >
-                    +94 112 882 015
+                    +94 706 233 104
                   </a>
                 </div>
                 <div>
