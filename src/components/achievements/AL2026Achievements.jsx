@@ -199,7 +199,7 @@ export default function AL2026Achievements() {
     <div className="w-full">
       {/* 3D carousel */}
       <div
-        className="al-stage grid overflow-hidden py-6"
+        className="al-stage grid overflow-hidden py-8"
         role="region"
         aria-roledescription="carousel"
         aria-label="2026 A/L achievers"
@@ -223,11 +223,12 @@ export default function AL2026Achievements() {
           return (
             <div
               key={student.id}
-              className={`al-slide w-[88%] justify-self-center md:w-[76%] ${isActive ? "al-active" : "cursor-pointer"
-                }`}
+              className={`al-slide w-[86%] max-w-[340px] justify-self-center ${
+                isActive ? "al-active" : "cursor-pointer"
+              }`}
               style={{
-                transform: `translateX(${offset * 86}%) scale(${isActive ? 1 : 0.8}) rotateY(${offset * -18}deg)`,
-                opacity: isActive ? 1 : isSide ? 0.4 : 0,
+                transform: `translateX(${offset * 102}%) scale(${isActive ? 1 : 0.84}) rotateY(${offset * -20}deg)`,
+                opacity: isActive ? 1 : isSide ? 0.52 : 0,
                 zIndex: isActive ? 3 : isSide ? 2 : 1,
                 visibility: isActive || isSide ? "visible" : "hidden",
               }}
@@ -243,10 +244,10 @@ export default function AL2026Achievements() {
       {total > 1 && (
         <>
           {/* Progress bar: the next slide starts when it is full */}
-          <div className="mx-auto mt-2 h-1.5 w-56 overflow-hidden rounded-full bg-slate-300/50">
+          <div className="mx-auto mt-2 h-1.5 w-56 overflow-hidden rounded-full bg-slate-200/80">
             <div
               key={current}
-              className="al-progress h-full bg-gradient-to-r from-amber-400 to-yellow-600"
+              className="al-progress h-full bg-gradient-to-r from-sky-1 to-sky-2"
               style={{
                 animationDuration: `${SLIDE_SECONDS}s`,
                 animationPlayState: hovered ? "paused" : "running",
@@ -265,8 +266,11 @@ export default function AL2026Achievements() {
                   onClick={() => setActiveIndex(index)}
                   aria-label={`Show student ${index + 1}`}
                   aria-current={current === index ? "true" : undefined}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${current === index ? "w-10 bg-amber-500" : "w-2.5 bg-slate-300 hover:bg-amber-300"
-                    }`}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    current === index
+                      ? "w-10 bg-sky-2"
+                      : "w-2.5 bg-slate-300 hover:bg-sky-1/60"
+                  }`}
                 />
               ))}
             </div>
@@ -274,7 +278,7 @@ export default function AL2026Achievements() {
         </>
       )}
 
-      <p className="mt-4 text-center text-xs font-semibold tracking-widest text-slate-400">
+      <p className="mt-4 text-center text-xs font-semibold tracking-widest text-brand-slate">
         STUDENT {current + 1} OF {total}
       </p>
     </div>
@@ -293,19 +297,19 @@ export default function AL2026Achievements() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <div className="al-fade-up mx-auto mb-14 max-w-3xl text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-5 py-2 text-xs font-extrabold tracking-widest text-amber-700">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-sky-2/25 bg-[#E0F5FF] px-5 py-2 text-xs font-extrabold tracking-widest text-sky-deep">
             <Sparkles size={16} />
             G.C.E. ADVANCED LEVEL EXAMINATION 2026
           </div>
 
-          <h2 className="text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+          <h2 className="font-heading text-4xl font-black leading-tight tracking-tight text-brand-ink sm:text-5xl lg:text-6xl">
             Celebrating{" "}
             <span className="al-shimmer bg-clip-text text-transparent">
               Excellence
             </span>
           </h2>
 
-          <h3 className="mt-4 text-xl font-bold text-blue-950 sm:text-2xl">
+          <h3 className="mt-4 text-xl font-bold text-brand-navy sm:text-2xl">
             Congratulations to Our Brilliant Sasnaka Sansada Members!
           </h3>
 
@@ -371,20 +375,20 @@ export default function AL2026Achievements() {
         )}
 
         {/* Congratulations message */}
-        <div className="mx-auto mt-10 max-w-4xl rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-8 text-center shadow-2xl md:p-12">
+        <div className="mx-auto mt-10 max-w-4xl rounded-[26px] bg-gradient-to-br from-[#13243A] via-[#0F2A44] to-[#0F5FA8] p-8 text-center shadow-2xl md:p-12">
 
-          <h3 className="text-2xl font-black text-white md:text-3xl">
+          <h3 className="font-heading text-2xl font-black text-white md:text-3xl">
             Your Success Inspires Us All!
           </h3>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-blue-100 md:text-base">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-slate-200 md:text-base">
             Congratulations to all our Sasnaka Sansada 2026 A/L achievers!
             Your hard work and dedication inspire us all. We are incredibly
             proud of you. Wishing you a bright and successful future!
           </p>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-6 py-3 text-sm font-bold text-amber-200">
-            <Sparkles size={17} />
+          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#3BA9E0]/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm">
+            <Sparkles size={17} className="text-[#3BA9E0]" />
             With Love, The LearnSteer Family
           </div>
         </div>
