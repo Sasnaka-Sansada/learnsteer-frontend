@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { GraduationCap, ChevronDown, AlertCircle, LogOut, ArrowRight } from 'lucide-react';
 import { api } from '../services/api';
 import { selectCurrentUser, setUser } from '../store/authSlice';
+import useDialogFocus from '../hooks/useDialogFocus';
 import {
   STREAM_OPTIONS,
   MEDIUM_OPTIONS,
@@ -24,6 +25,9 @@ export default function StreamOnboardingGate() {
   const [selectedMedium, setSelectedMedium] = useState('Sinhala');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const dialogRef = useRef(null);
+  const streamSelectRef = useRef(null);
+  useDialogFocus(isOpen, dialogRef, streamSelectRef);
 
   useEffect(() => {
     const syncState = () => {
@@ -95,14 +99,6 @@ export default function StreamOnboardingGate() {
 
     try {
       const payload = {
-        ...(cachedUser?.first_name ? { first_name: cachedUser.first_name } : {}),
-        ...(cachedUser?.last_name ? { last_name: cachedUser.last_name } : {}),
-        ...(cachedUser?.phone || cachedUser?.whatsapp_number
-          ? {
-              phone: cachedUser.phone || cachedUser.whatsapp_number,
-              whatsapp_number: cachedUser.whatsapp_number || cachedUser.phone,
-            }
-          : {}),
         stream: selectedStream,
         medium: selectedMedium,
       };
@@ -156,6 +152,7 @@ export default function StreamOnboardingGate() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="stream-onboarding-title"
+      ref={dialogRef}
     >
       <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-[26px] border border-[#C3C6D7] shadow-modal p-5 sm:p-7 text-left animate-modal-in my-auto">
         {/* Header */}
@@ -197,6 +194,7 @@ export default function StreamOnboardingGate() {
             </label>
             <div className="relative">
               <select
+                ref={streamSelectRef}
                 id="onboarding-stream"
                 name="stream"
                 value={selectedStream}

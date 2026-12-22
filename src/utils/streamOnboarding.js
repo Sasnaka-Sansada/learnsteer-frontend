@@ -37,7 +37,6 @@ export const MEDIUM_OPTIONS = [
 ];
 
 const PLACEHOLDER_STREAM_RE = /^(?:n\/a|na|none|null|undefined|unset|not\s*set|pending|-)$/i;
-const NEW_ACCOUNT_WINDOW_MS = 2 * 60 * 1000;
 
 function decodeJwtPayload(token) {
   if (!token || typeof token !== 'string') return null;
@@ -117,53 +116,17 @@ export function isStreamMissing(streamValue) {
 }
 
 /**
- * Determines whether a Google login response belongs to a brand-new student
- * who still needs to select their A/L Subject Stream.
+ * Determines whether a Google login response belongs to a student who still
+ * needs to select their A/L Subject Stream. The backend creates new Google
+ * students with stream "N/A" (user.stream in the login response, and the
+ * stream claim in the token); it sends no "new user" flag.
  */
 export function shouldPromptStreamSelection(authResponse, user, token) {
   if (isStreamConfirmedForUser(user, token)) {
     return false;
   }
 
-  const dataNode = authResponse?.data || {};
-  const explicitNew = Boolean(
-    authResponse?.is_new_user ??
-      authResponse?.isNewUser ??
-      authResponse?.new_user ??
-      authResponse?.is_new ??
-      authResponse?.created ??
-      authResponse?.requires_stream ??
-      authResponse?.needs_stream ??
-      authResponse?.needs_onboarding ??
-      dataNode?.is_new_user ??
-      dataNode?.isNewUser ??
-      dataNode?.new_user ??
-      dataNode?.is_new ??
-      dataNode?.created ??
-      dataNode?.requires_stream ??
-      user?.is_new_user ??
-      user?.isNewUser ??
-      user?.new_user ??
-      user?.is_new
-  );
-
-  if (explicitNew) return true;
-
   const jwt = decodeJwtPayload(token);
-  const resolvedStream = user?.stream ?? dataNode?.stream ?? jwt?.stream;
-  if (isStreamMissing(resolvedStream)) {
-    return true;
-  }
-
-  // Fallback for backends that assign a default stream on first Google sign-up
-  // without sending an explicit is_new_user flag: check recent created_at timestamp.
-  const createdAt = user?.created_at || dataNode?.created_at;
-  if (createdAt) {
-    const createdMs = Date.parse(createdAt);
-    if (Number.isFinite(createdMs) && Date.now() - createdMs <= NEW_ACCOUNT_WINDOW_MS) {
-      return true;
-    }
-  }
-
-  return false;
+  const resolvedStream = user?.stream ?? jwt?.stream;
+  return isStreamMissing(resolvedStream);
 }
