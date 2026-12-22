@@ -1,7 +1,6 @@
 
 import Papa from "papaparse";
-
-const SHEET_URL = import.meta.env.VITE_ACHIEVEMENTS_CSV_URL;
+import { getEnv } from "../config/env";
 
 /**
  * Safely read a CSV value.
@@ -76,9 +75,13 @@ function normalizeStudent(row, index) {
  * Fetch and parse Google Sheets CSV data.
  */
 export async function getAchievements() {
+  // Read at call time so the value set on the running container
+  // (/env-config.js) is used, not only the value baked in at build time.
+  const SHEET_URL = getEnv("VITE_ACHIEVEMENTS_CSV_URL");
+
   if (!SHEET_URL) {
     throw new Error(
-      "Google Sheets CSV URL is missing. Add VITE_ACHIEVEMENTS_CSV_URL to your .env file."
+      "Google Sheets CSV URL is missing. Set VITE_ACHIEVEMENTS_CSV_URL in the app settings (or in your .env file for local development)."
     );
   }
 
