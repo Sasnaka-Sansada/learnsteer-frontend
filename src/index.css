@@ -101,8 +101,12 @@ html[data-solar-active="true"] :where(.bg-slate-100, .bg-gray-100, .bg-\[\#F1F5F
   background-color: var(--solar-bg-elevated) !important;
 }
 
-html[data-solar-active="true"] :where(.bg-sky-50, .bg-blue-50, .bg-sasnaka-light) {
+html[data-solar-active="true"] :where(.bg-sky-50, .bg-blue-50, .bg-sasnaka-light, .bg-\[\#EBF5FF\]) {
   background-color: color-mix(in srgb, #F0F9FF, #132944 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] .bg-\[\#EBF5FF\]\/40 {
+  background-color: color-mix(in srgb, rgba(235, 245, 255, 0.4), rgba(19, 41, 68, 0.72) var(--solar-pct)) !important;
 }
 
 html[data-solar-active="true"] :where(.bg-emerald-50, .bg-green-50) {
@@ -111,6 +115,22 @@ html[data-solar-active="true"] :where(.bg-emerald-50, .bg-green-50) {
 
 html[data-solar-active="true"] :where(.bg-amber-50, .bg-orange-50) {
   background-color: color-mix(in srgb, #FFFBEB, #2B2111 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] .bg-amber-50\/70 {
+  background-color: color-mix(in srgb, rgba(255, 251, 235, 0.7), rgba(43, 33, 17, 0.85) var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] :where(.bg-amber-100, .bg-orange-100) {
+  background-color: color-mix(in srgb, #FEF3C7, #332510 var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] .from-amber-50\/70.to-white {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, rgba(255, 251, 235, 0.7), #2B2111 var(--solar-pct)),
+    var(--solar-bg-card)
+  ) !important;
 }
 
 html[data-solar-active="true"] :where(.bg-rose-50, .bg-red-50) {
@@ -142,8 +162,12 @@ html[data-solar-active="true"] :where(.text-emerald-800, .text-emerald-600) {
   color: color-mix(in srgb, #065F46, #6EE7B7 var(--solar-pct)) !important;
 }
 
-html[data-solar-active="true"] :where(.text-amber-700) {
+html[data-solar-active="true"] :where(.text-amber-700, .text-amber-600) {
   color: color-mix(in srgb, #B45309, #FCD34D var(--solar-pct)) !important;
+}
+
+html[data-solar-active="true"] .text-orange-700 {
+  color: color-mix(in srgb, #C2410C, #FDBA74 var(--solar-pct)) !important;
 }
 
 html[data-solar-active="true"] :where(.text-rose-800, .text-rose-600) {
@@ -167,7 +191,7 @@ html[data-solar-active="true"] :where(.border-emerald-200) {
   border-color: color-mix(in srgb, #A7F3D0, #164E3E var(--solar-pct)) !important;
 }
 
-html[data-solar-active="true"] :where(.border-amber-200) {
+html[data-solar-active="true"] :where(.border-amber-200, .border-amber-200\/80, .border-amber-300\/80, .border-orange-200) {
   border-color: color-mix(in srgb, #FDE68A, #5C3D14 var(--solar-pct)) !important;
 }
 
