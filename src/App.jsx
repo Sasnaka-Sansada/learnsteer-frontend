@@ -88,8 +88,8 @@ function App() {
                     {/* Exams & Quizzes */}
                     <Route path="/mcq-exam" element={<MCQExamRoom />} />
                     <Route path="/mcq-exam/:quizId" element={<MCQExamRoom />} />
-                    <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} />
-                    <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} />
+                    {/* <Route path="/exam-results" element={<SideBarLayout><ExamResultsAndReview /></SideBarLayout>} /> */}
+                    {/* <Route path="/mock-exams" element={<SideBarLayout><MockExamSchedullingPage /></SideBarLayout>} /> */}
 
                     {/* Progress & Rankings */}
                     <Route path="/progress" element={<SideBarLayout><ProgressAchievementsDashboard /></SideBarLayout>} />
