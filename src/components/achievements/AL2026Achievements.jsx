@@ -310,7 +310,7 @@ export default function AL2026Achievements() {
           </h2>
 
           <h3 className="mt-4 text-xl font-bold text-brand-navy sm:text-2xl">
-            Congratulations to Our Brilliant Sasnaka Sansada Members!
+            Congratulations to Our Brilliant Achievers
           </h3>
 
         </div>
@@ -328,7 +328,7 @@ export default function AL2026Achievements() {
             </p>
 
             <p className="mt-1 text-xs font-semibold text-slate-500">
-              Verified Achievers
+              Top Ranks
             </p>
           </div>
 
@@ -339,11 +339,11 @@ export default function AL2026Achievements() {
             />
 
             <p className="text-3xl font-black text-slate-900">
-              2026
+              Six
             </p>
 
             <p className="mt-1 text-xs font-semibold text-slate-500">
-              A/L Examination
+              Subject Streams
             </p>
           </div>
 
@@ -358,7 +358,7 @@ export default function AL2026Achievements() {
             </p>
 
             <p className="mt-1 text-xs font-semibold text-slate-500">
-              LearnSteer Family
+             Our Networth 
             </p>
           </div>
         </div>
@@ -389,7 +389,7 @@ export default function AL2026Achievements() {
 
           <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#3BA9E0]/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm">
             <Sparkles size={17} className="text-[#3BA9E0]" />
-            With Love, The LearnSteer Family
+            With Love, The Sasnaka Family
           </div>
         </div>
 

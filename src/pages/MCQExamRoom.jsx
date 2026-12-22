@@ -602,17 +602,18 @@ export default function MCQExamRoom() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {paginatedQuizzes.map((q) => {
+            {paginatedQuizzes.map((q, idx) => {
               const qId = q.id ?? q.quiz_id;
               return (
                 <div
                   key={qId}
-                  className="bg-white border border-[#E2E8F0] hover:border-sky-2/50 rounded-2xl p-5 shadow-pill-sm flex flex-col justify-between gap-4 transition-colors"
+                  style={{ animationDelay: `${Math.min(idx * 55, 330)}ms` }}
+                  className="group animate-modal-in bg-white border border-[#E2E8F0] hover:border-sky-2/60 rounded-2xl p-5 shadow-pill-sm hover:shadow-md hover:-translate-y-1 flex flex-col justify-between gap-4 transition-all duration-300 ease-out"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-2.5">
                       {q.medium && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-sky-1/15 text-sky-deep text-[11px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-sky-1/15 text-sky-deep text-[11px] font-bold transition-colors duration-200 group-hover:bg-sky-1/25">
                           {q.medium}
                         </span>
                       )}
@@ -623,7 +624,7 @@ export default function MCQExamRoom() {
                         </span>
                       )}
                     </div>
-                    <h2 className="font-heading text-base sm:text-lg font-extrabold text-brand-ink leading-snug">
+                    <h2 className="font-heading text-base sm:text-lg font-extrabold text-brand-ink group-hover:text-sky-deep leading-snug transition-colors duration-200">
                       {q.title || `Quiz #${qId}`}
                     </h2>
                     {q.description && (
@@ -635,17 +636,35 @@ export default function MCQExamRoom() {
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-slate">
-                      <BookOpen size={13} className="text-sky-2" />
+                      <BookOpen size={13} className="text-sky-2 transition-transform duration-300 group-hover:scale-110" />
                       MCQ Practice
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/mcq-exam/${qId}`)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-ink hover:bg-sky-deep text-white text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <span>Start Exam</span>
-                      <ArrowRight size={13} />
-                    </button>
+                    <div className="relative group/btn inline-block">
+                      <div
+                        role="tooltip"
+                        className="pointer-events-none opacity-0 translate-y-1 group-hover/btn:opacity-100 group-hover/btn:translate-y-0 transition-all duration-200 absolute bottom-full right-0 mb-2 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-brand-ink text-white text-[11px] font-semibold shadow-lg flex items-center gap-1.5 z-20"
+                      >
+                        <span className="relative flex h-2 w-2 flex-shrink-0">
+                          <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${Number(q.active_students ?? q.live_count ?? 0) > 0 ? 'animate-ping bg-emerald-400' : 'bg-slate-400'}`} />
+                          <span className={`relative inline-flex rounded-full h-2 w-2 ${Number(q.active_students ?? q.live_count ?? 0) > 0 ? 'bg-emerald-400' : 'bg-slate-400'}`} />
+                        </span>
+                        <span>
+                          {(() => {
+                            const activeCount = Number(q.active_students ?? q.live_count ?? 0);
+                            if (activeCount <= 0) return 'No students in exam room right now';
+                            return `${activeCount} ${activeCount === 1 ? 'student' : 'students'} currently trying`;
+                          })()}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/mcq-exam/${qId}`)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-ink hover:bg-sky-deep text-white text-xs font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer"
+                      >
+                        <span>Start Exam</span>
+                        <ArrowRight size={13} className="transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
