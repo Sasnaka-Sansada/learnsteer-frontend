@@ -12,6 +12,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleReady, setGoogleReady] = useState(false);
   const navigate = useNavigate();
 
   // Route Guard: bounce to dashboard if token exists
@@ -51,7 +52,7 @@ const Login = () => {
     }
   }, [navigate]);
 
-  // Google GIS initialization (waits reliably for async GIS script load)
+  // Google GIS initialization with same-page FedCM account chooser & One Tap
   useEffect(() => {
     let attempts = 0;
     const maxAttempts = 20;
@@ -63,19 +64,29 @@ const Login = () => {
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleResponse,
         auto_select: false,
+        ux_mode: 'popup',
+        use_fedcm_for_button: true,
+        use_fedcm_for_prompt: true,
+        itp_support: true,
       });
 
       const container = document.getElementById('googleIframeContainer');
       if (container) {
         container.innerHTML = '';
+        const btnWidth = Math.max(240, Math.min(container.offsetWidth || 380, 400));
         window.google.accounts.id.renderButton(container, {
           theme: 'outline',
           size: 'large',
-          width: Math.min(container.offsetWidth || 380, 400),
+          width: btnWidth,
           text: 'continue_with',
           shape: 'pill',
+          logo_alignment: 'left',
         });
       }
+
+      // Show Google One Tap on the same page for signed-in Google users
+      window.google.accounts.id.prompt();
+      setGoogleReady(true);
       return true;
     };
 
@@ -83,12 +94,17 @@ const Login = () => {
 
     const intervalId = setInterval(() => {
       attempts += 1;
-      if (renderGoogleBtn() || attempts >= maxAttempts) {
+      if (renderGoogleBtn()) {
+        clearInterval(intervalId);
+      } else if (attempts >= maxAttempts) {
         clearInterval(intervalId);
       }
     }, 300);
 
-    return () => clearInterval(intervalId);
+    return () => {
+      clearInterval(intervalId);
+      window.google?.accounts?.id?.cancel?.();
+    };
   }, [handleGoogleResponse]);
 
   const handleLogin = async (e) => {
@@ -125,14 +141,9 @@ const Login = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
+  const handleGoogleLogin = () => {
     setError('');
     if (window.google?.accounts?.id) {
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-      });
-
       window.google.accounts.id.prompt();
     } else {
       setError('Google Sign-In SDK is loading. Please refresh or try again in a moment.');
@@ -165,44 +176,24 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Modern Google Login Button */}
-          <div className="relative mb-5 sm:mb-6">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              className="relative w-full flex items-center justify-center gap-3 min-h-[48px] py-3 px-5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50/80 hover:border-slate-300 active:bg-slate-100 font-bold text-brand-ink text-sm transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer group"
-            >
-              <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
-                </svg>
-              </div>
-              <span className="font-bold text-brand-ink tracking-tight text-[14.5px]">
-                Continue with Google
-              </span>
-            </button>
-
-            {/* Invisible Google GIS Overlay: forwards native click safely to GIS */}
+          {/* Same-page Google Sign-In (FedCM button + One Tap) */}
+          <div className="relative mb-5 sm:mb-6 min-h-[44px]">
             <div
               id="googleIframeContainer"
-              className="absolute inset-0 w-full h-full opacity-0 overflow-hidden cursor-pointer z-10 pointer-events-auto flex items-center justify-center [&>div]:!w-full [&>div]:!h-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-125"
-              aria-hidden="true"
+              className="w-full min-h-[44px] flex items-center justify-center"
             />
+            {!googleReady && (
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                className="absolute inset-0 w-full flex items-center justify-center gap-3 min-h-[44px] py-2.5 px-5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50/80 font-bold text-brand-ink text-sm transition-all duration-200 shadow-xs cursor-pointer"
+              >
+                <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-slate-300 border-t-sky-2" />
+                <span className="font-bold text-brand-ink tracking-tight text-[14px]">
+                  Loading Google Sign-In...
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Divider */}
