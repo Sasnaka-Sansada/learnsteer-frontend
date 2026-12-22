@@ -1,9 +1,10 @@
-import React from 'react'
+import React from 'react';
 
-function StatSkeleton() {
+export default function StatSkeleton({ className = 'h-3.5 w-6' }) {
   return (
-    <span className="inline-block h-3.5 w-6 align-middle animate-pulse rounded-md bg-slate-400/40 dark:bg-slate-500/40" />
-  )
+    <span
+      aria-hidden="true"
+      className={`inline-block animate-pulse rounded-md bg-current opacity-20 align-middle ${className}`}
+    />
+  );
 }
-
-export default StatSkeleton
