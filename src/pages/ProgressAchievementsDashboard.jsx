@@ -15,6 +15,7 @@ import { api } from '../services/api';
 import useDashboardData from '../hooks/useDashboardData';
 import { selectCurrentUser } from '../store/authSlice';
 import RankCard from '../components/RankCard';
+import { safeImageUrl } from '../utils/safeImageUrl';
 
 const LeaderboardAvatar = ({ name = 'Student', picture, size = 'w-10 h-10', textSize = 'text-xs', bg = 'bg-[#EEF2F6] text-brand-slate' }) => {
   const [imgError, setImgError] = useState(false);
@@ -33,10 +34,13 @@ const LeaderboardAvatar = ({ name = 'Student', picture, size = 'w-10 h-10', text
       .join('')
       .toUpperCase() || 'ST';
 
-  if (picture && !imgError) {
+  // Only http(s) or a base64 image data URL reaches <img src>.
+  const safePicture = safeImageUrl(picture);
+
+  if (safePicture && !imgError) {
     return (
       <img
-        src={picture}
+        src={safePicture}
         alt={name}
         onError={() => setImgError(true)}
         className={`${size} rounded-full object-cover flex-shrink-0 border-2 border-white shadow-sm`}

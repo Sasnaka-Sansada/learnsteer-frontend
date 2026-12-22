@@ -23,6 +23,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
 import BrandCard from "./BrandCard";
 import LogoutConfirmModal from "./LogoutConfirmModal";
+import { hasSavedExamProgress } from "../utils/examProgressStorage";
 import {
   getThemePreference,
   setThemePreference,
@@ -82,6 +83,7 @@ const Navbar_2 = () => {
   const [showThemePopover, setShowThemePopover] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutExamInProgress, setLogoutExamInProgress] = useState(false);
   const [themePref, setThemePref] = useState(() => getThemePreference());
 
   useEffect(() => {
@@ -143,6 +145,7 @@ const Navbar_2 = () => {
   }, [isMobileMenuOpen]);
 
   const handleLogout = () => {
+    setLogoutExamInProgress(hasSavedExamProgress());
     setShowLogoutModal(true);
   };
 
@@ -592,6 +595,7 @@ const Navbar_2 = () => {
       <LogoutConfirmModal
         isOpen={showLogoutModal}
         isLoggingOut={isLoggingOut}
+        examInProgress={logoutExamInProgress}
         onCancel={() => setShowLogoutModal(false)}
         onConfirm={handleConfirmLogout}
       />

@@ -100,3 +100,22 @@ export const clearAllExamProgress = () => {
     console.warn("Unable to clear all exam progress:", error);
   }
 };
+
+export const hasSavedExamProgress = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (!key || !key.startsWith(PROGRESS_PREFIX)) continue;
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw && !isProgressExpired(JSON.parse(raw))) return true;
+      } catch {
+        // unreadable entry: ignore
+      }
+    }
+  } catch {
+    // storage not available
+  }
+  return false;
+};

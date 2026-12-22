@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import './RankCard.css';
+import { safeImageUrl } from '../utils/safeImageUrl';
 
 const formatRank = (value) => {
   if (value === null || value === undefined || value === '' || value === '—') {
@@ -40,7 +41,7 @@ const RankCard = ({
   islandRank,
   districtRank,
   zScore,
-  photo = '',
+  photo: rawPhoto = '',
   subtitle = 'Learn-Steer · Student Rank',
   referrerPolicy,
   loading = 'lazy',
@@ -53,6 +54,9 @@ const RankCard = ({
   const tiltRef = useRef(null);
   const flipRef = useRef(null);
 
+  // Only http(s) or a base64 image data URL reaches <img src>; anything else
+  // falls back to the initials.
+  const photo = safeImageUrl(rawPhoto);
   const showPhoto = Boolean(photo) && failedPhoto !== photo;
 
   const safeName = String(name || 'Student').trim() || 'Student';

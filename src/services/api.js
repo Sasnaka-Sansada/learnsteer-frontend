@@ -40,6 +40,25 @@ const trackedFetch = async (url, options = {}) => {
     }
 };
 
+// The only sessionStorage keys the app writes: "viewed" flags from ComingSoon.jsx.
+// The app writes nothing to CacheStorage (no service worker), so logout leaves it alone.
+const OWN_SESSION_KEY_PREFIXES = ['ls_cs_viewed_'];
+
+const clearOwnSessionStorage = () => {
+    try {
+        const keys = [];
+        for (let i = 0; i < sessionStorage.length; i += 1) {
+            const key = sessionStorage.key(i);
+            if (key && OWN_SESSION_KEY_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+                keys.push(key);
+            }
+        }
+        keys.forEach((key) => sessionStorage.removeItem(key));
+    } catch {
+        // ignore sessionStorage errors
+    }
+};
+
 const clearClientSessionCaches = () => {
     if (typeof window === 'undefined') return;
 
@@ -54,22 +73,7 @@ const clearClientSessionCaches = () => {
 
     clearAllExamProgress();
 
-    try {
-        sessionStorage.clear();
-    } catch {
-        // ignore sessionStorage errors
-    }
-
-    try {
-        if ('caches' in window && window.caches?.keys) {
-            window.caches
-                .keys()
-                .then((names) => Promise.all(names.map((name) => window.caches.delete(name))))
-                .catch(() => {});
-        }
-    } catch {
-        // ignore CacheStorage errors
-    }
+    clearOwnSessionStorage();
 
     try {
         window.google?.accounts?.id?.cancel?.();
@@ -316,7 +320,7 @@ export const api = {
         });
     },
 
-    // 1d. LOGOUT — revoke backend token, abort active requests, and wipe all client caches
+    // 1d. LOGOUT — revoke backend token, abort active requests, and clear the app's own client data
     logout: async () => {
         const token = localStorage.getItem('sasnaka_token');
         abortAllRequests();
@@ -364,6 +368,29 @@ export const api = {
         }
 
         const res = await handleResponse(response);
+        // A stream/medium change returns a fresh token (the old one still has the
+        // old stream/medium). Store it and the user exactly where login does, and
+        // drop responses cached with the old token.
+        if (res?.token) {
+            sessionEpoch += 1;
+            inFlightRequests.clear();
+            memCache.clear();
+            localStorage.setItem('sasnaka_token', res.token);
+            if (res.user && typeof res.user === 'object') {
+                const resolvedPicture =
+                    res.user.picture ||
+                    res.user.profile_picture ||
+                    res.user.avatar ||
+                    res.user.avatar_url ||
+                    res.user.profile_image ||
+                    res.user.photo_url ||
+                    '';
+                localStorage.setItem('sasnaka_user', JSON.stringify({ ...res.user, picture: resolvedPicture }));
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('sasnaka_user_updated'));
+                }
+            }
+        }
         const updatedFromRes = res?.user || res?.data || res;
         if (updatedFromRes && typeof updatedFromRes === 'object' && (updatedFromRes.email || updatedFromRes.student_id || updatedFromRes.first_name)) {
             return updatedFromRes;
@@ -444,7 +471,7 @@ export const api = {
             memCache.delete('quizzes');
         }
         return cachedFetch('quizzes', 60 * 1000, async () => {
-            const response = await fetch(`${BASE_URL}/quizzes?limit=100`, {
+            const response = await trackedFetch(`${BASE_URL}/quizzes?limit=100`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -584,11 +611,7 @@ export const api = {
         abortAllRequests();
         localStorage.removeItem('sasnaka_admin_token');
         localStorage.removeItem('sasnaka_admin_user');
-        try {
-            sessionStorage.clear();
-        } catch {
-            // ignore
-        }
+        clearOwnSessionStorage();
     },
 
     getAdminMetrics: async () => {

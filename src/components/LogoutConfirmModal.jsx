@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { LogOut } from "lucide-react";
+import useDialogFocus from "../hooks/useDialogFocus";
 
 export default function LogoutConfirmModal({
   isOpen,
@@ -7,18 +8,32 @@ export default function LogoutConfirmModal({
   onCancel,
   onConfirm,
   title = "Log out of Learn-Steer?",
-  message = "Are you sure you want to log out? You will need to sign in again to access your exams, quizzes, and saved progress.",
+  message = "You will need to sign in again. Exam answers saved on this device will be cleared.",
+  examInProgress = false,
 }) {
+  const dialogRef = useRef(null);
+  const cancelRef = useRef(null);
+  useDialogFocus(isOpen, dialogRef, cancelRef);
+
+  const onCancelRef = useRef(onCancel);
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+  });
+
+  // Escape belongs to the open dialog: listen in the capture phase and stop it
+  // there, so a handler behind the dialog (the mobile menu) cannot take it first.
   useEffect(() => {
     if (!isOpen) return undefined;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && !isLoggingOut) {
-        onCancel?.();
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      if (!isLoggingOut) {
+        onCancelRef.current?.();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isLoggingOut, onCancel]);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [isOpen, isLoggingOut]);
 
   if (!isOpen) return null;
 
@@ -28,6 +43,8 @@ export default function LogoutConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="logout-confirm-title"
+      aria-describedby={examInProgress ? "logout-confirm-message logout-confirm-exam" : "logout-confirm-message"}
+      ref={dialogRef}
       onClick={() => {
         if (!isLoggingOut) onCancel?.();
       }}
@@ -47,12 +64,22 @@ export default function LogoutConfirmModal({
           {title}
         </h2>
 
-        <p className="text-brand-slate text-[13.5px] sm:text-[14px] font-medium mb-6 leading-[1.6]">
+        <p id="logout-confirm-message" className="text-brand-slate text-[13.5px] sm:text-[14px] font-medium mb-6 leading-[1.6]">
           {message}
         </p>
 
+        {examInProgress && (
+          <p
+            id="logout-confirm-exam"
+            className="-mt-3 mb-6 w-full rounded-xl bg-[#D9492F]/10 px-4 py-3 text-[13px] font-semibold text-[#b83b24] leading-[1.5]"
+          >
+            You have an exam in progress. If you log out now, its answers saved on this device will be cleared.
+          </p>
+        )}
+
         <div className="flex flex-col-reverse sm:flex-row gap-2.5 w-full">
           <button
+            ref={cancelRef}
             type="button"
             onClick={onCancel}
             disabled={isLoggingOut}
