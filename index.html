@@ -11,17 +11,33 @@
     <link rel="dns-prefetch" href="https://accounts.google.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     </noscript>
     <script src="/env-config.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <title>Learn-Steer</title>
 </head>
 <body>
-<div id="root"></div>
+<div id="root">
+    <!-- Static splash: shown until React mounts, then replaced. Inline CSS only, no JS. -->
+    <style>
+        .ls-splash{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#EAEFF5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+        .ls-splash-box{display:flex;flex-direction:column;align-items:center;gap:12px}
+        .ls-splash-spin{width:36px;height:36px;border:3px solid #1E78C8;border-top-color:transparent;border-radius:50%;animation:ls-splash-spin .8s linear infinite}
+        .ls-splash-text{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.025em;color:#5A6B80}
+        @keyframes ls-splash-spin{to{transform:rotate(360deg)}}
+        @media (prefers-reduced-motion:reduce){.ls-splash-spin{animation-duration:2.4s}}
+    </style>
+    <div class="ls-splash" role="status">
+        <div class="ls-splash-box">
+            <div class="ls-splash-spin" aria-hidden="true"></div>
+            <span class="ls-splash-text">Loading Learn-Steer...</span>
+        </div>
+    </div>
+</div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
