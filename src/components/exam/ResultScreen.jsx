@@ -56,7 +56,7 @@ const ResultHero = ({ examTitle = "Practice MCQ Exam", examDescription }) => (
     </h1>
     <p className="text-xs sm:text-[14px] md:text-[15px] font-medium leading-[1.6] text-white/80 max-w-[520px]">
       {examDescription
-        ? `${examDescription} — Review your score below and see what you can unlock next.`
+        ? `${examDescription} - Review your score below and see what you can unlock next.`
         : "Your answers are saved. Review your score below and see what you can unlock next."}
     </p>
   </div>

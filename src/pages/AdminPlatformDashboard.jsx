@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -27,6 +27,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { api } from '../services/api';
+import SriLankaHeatmap from '../components/SriLankaHeatmap';
 
 const ADMIN_FEATURES = [
   { key: 'overview', label: 'Overview & Usage' },
@@ -117,34 +118,67 @@ const AdminPlatformDashboard = () => {
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
   const [actionBusyId, setActionBusyId] = useState(null);
+  const fetchInFlightRef = useRef(false);
+  const lastFetchedTokenRef = useRef('');
+  const loadedTabsRef = useRef(new Set());
 
-  const fetchAllAdminData = useCallback(async () => {
-    if (!localStorage.getItem('sasnaka_admin_token')) return;
+  const fetchTabData = useCallback(async (tabId, force = false) => {
+    const token = localStorage.getItem('sasnaka_admin_token');
+    if (!token) return;
+    if (!force && loadedTabsRef.current.has(tabId)) return;
+
+    try {
+      if (tabId === 'photo_approvals') {
+        const res = await api.getPendingProfilePictures();
+        setPendingPictures(Array.isArray(res?.data) ? res.data : []);
+        loadedTabsRef.current.add(tabId);
+      } else if (tabId === 'invite_codes') {
+        const res = await api.getAdminInviteCodes();
+        setInviteCodes(Array.isArray(res?.data) ? res.data : []);
+        loadedTabsRef.current.add(tabId);
+      } else if (tabId === 'role_access') {
+        const res = await api.getAdminRolePermissions();
+        if (res?.data) {
+          setRoleMatrix(res.data);
+        }
+        loadedTabsRef.current.add(tabId);
+      }
+    } catch (err) {
+      const msg = err?.message || 'Failed to load tab data';
+      if (/401|403|token|authentication/i.test(msg)) {
+        api.adminLogout();
+        setAdminToken('');
+        setAuthError('Admin session expired. Please sign in again.');
+      } else {
+        setDataError(msg);
+      }
+    }
+  }, []);
+
+  const fetchAllAdminData = useCallback(async (force = false) => {
+    const token = localStorage.getItem('sasnaka_admin_token');
+    if (!token) return;
+    if (fetchInFlightRef.current) return;
+    if (!force && lastFetchedTokenRef.current === token) return;
+    fetchInFlightRef.current = true;
+    lastFetchedTokenRef.current = token;
     setLoadingData(true);
     setDataError('');
     try {
-      const meRes = await api.getAdminMe();
+      const [meRes, metricsRes] = await Promise.all([
+        api.getAdminMe(),
+        api.getAdminMetrics(),
+      ]);
       const me = meRes?.data || {};
       const perms = Array.isArray(me.permissions) ? me.permissions : ['overview'];
-      const isSuper = me.role === 'super_admin';
       const updatedAdminUser = { username: me.username, role: me.role, permissions: perms };
       setAdminUser(updatedAdminUser);
       localStorage.setItem('sasnaka_admin_user', JSON.stringify(updatedAdminUser));
-
-      const tasks = [api.getAdminMetrics()];
-      const canPhotos = isSuper || perms.includes('photo_approvals');
-      const canInvites = isSuper || perms.includes('invite_codes');
-
-      tasks.push(canPhotos ? api.getPendingProfilePictures() : Promise.resolve({ data: [] }));
-      tasks.push(canInvites ? api.getAdminInviteCodes() : Promise.resolve({ data: [] }));
-      tasks.push(isSuper ? api.getAdminRolePermissions() : Promise.resolve({ data: {} }));
-
-      const [metricsRes, pendingRes, invitesRes, rolePermsRes] = await Promise.all(tasks);
       setMetrics(metricsRes?.data || null);
-      setPendingPictures(Array.isArray(pendingRes?.data) ? pendingRes.data : []);
-      setInviteCodes(Array.isArray(invitesRes?.data) ? invitesRes.data : []);
-      if (isSuper && rolePermsRes?.data) {
-        setRoleMatrix(rolePermsRes.data);
+
+      if (force) {
+        loadedTabsRef.current.clear();
+        await fetchTabData(activeTab, true);
       }
     } catch (err) {
       const msg = err?.message || 'Failed to load admin data';
@@ -156,15 +190,30 @@ const AdminPlatformDashboard = () => {
         setDataError(msg);
       }
     } finally {
+      fetchInFlightRef.current = false;
       setLoadingData(false);
     }
-  }, []);
+  }, [activeTab, fetchTabData]);
 
   useEffect(() => {
     if (adminToken) {
-      fetchAllAdminData();
+      fetchAllAdminData(false);
+    } else {
+      lastFetchedTokenRef.current = '';
+      loadedTabsRef.current.clear();
     }
   }, [adminToken, fetchAllAdminData]);
+
+  useEffect(() => {
+    if (!adminToken) return;
+    if (
+      activeTab === 'photo_approvals' ||
+      activeTab === 'invite_codes' ||
+      (activeTab === 'role_access' && adminUser?.role === 'super_admin')
+    ) {
+      fetchTabData(activeTab, false);
+    }
+  }, [adminToken, activeTab, adminUser?.role, fetchTabData]);
 
   const handleAdminAuthSubmit = async (e) => {
     e.preventDefault();
@@ -570,7 +619,7 @@ const AdminPlatformDashboard = () => {
             )}
             <button
               type="button"
-              onClick={fetchAllAdminData}
+              onClick={() => fetchAllAdminData(true)}
               disabled={loadingData}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] border border-[#C3C6D7] hover:bg-[#EEF2F7] text-xs font-bold text-brand-ink cursor-pointer disabled:opacity-60"
             >
@@ -627,6 +676,38 @@ const AdminPlatformDashboard = () => {
         {/* TAB 1: OVERVIEW & USAGE */}
         {effectiveTab === 'overview' && (
           <>
+            {/* Highlighted Live Active Users Banner */}
+            <div className="relative overflow-hidden bg-gradient-to-r from-brand-ink via-[#12263F] to-[#0E3A47] text-white rounded-2xl p-5 sm:p-6 shadow-pill-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/10">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center flex-shrink-0">
+                  <span className="relative flex h-3.5 w-3.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400" />
+                  </span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold tracking-wider uppercase">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      Live
+                    </span>
+                    <span className="text-xs font-bold text-slate-200">
+                      Currently Active Users
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-300 mt-1">
+                    Active in the last {usage.active_window_min ?? 15} min · {usage.timezone || 'Asia/Colombo'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-baseline gap-2 sm:text-right">
+                <span className="font-heading text-4xl sm:text-5xl font-extrabold tracking-tight text-white tabular-nums leading-none">
+                  {(usage.active_now ?? 0).toLocaleString()}
+                </span>
+                <span className="text-xs font-bold text-emerald-300">online</span>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
@@ -736,7 +817,7 @@ const AdminPlatformDashboard = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <BreakdownCard title="Students by A/L Stream" items={breakdowns.streams} barClass="bg-sky-2" />
-              <BreakdownCard title="Top Districts" items={breakdowns.districts} barClass="bg-emerald-500" />
+              <SriLankaHeatmap title="Top Districts" items={breakdowns.districts} />
               <BreakdownCard title="Study Medium Distribution" items={breakdowns.mediums} barClass="bg-violet-500" />
               <BreakdownCard title="A/L Batch Year & Attempts" items={[...(breakdowns.al_years || []), ...(breakdowns.al_attempts || [])]} barClass="bg-amber-500" />
             </div>
