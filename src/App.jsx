@@ -4,6 +4,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 // Layout Component
 import SideBarLayout from './components/SideBarLayout';
 import SolarThemeController from './components/SolarThemeController';
+import StreamOnboardingGate from './components/StreamOnboardingModal';
 
 // Route-level Code Splitting for Performance
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -45,6 +46,7 @@ function App() {
     return (
         <>
             <SolarThemeController />
+            <StreamOnboardingGate />
 
             <Suspense fallback={<RouteLoader />}>
                 <Routes>

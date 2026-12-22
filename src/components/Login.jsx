@@ -2,6 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { GOOGLE_CLIENT_ID } from '../config/env';
+import {
+  shouldPromptStreamSelection,
+  setPendingStreamSelection,
+  hasPendingStreamSelection,
+} from '../utils/streamOnboarding';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
 import SiteHeader from './layout/SiteHeader';
 import SiteFooter from './layout/SiteFooter';
@@ -14,9 +19,9 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Route Guard: bounce to dashboard if token exists
+  // Route Guard: bounce to dashboard if authenticated and stream onboarding is not pending
   useEffect(() => {
-    if (localStorage.getItem('sasnaka_token')) {
+    if (localStorage.getItem('sasnaka_token') && !hasPendingStreamSelection()) {
       navigate('/dashboard');
     }
   }, [navigate]);
@@ -29,7 +34,14 @@ const Login = () => {
       const token = data.token || data.access_token;
       if (!token) throw new Error('No authentication token received from server');
       localStorage.setItem('sasnaka_token', token);
-      const user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+      let user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
+      if (!user) {
+        try {
+          user = await api.getMe({ force: true });
+        } catch {
+          // proceed with token payload if getMe fails
+        }
+      }
       if (user) {
         const resolvedPicture =
           user.picture ||
@@ -42,6 +54,11 @@ const Login = () => {
         localStorage.setItem('sasnaka_user', JSON.stringify({ ...user, picture: resolvedPicture }));
         window.dispatchEvent(new Event('sasnaka_user_updated'));
       }
+      if (shouldPromptStreamSelection(data, user, token)) {
+        setPendingStreamSelection(true);
+        return;
+      }
+      setPendingStreamSelection(false);
       navigate('/dashboard');
     } catch (err) {
       console.error('Google Login Error:', err);

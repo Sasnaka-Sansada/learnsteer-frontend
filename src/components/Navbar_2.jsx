@@ -22,6 +22,7 @@ import { api } from "../services/api";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCurrentUser, selectCurrentUser } from "../store/authSlice";
 import BrandCard from "./BrandCard";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 import {
   getThemePreference,
   setThemePreference,
@@ -79,6 +80,8 @@ const Navbar_2 = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const [showThemePopover, setShowThemePopover] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [themePref, setThemePref] = useState(() => getThemePreference());
 
   useEffect(() => {
@@ -139,18 +142,22 @@ const Navbar_2 = () => {
     };
   }, [isMobileMenuOpen]);
 
-  const handleLogout = async () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      try {
-        await api.logout();
-      } catch (err) {
-        console.warn("Logout error:", err);
-      } finally {
-        localStorage.removeItem("sasnaka_token");
-        localStorage.removeItem("sasnaka_user");
-        setIsMobileMenuOpen(false);
-        navigate("/", { replace: true });
-      }
+  const handleLogout = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await api.logout();
+    } catch (err) {
+      console.warn("Logout error:", err);
+    } finally {
+      setIsLoggingOut(false);
+      setShowLogoutModal(false);
+      setIsMobileMenuOpen(false);
+      navigate("/", { replace: true });
     }
   };
 
@@ -581,6 +588,13 @@ const Navbar_2 = () => {
           </button>
         </div>
       </aside>
+
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        isLoggingOut={isLoggingOut}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </>
   );
 };
