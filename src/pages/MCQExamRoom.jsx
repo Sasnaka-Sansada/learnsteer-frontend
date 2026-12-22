@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Clock, ArrowRight, ArrowLeft, BookOpen, Search } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
@@ -32,11 +32,26 @@ import NavigatorSheet from "../components/exam/NavigatorSheet";
 import { PauseModal, ConfirmSubmitModal } from "../components/exam/ExamModals";
 import ResultScreen from "../components/exam/ResultScreen";
 
+const QUIZZES_PER_PAGE = 4;
+
 const clampQuestionIndex = (index, totalQuestions) => {
   if (!Number.isFinite(index) || totalQuestions <= 0) return 0;
   return Math.min(Math.max(0, Math.floor(index)), totalQuestions - 1);
 };
 
+const getVisiblePageNumbers = (currentPage, totalPages) => {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (currentPage > 3) pages.push("ellipsis-start");
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+  for (let p = start; p <= end; p += 1) pages.push(p);
+  if (currentPage < totalPages - 2) pages.push("ellipsis-end");
+  pages.push(totalPages);
+  return pages;
+};
 // Lower-case, trim and squeeze runs of spaces so "unit  3" matches "unit 3"
 const normalizeSearchText = (value) =>
   String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -45,6 +60,7 @@ export default function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
   const { quizId: paramQuizId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const routeQuizId = paramQuizId ?? location.state?.quizId ?? null;
   const initialExamData = location.state?.examData;
   const isInitialRetake = Boolean(location.state?.retake);
@@ -69,6 +85,8 @@ export default function MCQExamRoom() {
   // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
   const [rawExamData, setRawExamData] = useState(initialExamData);
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
+  const pageFromUrl = Number.parseInt(searchParams.get("page") ?? "", 10);
+  const quizPage = Number.isInteger(pageFromUrl) && pageFromUrl > 0 ? pageFromUrl : 1;
   const [quizSearch, setQuizSearch] = useState("");
   const [isLoading, setIsLoading] = useState(!initialExamData);
   const [loadError, setLoadError] = useState(null);
@@ -179,6 +197,12 @@ export default function MCQExamRoom() {
         : [];
       setAvailableQuizzes(list);
     } catch (error) {
+      // The server answers "no mock exams live" with a 404 when a student has no exams yet.
+      // That is an empty list, not a failure, so it gets the same screen as an empty list.
+      if (/no mock exams/i.test(String(error?.message))) {
+        setAvailableQuizzes([]);
+        return;
+      }
       console.error("Failed to fetch available quizzes:", error);
       setLoadError(error.message || "Failed to load available exams.");
     } finally {
@@ -493,6 +517,32 @@ export default function MCQExamRoom() {
       );
     }
 
+    const totalQuizPages = Math.max(1, Math.ceil(filteredQuizzes.length / QUIZZES_PER_PAGE));
+    const safeQuizPage = Math.min(Math.max(1, quizPage), totalQuizPages);
+    const quizStartIndex = (safeQuizPage - 1) * QUIZZES_PER_PAGE;
+    const paginatedQuizzes = filteredQuizzes.slice(quizStartIndex, quizStartIndex + QUIZZES_PER_PAGE);
+    const showingEnd = Math.min(quizStartIndex + QUIZZES_PER_PAGE, filteredQuizzes.length);
+    const pageNumbers = getVisiblePageNumbers(safeQuizPage, totalQuizPages);
+
+    // Page 1 keeps the address clean; other pages are kept as ?page=N so a reload or Back stays on that page
+    const setQuizPageInUrl = (page, options) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (page <= 1) next.delete("page");
+        else next.set("page", String(page));
+        return next;
+      }, options);
+    };
+
+    const handleQuizPageChange = (nextPage) => {
+      const clamped = Math.min(Math.max(1, nextPage), totalQuizPages);
+      if (clamped === safeQuizPage) return;
+      setQuizPageInUrl(clamped);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
     return (
       <LayoutWrapper isLoggedIn={isLoggedIn}>
         <div className="w-full max-w-4xl mx-auto py-4 sm:py-6 flex flex-col gap-6 animate-modal-in">
@@ -503,6 +553,11 @@ export default function MCQExamRoom() {
               </h1>
               <p className="text-xs sm:text-sm text-brand-slate mt-1">
                 Choose an exam below when you are ready to begin.
+                {filteredQuizzes.length > QUIZZES_PER_PAGE && (
+                  <span className="ml-1.5 font-semibold text-brand-ink/80">
+                    (Showing {quizStartIndex + 1}–{showingEnd} of {filteredQuizzes.length})
+                  </span>
+                )}
               </p>
             </div>
             <Link
@@ -522,7 +577,10 @@ export default function MCQExamRoom() {
             <input
               type="search"
               value={quizSearch}
-              onChange={(event) => setQuizSearch(event.target.value)}
+              onChange={(event) => {
+                setQuizSearch(event.target.value);
+                setQuizPageInUrl(1, { replace: true });
+              }}
               placeholder="Search exams"
               aria-label="Search exams by title, description, medium or ID"
               className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-2"
@@ -544,7 +602,7 @@ export default function MCQExamRoom() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredQuizzes.map((q) => {
+            {paginatedQuizzes.map((q) => {
               const qId = q.id ?? q.quiz_id;
               return (
                 <div
@@ -593,6 +651,60 @@ export default function MCQExamRoom() {
               );
             })}
           </div>
+
+          {totalQuizPages > 1 && (
+            <nav
+              aria-label="Available exams pagination"
+              className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100"
+            >
+              <span className="text-xs font-semibold text-brand-slate">
+                Page {safeQuizPage} of {totalQuizPages}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleQuizPageChange(safeQuizPage - 1)}
+                  disabled={safeQuizPage === 1}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-bold text-brand-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <ArrowLeft size={13} />
+                  <span>Prev</span>
+                </button>
+
+                {pageNumbers.map((item) =>
+                  typeof item === "string" ? (
+                    <span key={item} className="px-1.5 text-xs font-bold text-brand-slate">
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => handleQuizPageChange(item)}
+                      aria-current={item === safeQuizPage ? "page" : undefined}
+                      className={`min-w-[32px] h-8 px-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        item === safeQuizPage
+                          ? "bg-brand-ink text-white shadow-2xs"
+                          : "bg-white border border-[#E2E8F0] text-brand-slate hover:text-brand-ink hover:bg-slate-50"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleQuizPageChange(safeQuizPage + 1)}
+                  disabled={safeQuizPage === totalQuizPages}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-bold text-brand-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ArrowRight size={13} />
+                </button>
+              </div>
+            </nav>
+          )}
         </div>
       </LayoutWrapper>
     );

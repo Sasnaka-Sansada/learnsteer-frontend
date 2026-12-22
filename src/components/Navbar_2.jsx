@@ -191,22 +191,6 @@ const Navbar_2 = () => {
           <div className="logo flex flex-shrink-0">
             <BrandCard path="/dashboard" />
           </div>
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                className={({ isActive }) =>
-                  `px-3.5 py-1.5 rounded-full text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1 ${isActive
-                    ? "text-sky-2 font-bold bg-sky-2/10"
-                    : "text-brand-slate hover:text-brand-ink hover:bg-[#EEF1F5]"
-                  }`
-                }
-              >
-                {item.name}
-              </NavLink>
-            ))}
-          </nav>
         </div>
 
         {/* Desktop User Section - Only visible on desktop >= 1350px */}
