@@ -18,5 +18,8 @@ escape_js() {
   if [ -n "${VITE_WAITLIST_WEBHOOK_URL:-}" ]; then
     printf 'window.__ENV__.VITE_WAITLIST_WEBHOOK_URL = "%s";\n' "$(escape_js "$VITE_WAITLIST_WEBHOOK_URL")"
   fi
+  if [ -n "${VITE_ACHIEVEMENTS_CSV_URL:-}" ]; then
+    printf 'window.__ENV__.VITE_ACHIEVEMENTS_CSV_URL = "%s";\n' "$(escape_js "$VITE_ACHIEVEMENTS_CSV_URL")"
+  fi
 } > "$ENV_FILE"
 
