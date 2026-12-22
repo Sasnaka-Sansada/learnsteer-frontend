@@ -29,6 +29,7 @@ import {
   setThemePreference,
   THEME_CHANGE_EVENT,
 } from "../utils/solarCycle";
+import StatSkeleton from "./StatSkeleton.jsx";
 
 // ─── Avatar Component ──────────────────────────────────────────────────────────
 const Avatar = ({
@@ -105,9 +106,11 @@ const Navbar_2 = () => {
     setShowThemePopover(false);
   };
   const { data, loading, error } = useDashboardData();
+  const hasToken = Boolean(localStorage.getItem("sasnaka_token"));
+  const isStatsLoading = loading || (hasToken && !data && !error);
   const userDash = data?.data?.user;
-  const rank = !loading ? (userDash?.island_rank ?? 12) : 1;
-  const streak = !loading ? (userDash?.day_streak ?? 12) : 5;
+  const rank = userDash?.island_rank;
+  const streak = userDash?.day_streak;
 
 
   // Fetch logged in user profile only if not already loaded in Redux store
@@ -209,7 +212,7 @@ const Navbar_2 = () => {
             to="/progress"
             className="flex items-center gap-1.5 bg-[#FFB25A]/[0.16] text-[#B05E12] px-3 py-1.5 rounded-full text-[13px] font-bold hover:bg-[#FFB25A]/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-1"
           >
-            <FaTrophy className="w-3.5 h-3.5" /> Island Rank {rank}
+            <FaTrophy className="w-3.5 h-3.5" /> Island Rank {isStatsLoading ? <StatSkeleton /> : (rank ?? "—")}
           </Link>
           <Link
             to="/progress"
@@ -219,7 +222,7 @@ const Navbar_2 = () => {
               }`}
           >
             <FaFire className="w-3.5 h-3.5 text-orange-500" />
-            {streak}-day Streak
+            {getStreakLabel(streak, false, isStatsLoading)}
           </Link>
           {/* Theme Mode Switcher (Auto Solar / Light / Dark) */}
           <div className="relative">
@@ -441,7 +444,9 @@ const Navbar_2 = () => {
               <span className="text-[10px] uppercase font-bold text-[#B05E12]/80 tracking-wider">
                 Island Rank
               </span>
-              <span className="text-sm font-extrabold text-[#B05E12]">{rank}</span>
+              <span className="text-sm font-extrabold text-[#B05E12]">
+                {isStatsLoading ? <StatSkeleton /> : (rank ?? "—")}
+              </span>
             </Link>
 
             <Link
@@ -453,7 +458,9 @@ const Navbar_2 = () => {
               <span className="text-[10px] uppercase font-bold text-brand-slate tracking-wider">
                 Daily Streak
               </span>
-              <span className="text-sm font-extrabold text-brand-ink">{streak} Days</span>
+              <span className="text-sm font-extrabold text-brand-ink">
+                {getStreakLabel(streak, true, isStatsLoading)}
+              </span>
             </Link>
           </div>
 
@@ -602,5 +609,18 @@ const Navbar_2 = () => {
     </>
   );
 };
+
+function getStreakLabel(streak, mobile, isLoading) {
+  if (isLoading) {
+    return mobile ? <StatSkeleton /> : <><StatSkeleton />-day Streak</>;
+  }
+  if (streak == null) {
+    return mobile ? "—" : "— Streak";
+  }
+  if (mobile) {
+    return `${streak} ${streak === 1 ? "Day" : "Days"}`;
+  }
+  return `${streak}-day Streak`;
+}
 
 export default Navbar_2;
