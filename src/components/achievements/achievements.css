@@ -1,0 +1,83 @@
+/* 3D carousel */
+.al-stage { perspective: 1600px; }
+
+.al-slide {
+  grid-area: 1 / 1;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease, visibility 0.6s;
+}
+
+/* Moving gold border */
+.al-border {
+  background: linear-gradient(120deg, #fcd34d, #334155, #818cf8, #334155, #fcd34d);
+  background-size: 300% 300%;
+  animation: al-gradient 6s linear infinite;
+}
+
+/* Rotating photo ring */
+.al-ring {
+  background: conic-gradient(#fde68a, #f59e0b, #f472b6, #818cf8, #fde68a);
+  animation: al-spin 5s linear infinite;
+}
+
+/* Gold shimmer text */
+.al-shimmer {
+  background-image: linear-gradient(90deg, #b45309, #f59e0b, #fbbf24, #f59e0b, #b45309);
+  background-size: 200% auto;
+  animation: al-shine 4s linear infinite;
+}
+
+.al-fade-up { animation: al-fade-up 0.8s ease-out both; }
+.al-float { animation: al-float 6s ease-in-out infinite; }
+.al-delay { animation-delay: -3s; }
+
+/* Text appears one line at a time on the current card */
+.al-active .al-reveal { animation: al-fade-up 0.7s ease-out both; }
+.al-active .al-step-1 { animation-delay: 0.1s; }
+.al-active .al-step-2 { animation-delay: 0.2s; }
+.al-active .al-step-3 { animation-delay: 0.3s; }
+.al-active .al-step-4 { animation-delay: 0.4s; }
+.al-active .al-step-5 { animation-delay: 0.5s; }
+
+.al-confetti {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: al-confetti 2.8s ease-in forwards;
+}
+
+.al-progress { animation: al-progress linear forwards; }
+
+@keyframes al-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes al-float {
+  50% { transform: translate(-20px, 20px); }
+}
+@keyframes al-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes al-spin { to { transform: rotate(360deg); } }
+@keyframes al-shine { to { background-position: 200% center; } }
+@keyframes al-confetti {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(420px) rotate(540deg); }
+}
+@keyframes al-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* The progress bar keeps working: it controls the slideshow timing */
+@media (prefers-reduced-motion: reduce) {
+  .al-border, .al-ring, .al-shimmer, .al-fade-up, .al-float,
+  .al-active .al-reveal { animation: none; }
+  .al-confetti { display: none; }
+  .al-slide { transition: none; }
+}
