@@ -1,10 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 
-// Importing Vercel Insights
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
-
 // Layout Component
 import SideBarLayout from './components/SideBarLayout';
 import SolarThemeController from './components/SolarThemeController';
@@ -48,8 +44,6 @@ function App() {
 
     return (
         <>
-            <Analytics />
-            <SpeedInsights />
             <SolarThemeController />
 
             <Suspense fallback={<RouteLoader />}>

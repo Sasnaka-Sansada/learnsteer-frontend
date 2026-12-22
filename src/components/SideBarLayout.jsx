@@ -4,6 +4,8 @@ import {
   LayoutDashboard,
   ClipboardList,
   BadgeQuestionMark,
+  FileText,
+  Layers,
   BarChart3,
   Settings2,
   HelpCircle,
@@ -16,7 +18,9 @@ import Navbar_2 from './Navbar_2'
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'My Subjects', path: '/subjectlist', icon: ClipboardList },
+  { label: 'Exams', path: '/pastpapers', icon: FileText },
   { label: 'Quiz', path: '/mcq-exam', icon: BadgeQuestionMark },
+  { label: 'Resources', path: '/revision', icon: Layers },
   { label: 'Progress & Achievements', path: '/progress', icon: BarChart3 },
 ]
 

@@ -221,7 +221,7 @@ const Navbar_2 = () => {
               }}
               title={
                 themePref === "auto"
-                  ? "Theme: Auto (Sunrise & Sunset)"
+                  ? "Theme: Auto (Device)"
                   : themePref === "dark"
                     ? "Theme: Dark"
                     : "Theme: Light"
@@ -249,7 +249,7 @@ const Navbar_2 = () => {
                     Appearance
                   </p>
                   {[
-                    { id: "auto", label: "Auto (Solar)", sub: "Follows sunrise & sunset", Icon: Sunset },
+                    { id: "auto", label: "Auto (Device)", sub: "Matches your phone or computer", Icon: Sunset },
                     { id: "light", label: "Light", sub: "Always light mode", Icon: Sun },
                     { id: "dark", label: "Dark", sub: "Always night mode", Icon: Moon },
                   ].map(({ id, label, sub, Icon }) => {
@@ -468,7 +468,7 @@ const Navbar_2 = () => {
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-brand-ink">Appearance</span>
               <span className="text-[10px] font-semibold text-brand-slate">
-                {themePref === "auto" ? "Sunrise & Sunset" : themePref === "dark" ? "Dark Mode" : "Light Mode"}
+                {themePref === "auto" ? "Auto (Device)" : themePref === "dark" ? "Dark Mode" : "Light Mode"}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
