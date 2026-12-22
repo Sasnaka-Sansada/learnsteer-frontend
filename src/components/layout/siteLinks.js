@@ -26,9 +26,9 @@ export const FOOTER_LEGAL_LINKS = [
 ];
 
 export const CONTACT_DETAILS = {
-  phoneLabel: '+94 112 882 015',
+  phoneLabel: '+94 706 233 104',
   phoneHref: 'tel:+94112882015',
-  whatsappLabel: '+94 70 344 5342',
+  whatsappLabel: '+94 706 233 104',
   whatsappHref: 'https://wa.me/94703445342',
   email: 'info@sasnaka.org',
   addressLines: [

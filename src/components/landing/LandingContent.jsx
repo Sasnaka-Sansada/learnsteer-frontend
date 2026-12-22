@@ -621,7 +621,7 @@ export default function LandingContent() {
                     href="tel:+94112882015"
                     className="hover:text-sky-deep transition-colors duration-200 font-medium text-sky-2 hover:underline"
                   >
-                    +94 112 882 015
+                    +94 706 233 104
                   </a>
                 </div>
                 <div>

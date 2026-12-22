@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 
 import {
-  ChevronLeft,
-  ChevronRight,
   Sparkles,
   Trophy,
   Heart,
@@ -11,28 +8,19 @@ import {
   PartyPopper,
   LoaderCircle,
   AlertCircle,
-  Play,
-  Pause,
-  Maximize2,
-  X,
 } from "lucide-react";
 
 import { getAchievements } from "../../services/achievementService";
 import AchievementCard from "./AchievementCard";
 import "./achievements.css";
 
-const SLIDE_SECONDS = 6;
+const SLIDE_SECONDS = 3;
 
 export default function AL2026Achievements() {
   const [students, setStudents] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Autoplay starts off for users who prefer reduced motion.
-  const [playing, setPlaying] = useState(
-    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
   const [hovered, setHovered] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -54,9 +42,9 @@ export default function AL2026Achievements() {
         setStudents(data);
         setError("");
 
-        console.log("Achievements loaded:", data);
+        //console.log("Achievements loaded:", data);
       } catch (err) {
-        console.error("Achievement loading error:", err);
+        //console.error("Achievement loading error:", err);
 
         if (isMounted) {
           setError(
@@ -96,31 +84,6 @@ export default function AL2026Achievements() {
 
     setActiveIndex((current - 1 + total) % total);
   };
-
-  // Full-screen slideshow: lock page scroll, support keyboard.
-  useEffect(() => {
-    if (!fullscreen) return;
-
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = oldOverflow;
-    };
-  }, [fullscreen]);
-
-  useEffect(() => {
-    if (!fullscreen) return;
-
-    const onKey = (event) => {
-      if (event.key === "Escape") setFullscreen(false);
-      if (event.key === "ArrowRight") setActiveIndex((i) => (i + 1) % total);
-      if (event.key === "ArrowLeft") setActiveIndex((i) => (i - 1 + total) % total);
-    };
-
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreen, total]);
 
   // Mobile swipe support.
   const handleTouchStart = (event) => {
@@ -232,15 +195,6 @@ export default function AL2026Achievements() {
     return offset;
   };
 
-  const openSlideshow = () => {
-    setHovered(false);
-    setPlaying(true);
-    setFullscreen(true);
-  };
-
-  const buttonClass =
-    "flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-lg transition hover:scale-110 hover:bg-amber-400";
-
   const stage = (
     <div className="w-full">
       {/* 3D carousel */}
@@ -251,12 +205,11 @@ export default function AL2026Achievements() {
         aria-label="2026 A/L achievers"
         tabIndex={0}
         onKeyDown={(event) => {
-          if (fullscreen) return;
           if (event.key === "ArrowRight") nextSlide();
           if (event.key === "ArrowLeft") prevSlide();
         }}
         onPointerEnter={(event) => {
-          if (event.pointerType === "mouse" && !fullscreen) setHovered(true);
+          if (event.pointerType === "mouse") setHovered(true);
         }}
         onPointerLeave={() => setHovered(false)}
         onTouchStart={handleTouchStart}
@@ -270,9 +223,8 @@ export default function AL2026Achievements() {
           return (
             <div
               key={student.id}
-              className={`al-slide w-[88%] justify-self-center md:w-[76%] ${
-                isActive ? "al-active" : "cursor-pointer"
-              }`}
+              className={`al-slide w-[88%] justify-self-center md:w-[76%] ${isActive ? "al-active" : "cursor-pointer"
+                }`}
               style={{
                 transform: `translateX(${offset * 86}%) scale(${isActive ? 1 : 0.8}) rotateY(${offset * -18}deg)`,
                 opacity: isActive ? 1 : isSide ? 0.4 : 0,
@@ -297,33 +249,10 @@ export default function AL2026Achievements() {
               className="al-progress h-full bg-gradient-to-r from-amber-400 to-yellow-600"
               style={{
                 animationDuration: `${SLIDE_SECONDS}s`,
-                animationPlayState: playing && !hovered ? "running" : "paused",
+                animationPlayState: hovered ? "paused" : "running",
               }}
               onAnimationEnd={nextSlide}
             />
-          </div>
-
-          {/* Controls */}
-          <div className="mt-5 flex items-center justify-center gap-3">
-            <button type="button" onClick={prevSlide} aria-label="Previous student" className={buttonClass}>
-              <ChevronLeft size={22} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setPlaying((value) => !value)}
-              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-              className={buttonClass}
-            >
-              {playing ? <Pause size={20} /> : <Play size={20} />}
-            </button>
-            <button type="button" onClick={nextSlide} aria-label="Next student" className={buttonClass}>
-              <ChevronRight size={22} />
-            </button>
-            {!fullscreen && (
-              <button type="button" onClick={openSlideshow} aria-label="Full-screen slideshow" className={buttonClass}>
-                <Maximize2 size={20} />
-              </button>
-            )}
           </div>
 
           {/* Dots, only for a small number of students */}
@@ -336,9 +265,8 @@ export default function AL2026Achievements() {
                   onClick={() => setActiveIndex(index)}
                   aria-label={`Show student ${index + 1}`}
                   aria-current={current === index ? "true" : undefined}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${
-                    current === index ? "w-10 bg-amber-500" : "w-2.5 bg-slate-300 hover:bg-amber-300"
-                  }`}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${current === index ? "w-10 bg-amber-500" : "w-2.5 bg-slate-300 hover:bg-amber-300"
+                    }`}
                 />
               ))}
             </div>
@@ -358,9 +286,9 @@ export default function AL2026Achievements() {
       className="relative overflow-hidden bg-[#f8fafc] py-20 md:py-28"
     >
       {/* Background decoration */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-amber-200/30 blur-[100px]" />
+      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full " />
 
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-blue-200/30 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full " />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}
@@ -381,12 +309,6 @@ export default function AL2026Achievements() {
             Congratulations to Our Brilliant Sasnaka Sansada Members!
           </h3>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
-            Every achievement tells a story of dedication,
-            perseverance, and determination. Today, we proudly
-            celebrate our verified 2026 A/L achievers, all proud members
-            of Sasnaka Sansada.
-          </p>
         </div>
 
         {/* Statistics */}
@@ -438,7 +360,7 @@ export default function AL2026Achievements() {
         </div>
 
         {/* Achievement carousel */}
-        {!fullscreen && stage}
+        {stage}
 
         {/* Refresh warning */}
         {error && (
@@ -448,62 +370,26 @@ export default function AL2026Achievements() {
           </p>
         )}
 
-
         {/* Congratulations message */}
-        <div className="mx-auto mt-20 max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-8 text-center shadow-2xl md:p-12">
-          <PartyPopper
-            className="mx-auto mb-5 text-amber-300"
-            size={38}
-          />
+        <div className="mx-auto mt-10 max-w-4xl rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-8 text-center shadow-2xl md:p-12">
 
           <h3 className="text-2xl font-black text-white md:text-3xl">
             Your Success Inspires Us All!
           </h3>
 
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-blue-100 md:text-base">
-            Your success is more than an achievement; it is an
-            inspiration to everyone around you. Your dedication,
-            determination and countless hours of hard work have
-            brought you to this remarkable milestone.
-          </p>
-
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-blue-100 md:text-base">
             Congratulations to all our Sasnaka Sansada 2026 A/L achievers!
-            May this success be the beginning of an extraordinary
-            journey. We are incredibly proud of you!
+            Your hard work and dedication inspire us all. We are incredibly
+            proud of you. Wishing you a bright and successful future!
           </p>
 
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-6 py-3 text-sm font-bold text-amber-200">
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-6 py-3 text-sm font-bold text-amber-200">
             <Sparkles size={17} />
             With Love, The LearnSteer Family
           </div>
         </div>
-      </div>
 
-      {/* Full-screen slideshow */}
-      {fullscreen &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/95 backdrop-blur"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Achievers slideshow"
-          >
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setFullscreen(false)}
-              aria-label="Close slideshow"
-              className="fixed right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg"
-            >
-              <X size={22} />
-            </button>
-            <div className="mx-auto flex min-h-full max-w-7xl items-center px-4 py-16">
-              {stage}
-            </div>
-          </div>,
-          document.body
-        )}
+      </div>
     </section>
   );
 }
