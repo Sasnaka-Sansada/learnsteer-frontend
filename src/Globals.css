@@ -2,7 +2,6 @@
    Mirrors tailwind.config.js. Use these directly wherever you're
    outside a Tailwind utility context (inline styles, third-party
    components, prefers-reduced-motion overrides, etc). */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 :root {
   /* Color */
   --color-sky-1: #3BA9E0;

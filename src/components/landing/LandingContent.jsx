@@ -5,6 +5,7 @@ import TeamSection from './TeamSection';
 import yasiruPhoto from '../../assets/images/mentors/yasiru-bandara.jpg';
 import veroshaPhoto from '../../assets/images/mentors/verosha-gaganathara.jpg';
 import melaniPhoto from '../../assets/images/mentors/melani-wijesinghe.jpg';
+import AL2026Achievements from '../achievements/AL2026Achievements';
 
 /* =========================================================================
    MODERN BESPOKE VECTOR SVG ICONS (NO RAW EMOJIS)
@@ -390,6 +391,9 @@ export default function LandingContent() {
         </div>
       </section>
 
+      {/* 2026 A/L STUDENT ACHIEVEMENTS */}
+      <AL2026Achievements />
+
       {/* 4. LEARN-STEER TEAM SECTION */}
       <TeamSection />
 
@@ -613,11 +617,11 @@ export default function LandingContent() {
               </h4>
               <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed">
                 <div>
-                  <a
+                 <a
                     href="tel:+94112882015"
-                    className="hover:text-sky-deep transition-colors duration-200 font-medium text-brand-navy"
+                    className="hover:text-sky-deep transition-colors duration-200 font-medium text-sky-2 hover:underline"
                   >
-                    +94 112 882 015
+                    +94 706 233 104
                   </a>
                 </div>
                 <div>
