@@ -617,12 +617,7 @@ export default function LandingContent() {
               </h4>
               <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed">
                 <div>
-                  <a
-                    href="tel:+94112882015"
-                    className="hover:text-sky-deep transition-colors duration-200 font-medium text-brand-navy"
-                  >
-                    +94 112 882 015
-                  </a>
+                
                 </div>
                 <div>
                   <a
