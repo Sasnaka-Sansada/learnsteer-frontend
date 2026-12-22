@@ -4,7 +4,6 @@ import HeroStage from "../components/landing/HeroStage";
 import SocialProof from "../components/landing/SocialProof";
 import LandingContent from "../components/landing/LandingContent";
 import SignupToast from "../components/landing/SignupToast";
-import AL2026Achievements from "../components/achievements/AL2026Achievements";
 
 export default function LandingPage() {
   // Header: transparent at the top (Coming Soon look), frosted bar once the
@@ -152,9 +151,6 @@ export default function LandingPage() {
         {/* HERO STAGE IMAGE */}
         <HeroStage />
       </section>
-
-      {/* 2026 A/L STUDENT ACHIEVEMENTS */}
-      <AL2026Achievements />
 
       {/* VALUE & ABOUT SECTIONS (BELOW HERO) */}
       <LandingContent />

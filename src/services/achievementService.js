@@ -88,7 +88,7 @@ export async function getAchievements() {
 
     const url = `${SHEET_URL}${separator}_=${Date.now()}`;
 
-    //console.log("Fetching achievements from Google Sheets...");
+    
 
     const response = await fetch(url, {
       method: "GET",
@@ -104,8 +104,7 @@ export async function getAchievements() {
     const csv = await response.text();
 
     // Debug: inspect the actual response.
-    //console.log("Google Sheets CSV response preview:");
-    //console.log(csv.slice(0, 1500));
+
 
     if (!csv.trim()) {
       throw new Error(
@@ -134,9 +133,7 @@ export async function getAchievements() {
     });
 
     // Debug: inspect parsed headers and data.
-    //console.log("Google Sheets CSV headers:", parsed.meta.fields);
 
-    //console.log("Google Sheets first rows:",parsed.data.slice(0, 3));
 
     if (parsed.errors.length > 0) {
       //console.warn("Google Sheets CSV parsing warnings:", parsed.errors);

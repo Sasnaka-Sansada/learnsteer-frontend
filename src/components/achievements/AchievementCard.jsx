@@ -82,7 +82,7 @@ export default function AchievementCard({ student, active = false }) {
           {/* Information */}
           <div className="w-full min-w-0 flex-1 text-center lg:text-left">
             <p className="al-reveal al-step-1 mb-3 text-xs font-bold uppercase tracking-[0.3em] text-amber-300">
-              2026 A/L Outstanding Achiever
+              Sasnaka Sansada Member · 2026 A/L Achiever
             </p>
 
             <h2 className="al-reveal al-step-2 mb-5 break-words text-3xl font-black leading-tight text-white md:text-4xl">

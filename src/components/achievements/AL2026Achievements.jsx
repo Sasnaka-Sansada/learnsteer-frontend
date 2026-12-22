@@ -21,7 +21,7 @@ import { getAchievements } from "../../services/achievementService";
 import AchievementCard from "./AchievementCard";
 import "./achievements.css";
 
-const SLIDE_SECONDS = 3;
+const SLIDE_SECONDS = 6;
 
 export default function AL2026Achievements() {
   const [students, setStudents] = useState([]);
@@ -378,13 +378,14 @@ export default function AL2026Achievements() {
           </h2>
 
           <h3 className="mt-4 text-xl font-bold text-blue-950 sm:text-2xl">
-            Congratulations to Our Brilliant Students!
+            Congratulations to Our Brilliant Sasnaka Sansada Members!
           </h3>
 
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
             Every achievement tells a story of dedication,
             perseverance, and determination. Today, we proudly
-            celebrate our verified 2026 A/L achievers.
+            celebrate our verified 2026 A/L achievers, all proud members
+            of Sasnaka Sansada.
           </p>
         </div>
 
@@ -447,6 +448,7 @@ export default function AL2026Achievements() {
           </p>
         )}
 
+
         {/* Congratulations message */}
         <div className="mx-auto mt-20 max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-8 text-center shadow-2xl md:p-12">
           <PartyPopper
@@ -466,7 +468,7 @@ export default function AL2026Achievements() {
           </p>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-blue-100 md:text-base">
-            Congratulations to all our 2026 A/L achievers!
+            Congratulations to all our Sasnaka Sansada 2026 A/L achievers!
             May this success be the beginning of an extraordinary
             journey. We are incredibly proud of you!
           </p>

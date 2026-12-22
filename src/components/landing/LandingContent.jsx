@@ -5,6 +5,7 @@ import TeamSection from './TeamSection';
 import yasiruPhoto from '../../assets/images/mentors/yasiru-bandara.jpg';
 import veroshaPhoto from '../../assets/images/mentors/verosha-gaganathara.jpg';
 import melaniPhoto from '../../assets/images/mentors/melani-wijesinghe.jpg';
+import AL2026Achievements from '../achievements/AL2026Achievements';
 
 /* =========================================================================
    MODERN BESPOKE VECTOR SVG ICONS (NO RAW EMOJIS)
@@ -389,6 +390,9 @@ export default function LandingContent() {
           </div>
         </div>
       </section>
+
+      {/* 2026 A/L STUDENT ACHIEVEMENTS */}
+      <AL2026Achievements />
 
       {/* 4. LEARN-STEER TEAM SECTION */}
       <TeamSection />
