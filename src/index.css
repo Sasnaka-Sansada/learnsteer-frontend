@@ -97,7 +97,7 @@ html[data-solar-active="true"] :where(.bg-white\/95, .bg-white\/90, .bg-white\/8
 }
 
 /* Secondary / subtle surfaces */
-html[data-solar-active="true"] :where(.bg-slate-100, .bg-gray-100, .bg-\[\#F1F5F9\], .hover\:bg-slate-100:hover, .hover\:bg-slate-50:hover, .hover\:bg-\[\#EEF1F5\]:hover) {
+html[data-solar-active="true"] :where(.bg-slate-100, .bg-gray-100, .bg-\[\#F1F5F9\], .bg-\[\#EEF1F5\], .hover\:bg-slate-100:hover, .hover\:bg-slate-50:hover, .hover\:bg-\[\#EEF1F5\]:hover, .hover\:bg-\[\#E3E8EF\]:hover) {
   background-color: var(--solar-bg-elevated) !important;
 }
 
