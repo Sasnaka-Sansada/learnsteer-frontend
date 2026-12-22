@@ -313,7 +313,7 @@ export const api = {
             memCache.delete('quizzes');
         }
         return cachedFetch('quizzes', 60 * 1000, async () => {
-            const response = await fetch(`${BASE_URL}/quizzes`, {
+            const response = await fetch(`${BASE_URL}/quizzes?limit=100`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
