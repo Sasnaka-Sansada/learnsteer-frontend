@@ -1,0 +1,423 @@
+.rk {
+  width: 100%;
+  max-width: 360px;
+  container-type: inline-size;
+  font-family: var(--font-body, 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif);
+  color: #13243A;
+}
+
+.rk * {
+  box-sizing: border-box;
+}
+
+.rk-tilt {
+  display: block;
+  perspective: 1000px;
+  cursor: pointer;
+  border-radius: 7.2cqw;
+  outline: none;
+}
+
+.rk-tilt:focus-visible .rk-face {
+  box-shadow: 0 0 0 0.9cqw #3BA9E0, 0 4.5cqw 10cqw -2.5cqw rgba(15, 42, 68, 0.28);
+}
+
+.rk-flip {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rk-tilt.moving .rk-flip {
+  transition: transform 0.08s;
+}
+
+.rk-tilt.flipped .rk-flip {
+  transform: rotateY(180deg);
+}
+
+.rk-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.2cqw;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 4.5cqw 10cqw -3cqw rgba(15, 42, 68, 0.22), 0 1cqw 3cqw rgba(15, 42, 68, 0.06);
+}
+
+/* Front: Clean white Learn-Steer card with dark-navy header band */
+.rk-front {
+  background: #FFFFFF;
+  border: 1px solid #C3C6D7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4.5cqw;
+}
+
+.rk-front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 31cqw;
+  background: linear-gradient(135deg, #13243A 0%, #0F2A44 62%, #0F5FA8 100%);
+  z-index: 0;
+}
+
+.rk-front::after {
+  content: '';
+  position: absolute;
+  top: -10cqw;
+  right: -8cqw;
+  width: 36cqw;
+  height: 36cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 169, 224, 0.3) 0%, rgba(59, 169, 224, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rk-ico {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+/* Frosted pills on top navy band */
+.rk-tag,
+.rk-turn {
+  position: absolute;
+  z-index: 2;
+  font-size: 3.1cqw;
+  font-weight: 700;
+}
+
+.rk-tag {
+  top: 3.8cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 1.7cqw 3.2cqw;
+  border-radius: 9cqw;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  max-width: 52%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rk-tag .rk-ico {
+  color: #3BA9E0;
+}
+
+.rk-stream {
+  left: 3.8cqw;
+}
+
+.rk-z {
+  right: 3.8cqw;
+}
+
+.rk-turn {
+  right: 3.8cqw;
+  top: 14cqw;
+  width: 8.6cqw;
+  height: 8.6cqw;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background-color 0.2s, border-color 0.2s, transform 0.3s;
+}
+
+.rk-tilt:hover .rk-turn {
+  background: #1E78C8;
+  border-color: #3BA9E0;
+  transform: rotate(90deg);
+}
+
+/* Avatar with Learn-Steer sky-blue ring */
+.rk-photo {
+  position: relative;
+  z-index: 1;
+  width: 36cqw;
+  height: 36cqw;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-bottom: 3.5cqw;
+  background: linear-gradient(135deg, #E0F5FF, #CFEAFF);
+  color: #0F5FA8;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading, 'Bricolage Grotesque', serif);
+  font-size: 12.5cqw;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow:
+    0 0 0 1.2cqw #FFFFFF,
+    0 0 0 2cqw #1E78C8,
+    0 0 0 2.7cqw rgba(59, 169, 224, 0.28),
+    0 3cqw 7cqw rgba(15, 42, 68, 0.2);
+}
+
+.rk-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* Typography */
+.rk-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  margin: 0;
+  padding-bottom: 1.1cqw;
+  font-family: var(--font-heading, 'Bricolage Grotesque', serif);
+  font-size: 6.2cqw;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.02em;
+  color: #13243A;
+  background: linear-gradient(90deg, #3BA9E0, #1E78C8) center bottom / 0 0.85cqw no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-long {
+  font-size: 4.9cqw;
+}
+
+.rk-place {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+  margin: 1.5cqw 0 0;
+  font-size: 3.5cqw;
+  font-weight: 600;
+  color: #5A6B80;
+}
+
+.rk-place .rk-ico {
+  color: #1E78C8;
+}
+
+/* Rank boxes */
+.rk-ranks {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw;
+  width: 100%;
+  margin: 3.8cqw 0 0;
+}
+
+.rk-ranks > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3cqw;
+  padding: 2.8cqw 2cqw;
+  border-radius: 3.6cqw;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.rk-ranks > div:hover {
+  transform: translateY(-1.2cqw);
+}
+
+.rk-ranks dt {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+  font-size: 2.9cqw;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.rk-ranks dt .rk-ico {
+  width: 4.2cqw;
+  height: 4.2cqw;
+}
+
+.rk-ranks dd {
+  margin: 0;
+  font-family: var(--font-heading, 'Bricolage Grotesque', serif);
+  font-size: 7.4cqw;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Island Rank: Learn-Steer warm amber badge */
+.rk-island {
+  background: linear-gradient(135deg, #FFF6E3, #FFE2A6);
+  border: 1px solid rgba(255, 178, 90, 0.55);
+  color: #B05E12;
+  box-shadow: 0 1.8cqw 4cqw -2cqw rgba(176, 94, 18, 0.28);
+}
+
+/* District Rank: Learn-Steer sky-to-deep-blue gradient */
+.rk-district {
+  background: linear-gradient(135deg, #3BA9E0 0%, #1E78C8 55%, #0F5FA8 100%);
+  border: 1px solid rgba(15, 95, 168, 0.25);
+  color: #FFFFFF;
+  box-shadow: 0 2cqw 4.5cqw -2cqw rgba(15, 95, 168, 0.42);
+}
+
+.rk-tilt:hover .rk-name,
+.rk-tilt:focus-visible .rk-name {
+  background-size: 100% 0.85cqw;
+}
+
+/* Back: Signature Learn-Steer dark navy card */
+.rk-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7.5cqw;
+  background: linear-gradient(160deg, #13243A 0%, #0F2A44 65%, #0F5FA8 100%);
+  border: 1px solid rgba(59, 169, 224, 0.28);
+  color: #FFFFFF;
+}
+
+.rk-back::before {
+  content: '';
+  position: absolute;
+  top: -14cqw;
+  left: -12cqw;
+  width: 44cqw;
+  height: 44cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 169, 224, 0.22) 0%, rgba(59, 169, 224, 0) 70%);
+  pointer-events: none;
+}
+
+.rk-back h4 {
+  position: relative;
+  margin: 0 0 1.4cqw;
+  font-family: var(--font-heading, 'Bricolage Grotesque', serif);
+  font-size: 6cqw;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-back-sub {
+  position: relative;
+  margin: 0 0 4cqw;
+  font-size: 2.9cqw;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #3BA9E0;
+}
+
+.rk-back dl {
+  position: relative;
+  margin: 0;
+  border-radius: 3.8cqw;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.rk-back dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.9cqw 3.6cqw;
+  font-size: 3.8cqw;
+}
+
+.rk-back dl > div + div {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rk-back dt {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  color: #CBD5E1;
+  font-weight: 600;
+}
+
+.rk-back dt .rk-ico {
+  color: #3BA9E0;
+}
+
+.rk-back dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-back dd.is-gold {
+  color: #FFD27A;
+}
+
+/* Solar Dark Mode support */
+html[data-solar-active='true'] .rk-front {
+  background: var(--solar-bg-card, #111B2E);
+  border-color: var(--solar-border, #23324D);
+}
+
+html[data-solar-active='true'] .rk-name {
+  color: var(--solar-text-primary, #F1F5F9);
+}
+
+html[data-solar-active='true'] .rk-place {
+  color: var(--solar-text-muted, #94A3B8);
+}
+
+html[data-solar-active='true'] .rk-photo {
+  box-shadow:
+    0 0 0 1.2cqw var(--solar-bg-card, #111B2E),
+    0 0 0 2cqw #3BA9E0,
+    0 0 0 2.7cqw rgba(59, 169, 224, 0.28),
+    0 3cqw 7cqw rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-flip,
+  .rk-ranks > div,
+  .rk-name,
+  .rk-turn {
+    transition: none;
+  }
+}
