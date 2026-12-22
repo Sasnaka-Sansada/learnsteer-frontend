@@ -1,35 +1,18 @@
 import { useState, useEffect } from "react";
 import { CheckCircle, XCircle, Flag } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import "katex/dist/katex.min.css";
 import Sticker from "../../assets/lottie/red_hair_girl_sticker.json";
 import LottiePlayer from "../LottiePlayer";
+import QuizMarkdown from "./QuizMarkdown";
 import { getCorrectIds } from "../../utils/examHelpers";
 import { card, insetBox, pillBadge, focusRing, lift, OPTION_STYLES } from "../../styles/examTokens";
 
-const MarkdownText = ({ text, className = "" }) => {
-  if (!text) return null;
-  return (
-    <div className={`[&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}>
-      <ReactMarkdown
-        remarkPlugins={[remarkMath]}
-        rehypePlugins={[
-          [
-            rehypeKatex,
-            {
-              strict: "ignore",
-              throwOnError: false,
-            },
-          ],
-        ]}
-      >
-        {text}
-      </ReactMarkdown>
-    </div>
-  );
-};
+const MarkdownText = ({ text, className = "", kind = "question" }) => (
+  <QuizMarkdown
+    text={text}
+    kind={kind}
+    className={`[&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-0.5 [&_strong]:font-extrabold ${className}`}
+  />
+);
 
 const SpeechBubble = ({ children }) => (
   <div className="relative flex-1 w-full">
@@ -60,7 +43,7 @@ const OptionButton = ({ opt, state, disabled, onSelect }) => {
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         {opt.text && (
           <div className={`text-[14px] md:text-[15px] font-bold leading-snug ${s.text}`}>
-            <MarkdownText text={opt.text} />
+            <MarkdownText text={opt.text} kind="option" />
           </div>
         )}
         {hasOptImg && (

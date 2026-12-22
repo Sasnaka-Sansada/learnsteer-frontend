@@ -1,10 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 
-// Importing Vercel Insights
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
-
 // Layout Component
 import SideBarLayout from './components/SideBarLayout';
 import SolarThemeController from './components/SolarThemeController';
@@ -49,8 +45,6 @@ function App() {
 
     return (
         <>
-            <Analytics />
-            <SpeedInsights />
             <SolarThemeController />
             <StreamOnboardingGate />
 
@@ -80,7 +74,7 @@ function App() {
                 <Route path="/exam/:examId" element={<SideBarLayout><ExamInterface /></SideBarLayout>} />
                 <Route path="/subjecthub/:subjectId" element={<SubjectHub />} />
                 <Route path="/subjecthub/:subjectId/lessonlist" element={<LessonListPage />} />
-                <Route path="/subjectlist" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
+                <Route path="/subjectlist" element={<SideBarLayout><SubjectList/></SideBarLayout>} />
                 <Route path="/subjecthub/:subjectId/lessonlist/lessonview/:lessonId" element={<SideBarLayout><LessonView /></SideBarLayout>} />
                 {/* <Route path="/revision" element={<RevisionPage />} /> */}
                  <Route path="/revision" element={<SideBarLayout><ComingSoon /></SideBarLayout>} />
