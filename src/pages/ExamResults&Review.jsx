@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
+import QuizMarkdown from '../components/exam/QuizMarkdown';
 import {
   isAnswerCorrect,
   hasAnswerKey,
@@ -394,20 +392,7 @@ export default function ExamResultsAndReview() {
                     {/* Question Content */}
                     <div className="flex-1 min-w-0">
                       <div className="text-[14px] md:text-[15px] font-bold text-slate-800 leading-relaxed pt-0.5 [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5">
-                        <ReactMarkdown
-                          remarkPlugins={[remarkMath]}
-                          rehypePlugins={[
-                            [
-                              rehypeKatex,
-                              {
-                                strict: "ignore",
-                                throwOnError: false,
-                              },
-                            ],
-                          ]}
-                        >
-                          {q.content}
-                        </ReactMarkdown>
+                        <QuizMarkdown text={q.content} kind="question" />
 
                       </div>
                       {q.imageUrl && (
@@ -476,9 +461,7 @@ export default function ExamResultsAndReview() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-[13px] leading-tight [&_p]:mb-0">
-                            <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-                              {opt.text}
-                            </ReactMarkdown>
+                            <QuizMarkdown text={opt.text} kind="option" />
                           </div>
                           {opt.imageUrl && (
                             <img
@@ -514,12 +497,12 @@ export default function ExamResultsAndReview() {
                       {q.explanations.map((exp, idx) => (
                         <li key={idx} className={exp.is_correct ? 'font-bold text-emerald-800' : ''}>
                           <span className="font-extrabold mr-1.5">{exp.label}</span>
-                          <span>{exp.text}</span>
+                          <QuizMarkdown text={exp.text} kind="explanation" inline />
                         </li>
                       ))}
                     </ul>
                   ) : q.explanation ? (
-                    <span className="whitespace-pre-line block">{q.explanation}</span>
+                    <QuizMarkdown text={q.explanation} kind="explanation" className="whitespace-pre-line block" />
                   ) : !q.wiwaranaImageUrl ? (
                     <span>No explanation provided for this question.</span>
                   ) : null}

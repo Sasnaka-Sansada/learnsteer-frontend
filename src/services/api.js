@@ -1,10 +1,89 @@
 import { API_BASE_URL } from '../config/env';
+import { clearAllExamProgress } from '../utils/examProgressStorage';
 
 const BASE_URL = API_BASE_URL;
 
-// In-flight deduplication and short-term memory caching
+// In-flight deduplication, short-term memory caching, and active request tracking
 const inFlightRequests = new Map();
 const memCache = new Map();
+const activeControllers = new Set();
+let sessionEpoch = 0;
+
+const abortAllRequests = () => {
+    sessionEpoch += 1;
+    inFlightRequests.clear();
+    memCache.clear();
+    activeControllers.forEach((controller) => controller.abort());
+    activeControllers.clear();
+};
+
+const trackedFetch = async (url, options = {}) => {
+    const controller = new AbortController();
+    const externalSignal = options.signal;
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+        if (externalSignal.aborted) {
+            controller.abort();
+        } else {
+            externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+        }
+    }
+
+    activeControllers.add(controller);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+        activeControllers.delete(controller);
+        if (externalSignal) {
+            externalSignal.removeEventListener('abort', onExternalAbort);
+        }
+    }
+};
+
+// The only sessionStorage keys the app writes: "viewed" flags from ComingSoon.jsx.
+// The app writes nothing to CacheStorage (no service worker), so logout leaves it alone.
+const OWN_SESSION_KEY_PREFIXES = ['ls_cs_viewed_'];
+
+const clearOwnSessionStorage = () => {
+    try {
+        const keys = [];
+        for (let i = 0; i < sessionStorage.length; i += 1) {
+            const key = sessionStorage.key(i);
+            if (key && OWN_SESSION_KEY_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+                keys.push(key);
+            }
+        }
+        keys.forEach((key) => sessionStorage.removeItem(key));
+    } catch {
+        // ignore sessionStorage errors
+    }
+};
+
+const clearClientSessionCaches = () => {
+    if (typeof window === 'undefined') return;
+
+    try {
+        localStorage.removeItem('sasnaka_token');
+        localStorage.removeItem('sasnaka_user');
+        localStorage.removeItem('sasnaka_needs_stream');
+        localStorage.removeItem('dashboard');
+    } catch {
+        // ignore storage errors
+    }
+
+    clearAllExamProgress();
+
+    clearOwnSessionStorage();
+
+    try {
+        window.google?.accounts?.id?.cancel?.();
+        window.google?.accounts?.id?.disableAutoSelect?.();
+    } catch {
+        // ignore Google GIS cleanup errors
+    }
+
+    window.dispatchEvent(new Event('sasnaka_auth_cleared'));
+};
 
 const cachedFetch = async (cacheKey, ttlMs, fetcher) => {
     const cached = memCache.get(cacheKey);
@@ -17,10 +96,13 @@ const cachedFetch = async (cacheKey, ttlMs, fetcher) => {
         return inFlightRequests.get(cacheKey);
     }
 
+    const requestEpoch = sessionEpoch;
     const promise = fetcher()
         .then((data) => {
-            memCache.set(cacheKey, { timestamp: Date.now(), data });
             inFlightRequests.delete(cacheKey);
+            if (requestEpoch === sessionEpoch) {
+                memCache.set(cacheKey, { timestamp: Date.now(), data });
+            }
             return data;
         })
         .catch((err) => {
@@ -56,7 +138,7 @@ const handleResponse = async (response) => {
 export const api = {
     // 1. LOGIN
     login: async (identifier, password) => {
-        memCache.clear();
+        abortAllRequests();
         const response = await fetch(`${BASE_URL}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -88,7 +170,7 @@ export const api = {
 
     // 1a. REGISTER
     register: async (userData) => {
-        memCache.clear();
+        abortAllRequests();
         let rawPhone = (userData.phone || userData.whatsapp_number || userData.whatsappNumber || '').trim();
         let formattedPhone = rawPhone;
         if (formattedPhone && !formattedPhone.startsWith('0') && formattedPhone.length === 9) {
@@ -151,7 +233,7 @@ export const api = {
 
     // 1b. GOOGLE LOGIN
     googleLogin: async (idToken) => {
-        memCache.clear();
+        abortAllRequests();
         const response = await fetch(`${BASE_URL}/auth/google`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -183,18 +265,24 @@ export const api = {
             memCache.delete('me');
         }
         return cachedFetch('me', 5 * 60 * 1000, async () => {
+            const requestEpoch = sessionEpoch;
             try {
-                const response = await fetch(`${BASE_URL}/auth/me`, {
+                const response = await trackedFetch(`${BASE_URL}/auth/me`, {
                     method: 'GET',
                     headers: getHeaders(),
                 });
                 const data = await handleResponse(response);
+                if (requestEpoch !== sessionEpoch || !localStorage.getItem('sasnaka_token')) {
+                    return null;
+                }
                 const user = data.data || data.user || data;
                 if (user && typeof user === 'object' && (user.email || user.student_id || user.first_name)) {
                     let cached = {};
                     try {
                         cached = JSON.parse(localStorage.getItem('sasnaka_user') || '{}');
-                    } catch (e) {}
+                    } catch {
+                        // ignore parse error
+                    }
                     const resolvedPicture =
                         user.picture ||
                         user.profile_picture ||
@@ -215,42 +303,56 @@ export const api = {
                 }
                 return user;
             } catch (err) {
+                if (requestEpoch !== sessionEpoch || !localStorage.getItem('sasnaka_token')) {
+                    throw err;
+                }
                 // Fallback to cached user info from login if available
                 const cached = localStorage.getItem('sasnaka_user');
                 if (cached) {
                     try {
                         return JSON.parse(cached);
-                    } catch (e) {}
+                    } catch {
+                        // ignore parse error
+                    }
                 }
                 throw err;
             }
         });
     },
 
-    // 1d. LOGOUT
+    // 1d. LOGOUT — revoke backend token, abort active requests, and clear the app's own client data
     logout: async () => {
-        memCache.clear();
-        inFlightRequests.clear();
+        const token = localStorage.getItem('sasnaka_token');
+        abortAllRequests();
+        clearClientSessionCaches();
+
+        if (!token) return;
+
+        const logoutController = new AbortController();
+        const timeoutId = setTimeout(() => logoutController.abort(), 5000);
         try {
             await fetch(`${BASE_URL}/auth/logout`, {
                 method: 'POST',
-                headers: getHeaders(),
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                keepalive: true,
+                signal: logoutController.signal,
             });
         } catch (e) {
-            console.warn("Logout server ping:", e);
-        }
-        localStorage.removeItem('sasnaka_token');
-        localStorage.removeItem('sasnaka_user');
-        localStorage.removeItem('dashboard')
-        if (typeof window !== 'undefined') {
-            window.dispatchEvent(new Event('sasnaka_auth_cleared'));
+            if (e?.name !== 'AbortError') {
+                console.warn('Logout server ping:', e);
+            }
+        } finally {
+            clearTimeout(timeoutId);
         }
     },
 
     // 1e. UPDATE PROFILE
     updateProfile: async (profileData) => {
         memCache.delete('me');
-        let response = await fetch(`${BASE_URL}/auth/profile`, {
+        let response = await trackedFetch(`${BASE_URL}/auth/profile`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(profileData),
@@ -258,7 +360,7 @@ export const api = {
 
         // Fallback to update-student endpoint if profile alias returns 404
         if (response.status === 404) {
-            response = await fetch(`${BASE_URL}/auth/update-student`, {
+            response = await trackedFetch(`${BASE_URL}/auth/update-student`, {
                 method: 'PUT',
                 headers: getHeaders(),
                 body: JSON.stringify(profileData),
@@ -266,6 +368,29 @@ export const api = {
         }
 
         const res = await handleResponse(response);
+        // A stream/medium change returns a fresh token (the old one still has the
+        // old stream/medium). Store it and the user exactly where login does, and
+        // drop responses cached with the old token.
+        if (res?.token) {
+            sessionEpoch += 1;
+            inFlightRequests.clear();
+            memCache.clear();
+            localStorage.setItem('sasnaka_token', res.token);
+            if (res.user && typeof res.user === 'object') {
+                const resolvedPicture =
+                    res.user.picture ||
+                    res.user.profile_picture ||
+                    res.user.avatar ||
+                    res.user.avatar_url ||
+                    res.user.profile_image ||
+                    res.user.photo_url ||
+                    '';
+                localStorage.setItem('sasnaka_user', JSON.stringify({ ...res.user, picture: resolvedPicture }));
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('sasnaka_user_updated'));
+                }
+            }
+        }
         const updatedFromRes = res?.user || res?.data || res;
         if (updatedFromRes && typeof updatedFromRes === 'object' && (updatedFromRes.email || updatedFromRes.student_id || updatedFromRes.first_name)) {
             return updatedFromRes;
@@ -278,13 +403,46 @@ export const api = {
             return res;
         }
     },
+
+    // 1f. FORGOT PASSWORD (Request 15-min reset link; rate-limited 60s)
+    forgotPassword: async (email) => {
+        const response = await fetch(`${BASE_URL}/auth/forgot-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: String(email || '').trim().toLowerCase() }),
+        });
+        return handleResponse(response);
+    },
+
+    // 1g. VERIFY RESET TOKEN
+    verifyResetToken: async (token) => {
+        const response = await fetch(
+            `${BASE_URL}/auth/verify-reset-token?token=${encodeURIComponent(token)}`,
+            {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            }
+        );
+        return handleResponse(response);
+    },
+
+    // 1h. RESET PASSWORD WITH TOKEN
+    resetPassword: async (token, newPassword) => {
+        const response = await fetch(`${BASE_URL}/auth/reset-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, new_password: newPassword }),
+        });
+        return handleResponse(response);
+    },
+
     // User Dashboard (deduplicated & cached)
     getDashboard: async ({ force = false } = {}) => {
         if (force) {
             memCache.delete('dashboard');
         }
         return cachedFetch('dashboard', 5 * 60 * 1000, async () => {
-            const response = await fetch(`${BASE_URL}/dashboard`, {
+            const response = await trackedFetch(`${BASE_URL}/dashboard`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -299,7 +457,7 @@ export const api = {
             memCache.delete(key);
         }
         return cachedFetch(key, 2 * 60 * 1000, async () => {
-            const response = await fetch(`${BASE_URL}/dashboard/leaderboard?limit=${limit}`, {
+            const response = await trackedFetch(`${BASE_URL}/dashboard/leaderboard?limit=${limit}`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -313,7 +471,7 @@ export const api = {
             memCache.delete('quizzes');
         }
         return cachedFetch('quizzes', 60 * 1000, async () => {
-            const response = await fetch(`${BASE_URL}/quizzes`, {
+            const response = await trackedFetch(`${BASE_URL}/quizzes?limit=100`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -357,7 +515,7 @@ export const api = {
         }
 
         return cachedFetch(`quiz_start_${targetId}`, 15000, async () => {
-            const response = await fetch(`${BASE_URL}/quizzes/${targetId}/start`, {
+            const response = await trackedFetch(`${BASE_URL}/quizzes/${targetId}/start`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -371,7 +529,7 @@ export const api = {
         if (typeof window !== 'undefined') {
             window.dispatchEvent(new Event('sasnaka_dashboard_invalidate'));
         }
-        const response = await fetch(`${BASE_URL}/create_submission`, {
+        const response = await trackedFetch(`${BASE_URL}/create_submission`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(submissionData),
@@ -380,7 +538,7 @@ export const api = {
     },
 
     getQuizHistory: async () => {
-        const response = await fetch(`${BASE_URL}/get_submissions`, {
+        const response = await trackedFetch(`${BASE_URL}/get_submissions`, {
             method: 'GET',
             headers: getHeaders(),
         });
@@ -390,7 +548,7 @@ export const api = {
     // 5. Get Subjects for User (Cached for 30 seconds)
     subjects: async () => {
         return cachedFetch('subjects', 30000, async () => {
-            const response = await fetch(`${BASE_URL}/subjects`, {
+            const response = await trackedFetch(`${BASE_URL}/subjects`, {
                 method: 'GET',
                 headers: getHeaders(),
             });
@@ -400,7 +558,7 @@ export const api = {
 
     // 7. Get Specific Subject Lessonlist 
     lessonListSpecificSubject: async (id) => {
-        const response = await fetch(`${BASE_URL}/subjects/${id}/lessonlist`, {
+        const response = await trackedFetch(`${BASE_URL}/subjects/${id}/lessonlist`, {
             method: 'GET',
             headers: getHeaders(),
         });
@@ -409,7 +567,7 @@ export const api = {
 
     // 8. Get lessonById for lessonView Page
     lessonView: async (id) => {
-        const response = await fetch(`${BASE_URL}/lessons/${id}`, {
+        const response = await trackedFetch(`${BASE_URL}/lessons/${id}`, {
             method: 'GET',
             headers: getHeaders(),
         });
@@ -450,8 +608,10 @@ export const api = {
     },
 
     adminLogout: () => {
+        abortAllRequests();
         localStorage.removeItem('sasnaka_admin_token');
         localStorage.removeItem('sasnaka_admin_user');
+        clearOwnSessionStorage();
     },
 
     getAdminMetrics: async () => {

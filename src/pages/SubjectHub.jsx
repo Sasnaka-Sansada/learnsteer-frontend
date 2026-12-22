@@ -122,10 +122,10 @@ function SubjectHub() {
     const stateSubject = location.state?.subject;
     if (stateSubject) return stateSubject;
 
-    const matchedSubject = fallbackSubjects.find((item) => item.id === subjectId);
+    /*const matchedSubject = fallbackSubjects.find((item) => item.id === subjectId);
     if (matchedSubject) {
       return { ...matchedSubject, stream: matchedSubject.stream ?? "Science Stream" };
-    }
+    }*/
 
     return {
       id: subjectId,
@@ -140,7 +140,12 @@ function SubjectHub() {
       <SideBarLayout>
         <div className="main-content-area w-full text-base flex flex-col gap-12">
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-slate mb-2">
-            <span>Dashboard</span>
+            <Link
+              to="/dashboard"
+              className="hover:text-sky-2 transition-colors"
+            >
+              Dashboard
+            </Link>
             <ChevronRight size={12} />
             <span>My subjects</span>
             <ChevronRight size={12} />
