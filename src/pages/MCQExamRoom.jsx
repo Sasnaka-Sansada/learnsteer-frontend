@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Clock, ArrowRight, ArrowLeft, BookOpen } from "lucide-react";
+import { Clock, ArrowRight, ArrowLeft, BookOpen, Search } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
 import SideBarLayout from "../components/SideBarLayout";
@@ -37,6 +37,10 @@ const clampQuestionIndex = (index, totalQuestions) => {
   return Math.min(Math.max(0, Math.floor(index)), totalQuestions - 1);
 };
 
+// Lower-case, trim and squeeze runs of spaces so "unit  3" matches "unit 3"
+const normalizeSearchText = (value) =>
+  String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+
 export default function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -65,6 +69,7 @@ export default function MCQExamRoom() {
   // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
   const [rawExamData, setRawExamData] = useState(initialExamData);
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
+  const [quizSearch, setQuizSearch] = useState("");
   const [isLoading, setIsLoading] = useState(!initialExamData);
   const [loadError, setLoadError] = useState(null);
   const isPickerMode = !initialExamData && (routeQuizId === null || routeQuizId === undefined || String(routeQuizId).trim() === "");
@@ -219,6 +224,17 @@ export default function MCQExamRoom() {
     }
     fetchQuiz();
   }, [isLoggedIn, initialExamData, isInitialRetake, initialStorageQuizId, isPickerMode, applyQuizState, fetchAvailableQuizzes, fetchQuiz]);
+
+  // Search quizzes by title, description, medium, or ID
+  const filteredQuizzes = useMemo(() => {
+    const search = normalizeSearchText(quizSearch);
+    if (!search) return availableQuizzes;
+    return availableQuizzes.filter((quiz) =>
+      [quiz.title, quiz.description, quiz.id ?? quiz.quiz_id, quiz.medium].some((field) =>
+        normalizeSearchText(field).includes(search)
+      )
+    );
+  }, [availableQuizzes, quizSearch]);
 
   // Normalize once rawExamData is available
   const exam = useMemo(() => {
@@ -498,8 +514,37 @@ export default function MCQExamRoom() {
             </Link>
           </div>
 
+          <div className="relative w-full">
+            <Search
+              size={17}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-slate pointer-events-none"
+            />
+            <input
+              type="search"
+              value={quizSearch}
+              onChange={(event) => setQuizSearch(event.target.value)}
+              placeholder="Search exams"
+              aria-label="Search exams by title, description, medium or ID"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-white text-sm text-brand-ink placeholder:text-brand-slate/70 outline-none transition focus:border-sky-2 focus:ring-2 focus:ring-sky-2"
+            />
+          </div>
+
+          {filteredQuizzes.length === 0 && (
+            <div role="status" className="bg-white border border-dashed border-[#C3C6D7] rounded-2xl px-5 py-12 text-center">
+              <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
+                <Search size={19} className="text-brand-slate" />
+              </div>
+              <h2 className="font-heading text-base font-extrabold text-brand-ink">
+                No quizzes found
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm text-brand-slate">
+                We looked at the title, description, medium and ID of each exam. Try a different word.
+              </p>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {availableQuizzes.map((q) => {
+            {filteredQuizzes.map((q) => {
               const qId = q.id ?? q.quiz_id;
               return (
                 <div
