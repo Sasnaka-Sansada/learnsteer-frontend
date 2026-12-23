@@ -16,7 +16,7 @@ export const SRI_LANKA_DISTRICTS = Object.freeze({
   MANNAR: "Mannar",
   MATALE: "Matale",
   MATARA: "Matara",
-  MONERAGALA: "Monaragala",
+  MONARAGALA: "Monaragala",
   MULLAITIVU: "Mullaitivu",
   NUWARA_ELIYA: "Nuwara Eliya",
   POLONNARUWA: "Polonnaruwa",

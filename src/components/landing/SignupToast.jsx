@@ -2,34 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import useAuth from "../../hooks/useAuth";
-
-export const SRI_LANKA_DISTRICTS = Object.freeze({
-  AMPARA: "Ampara",
-  ANURADHAPURA: "Anuradhapura",
-  BADULLA: "Badulla",
-  BATTICALOA: "Batticaloa",
-  COLOMBO: "Colombo",
-  GALLE: "Galle",
-  GAMPAHA: "Gampaha",
-  HAMBANTOTA: "Hambantota",
-  JAFFNA: "Jaffna",
-  KALUTARA: "Kalutara",
-  KANDY: "Kandy",
-  KEGALLE: "Kegalle",
-  KILINOCHCHI: "Kilinochchi",
-  KURUNEGALA: "Kurunegala",
-  MANNAR: "Mannar",
-  MATALE: "Matale",
-  MATARA: "Matara",
-  MONERAGALA: "Moneragala",
-  MULLAITIVU: "Mullaitivu",
-  NUWARA_ELIYA: "Nuwara Eliya",
-  POLONNARUWA: "Polonnaruwa",
-  PUTTALAM: "Puttalam",
-  RATNAPURA: "Ratnapura",
-  TRINCOMALEE: "Trincomalee",
-  VAVUNIYA: "Vavuniya",
-});
+import { SRI_LANKA_DISTRICTS } from "../../data/districts";
 
 // Approximate population weights (in thousands, Sri Lanka Census) so high-population
 // districts like Colombo & Gampaha appear much more frequently than Mullaitivu or Mannar.
@@ -52,7 +25,7 @@ const DISTRICT_POPULATION_WEIGHTS = Object.freeze({
   [SRI_LANKA_DISTRICTS.JAFFNA]: 620,
   [SRI_LANKA_DISTRICTS.BATTICALOA]: 575,
   [SRI_LANKA_DISTRICTS.MATALE]: 525,
-  [SRI_LANKA_DISTRICTS.MONERAGALA]: 495,
+  [SRI_LANKA_DISTRICTS.MONARAGALA]: 495,
   [SRI_LANKA_DISTRICTS.POLONNARUWA]: 440,
   [SRI_LANKA_DISTRICTS.TRINCOMALEE]: 425,
   [SRI_LANKA_DISTRICTS.VAVUNIYA]: 185,
