@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCurrentUser, setUser, selectCurrentUser, selectAuthStatus } from '../store/authSlice';
 import { api } from '../services/api';
+import { DISTRICT_OPTIONS, normalizeDistrict } from '../data/districts';
 import { 
   User, 
   Mail, 
@@ -264,7 +265,7 @@ const Profile = () => {
         phone: formData.phone || formData.whatsapp_number,
         whatsapp_number: formData.whatsapp_number || formData.phone,
         school: formData.school,
-        district: formData.district,
+        district: normalizeDistrict(formData.district),
         stream: formData.stream,
         medium: formData.medium,
         exam_year: parseInt(formData.exam_year) || 2025,
@@ -359,6 +360,7 @@ const Profile = () => {
 
   const fullName = `${formData.first_name} ${formData.last_name}`.trim() || formData.email;
   const initials = fullName.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'ST';
+  const selectedDistrict = normalizeDistrict(formData.district);
 
   return (
     <div className="min-h-screen bg-[#f5f6f8] font-sans pb-12">
@@ -675,15 +677,24 @@ const Profile = () => {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     District
                   </label>
-                  <input
-                    type="text"
+                  <select
                     name="district"
-                    value={formData.district}
+                    value={selectedDistrict}
                     onChange={handleChange}
                     disabled={!isEditing}
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-50 disabled:text-slate-500"
-                    placeholder="Enter district (e.g. Colombo, Kandy)"
-                  />
+                  >
+                    <option value="">Select district</option>
+                    {/* Keep an unrecognised saved value visible until the student picks a real one */}
+                    {selectedDistrict && !DISTRICT_OPTIONS.includes(selectedDistrict) && (
+                      <option value={selectedDistrict}>{selectedDistrict}</option>
+                    )}
+                    {DISTRICT_OPTIONS.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
