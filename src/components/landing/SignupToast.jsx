@@ -56,6 +56,96 @@ const TIME_LABELS = [
   "7 mins ago",
 ];
 
+const SUBJECTS = [
+  "Biology",
+];
+
+const STREAK_MILESTONES = [3];
+const XP_MILESTONES = [250, 500, 750, 1000, 1500, 2000];
+const RANK_MILESTONES = [10, 25, 50, 100];
+const SCORE_MILESTONES = [75, 80, 85, 90, 95];
+
+const ACTIVITY_TYPES = [
+  "signup",
+  "quiz_completed",
+  "quiz_score",
+  "streak",
+  "xp",
+  "rank",
+  "mock_exam",
+  "lesson",
+];
+
+function buildActivityMessage(activity) {
+  const { kind, grade, district, subject, streak, xp, rank, score, gender } = activity;
+  const pronoun = gender === "girl" ? "her" : "his";
+  const gradeEl = <span className="text-sky-2">Grade {grade}</span>;
+  const districtEl = (
+    <span className="text-brand-ink underline decoration-sky-1/60 decoration-2 underline-offset-2">
+      {district}
+    </span>
+  );
+
+  switch (kind) {
+    case "quiz_completed":
+      return (
+        <>
+          A {gradeEl} student from {districtEl} completed a{" "}
+          <span className="text-brand-ink">{subject}</span> MCQ quiz
+        </>
+      );
+    case "quiz_score":
+      return (
+        <>
+          A {gradeEl} student from {districtEl} scored{" "}
+          <span className="text-emerald-600">{score}%</span> in {subject}
+        </>
+      );
+    case "streak":
+      return (
+        <>
+          A {gradeEl} student reached {pronoun}{" "}
+          <span className="text-amber-600">{streak}-day</span> study streak
+        </>
+      );
+    case "xp":
+      return (
+        <>
+          A {gradeEl} student from {districtEl} earned{" "}
+          <span className="text-violet-600">{xp} XP</span> on Learn-Steer
+        </>
+      );
+    case "rank":
+      return (
+        <>
+          A {gradeEl} student climbed into the{" "}
+          <span className="text-amber-600">Top {rank}</span> weekly leaderboard
+        </>
+      );
+    case "mock_exam":
+      return (
+        <>
+          A {gradeEl} student from {districtEl} started a{" "}
+          <span className="text-brand-ink">{subject}</span> mock exam
+        </>
+      );
+    case "lesson":
+      return (
+        <>
+          A {gradeEl} student from {districtEl} completed a{" "}
+          <span className="text-brand-ink">{subject}</span> lesson
+        </>
+      );
+    case "signup":
+    default:
+      return (
+        <>
+          A new {gradeEl} student signed up from {districtEl}
+        </>
+      );
+  }
+}
+
 // 8 Bitmoji-style SVG portraits (4 girls, 4 boys)
 const STUDENT_AVATARS = [
   {
@@ -326,13 +416,21 @@ export default function SignupToast() {
 
           const district = pickWeightedDistrict(lastDistrictRef.current);
           const avatar = pickRandomDifferent(STUDENT_AVATARS, lastAvatarRef.current);
+          const kind = pickRandomDifferent(ACTIVITY_TYPES, lastDistrictRef.current);
           lastDistrictRef.current = district;
           lastAvatarRef.current = avatar;
 
           setCurrentPopup({
             type: "signup",
+            kind,
             grade: Math.random() < 0.5 ? 12 : 13,
             district,
+            subject: SUBJECTS[randomInt(0, SUBJECTS.length - 1)],
+            streak: STREAK_MILESTONES[randomInt(0, STREAK_MILESTONES.length - 1)],
+            xp: XP_MILESTONES[randomInt(0, XP_MILESTONES.length - 1)],
+            rank: RANK_MILESTONES[randomInt(0, RANK_MILESTONES.length - 1)],
+            score: SCORE_MILESTONES[randomInt(0, SCORE_MILESTONES.length - 1)],
+            gender: avatar.gender,
             avatar,
             timeLabel: TIME_LABELS[randomInt(0, TIME_LABELS.length - 1)],
           });
@@ -397,12 +495,7 @@ export default function SignupToast() {
 
           <div className="flex-1 min-w-0 text-left">
             <p className="text-xs sm:text-[13px] font-bold text-brand-ink leading-snug">
-              A new{" "}
-              <span className="text-sky-2">Grade {currentPopup.grade}</span>{" "}
-              student signed up from{" "}
-              <span className="text-brand-ink underline decoration-sky-1/60 decoration-2 underline-offset-2">
-                {currentPopup.district}
-              </span>
+              {buildActivityMessage(currentPopup)}
             </p>
             <div className="mt-1 flex items-center justify-between gap-2">
               <span className="text-[11px] font-medium text-brand-slate">
