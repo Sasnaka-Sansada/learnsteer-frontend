@@ -79,7 +79,7 @@ export default function TeamSection() {
           <p className="text-xs sm:text-sm text-brand-slate">
             Are you a university undergraduate or educator?{' '}
             <a
-              href="https://wa.me/94703445342?text=Hi%20Learn-Steer%20Team%2C%20I%20would%20like%20to%20join%20as%20a%20Volunteer%20Mentor!"
+              href="https://wa.me/94706233104?text=Hi%20Learn-Steer%20Team%2C%20I%20would%20like%20to%20join%20as%20a%20Volunteer%20Mentor!"
               target="_blank"
               rel="noopener noreferrer"
               className="font-bold text-sky-2 hover:text-sky-deep underline transition-colors"

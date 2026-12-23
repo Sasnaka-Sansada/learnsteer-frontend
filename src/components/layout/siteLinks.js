@@ -29,7 +29,7 @@ export const CONTACT_DETAILS = {
   phoneLabel: '+94 706 233 104',
   phoneHref: 'tel:+94112882015',
   whatsappLabel: '+94 706 233 104',
-  whatsappHref: 'https://wa.me/94703445342',
+  whatsappHref: 'https://wa.me/94706233104',
   email: 'info@sasnaka.org',
   addressLines: [
     'Sasnaka Sansada Foundation,',
