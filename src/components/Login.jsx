@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { GOOGLE_CLIENT_ID } from '../config/env';
+import { isTokenValid } from '../utils/auth';
 import {
   shouldPromptStreamSelection,
   setPendingStreamSelection,
@@ -36,7 +37,7 @@ const Login = ({ initialMode = 'login' }) => {
   // Route Guard: bounce to dashboard if token exists (unless verifying/resetting
   // password via email link, or the stream/medium pop-up is still pending)
   useEffect(() => {
-    if (localStorage.getItem('sasnaka_token') && !urlToken && initialMode === 'login' && !hasPendingStreamSelection()) {
+    if (isTokenValid(localStorage.getItem('sasnaka_token')) && !urlToken && initialMode === 'login' && !hasPendingStreamSelection()) {
       navigate('/dashboard');
     }
   }, [navigate, urlToken, initialMode]);

@@ -124,16 +124,28 @@ const getHeaders = () => {
 };
 
 // Helper to handle API errors globally
-const handleResponse = async (response) => {
+const handleResponse = async (response, { authenticated = false } = {}) => {
     if (!response.ok) {
         // Try to parse the error JSON body
         const errorData = await response.json().catch(() => ({}));
 
+        const message = errorData.message || errorData.error || errorData.detail || `Request failed with status ${response.status}`;
+        const invalidToken = /\b(?:invalid|expired|malformed|revoked)\b.*\btoken\b|\btoken\b.*\b(?:invalid|expired|malformed|revoked)\b/i.test(message);
+        if (authenticated && localStorage.getItem('sasnaka_token') && (response.status === 401 || invalidToken)) {
+            abortAllRequests();
+            clearClientSessionCaches();
+            if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+                window.location.replace('/login');
+            }
+        }
+
         // Throw the server's message, or a fallback with the status code
-        throw new Error(errorData.message || errorData.error || `Request failed with status ${response.status}`);
+        throw new Error(message);
     }
     return response.json();
 };
+
+const handleAuthenticatedResponse = (response) => handleResponse(response, { authenticated: true });
 
 export const api = {
     // 1. LOGIN
@@ -271,7 +283,7 @@ export const api = {
                     method: 'GET',
                     headers: getHeaders(),
                 });
-                const data = await handleResponse(response);
+                const data = await handleAuthenticatedResponse(response);
                 if (requestEpoch !== sessionEpoch || !localStorage.getItem('sasnaka_token')) {
                     return null;
                 }
@@ -367,7 +379,7 @@ export const api = {
             });
         }
 
-        const res = await handleResponse(response);
+        const res = await handleAuthenticatedResponse(response);
         // A stream/medium change returns a fresh token (the old one still has the
         // old stream/medium). Store it and the user exactly where login does, and
         // drop responses cached with the old token.
@@ -446,7 +458,7 @@ export const api = {
                 method: 'GET',
                 headers: getHeaders(),
             });
-            return handleResponse(response);
+            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -461,7 +473,7 @@ export const api = {
                 method: 'GET',
                 headers: getHeaders(),
             });
-            return handleResponse(response);
+            return handleAuthenticatedResponse(response);
         });
     },
     
@@ -475,7 +487,7 @@ export const api = {
                 method: 'GET',
                 headers: getHeaders(),
             });
-            return handleResponse(response);
+            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -519,7 +531,7 @@ export const api = {
                 method: 'GET',
                 headers: getHeaders(),
             });
-            return handleResponse(response);
+            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -534,7 +546,7 @@ export const api = {
             headers: getHeaders(),
             body: JSON.stringify(submissionData),
         });
-        return handleResponse(response);
+        return handleAuthenticatedResponse(response);
     },
 
     getQuizHistory: async () => {
@@ -542,7 +554,7 @@ export const api = {
             method: 'GET',
             headers: getHeaders(),
         });
-        return handleResponse(response);
+        return handleAuthenticatedResponse(response);
     },
 
     // 5. Get Subjects for User (Cached for 30 seconds)
@@ -552,7 +564,7 @@ export const api = {
                 method: 'GET',
                 headers: getHeaders(),
             });
-            return handleResponse(response);
+            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -562,7 +574,7 @@ export const api = {
             method: 'GET',
             headers: getHeaders(),
         });
-        return handleResponse(response);
+        return handleAuthenticatedResponse(response);
     },
 
     // 8. Get lessonById for lessonView Page
@@ -571,7 +583,7 @@ export const api = {
             method: 'GET',
             headers: getHeaders(),
         });
-        return handleResponse(response);
+        return handleAuthenticatedResponse(response);
     },
 
     // ─── PLATFORM ADMIN APIs (Separate Auth System: sasnaka_admin_token) ──────

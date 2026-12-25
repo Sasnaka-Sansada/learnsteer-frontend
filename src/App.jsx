@@ -1,5 +1,7 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
+import { api } from './services/api';
+import { getToken, isTokenValid } from './utils/auth';
 
 // Layout Component
 import SideBarLayout from './components/SideBarLayout';
@@ -41,7 +43,32 @@ const RouteLoader = () => (
 );
 
 function App() {
-    const location = useLocation();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const checkTokenExpiration = () => {
+            const token = getToken();
+            if (token && !isTokenValid(token)) {
+                void api.logout();
+                navigate('/login', { replace: true });
+            }
+        };
+
+        const handleStorage = (event) => {
+            if (event.key === 'sasnaka_token') checkTokenExpiration();
+        };
+
+        checkTokenExpiration();
+        const intervalId = window.setInterval(checkTokenExpiration, 30000);
+        window.addEventListener('storage', handleStorage);
+        document.addEventListener('visibilitychange', checkTokenExpiration);
+
+        return () => {
+            window.clearInterval(intervalId);
+            window.removeEventListener('storage', handleStorage);
+            document.removeEventListener('visibilitychange', checkTokenExpiration);
+        };
+    }, [navigate]);
 
     return (
         <>
