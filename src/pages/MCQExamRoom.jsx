@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { Clock, ArrowRight, ArrowLeft, BookOpen, Search } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import { api } from "../services/api";
@@ -31,6 +38,7 @@ import { FooterBar, FeedbackBar } from "../components/exam/ExamFooter";
 import NavigatorSheet from "../components/exam/NavigatorSheet";
 import { PauseModal, ConfirmSubmitModal } from "../components/exam/ExamModals";
 import ResultScreen from "../components/exam/ResultScreen";
+import { QuizStartScreen } from "../components/exam/QuizStartScreen";
 
 const QUIZZES_PER_PAGE = 4;
 
@@ -54,9 +62,12 @@ const getVisiblePageNumbers = (currentPage, totalPages) => {
 };
 // Lower-case, trim and squeeze runs of spaces so "unit  3" matches "unit 3"
 const normalizeSearchText = (value) =>
-  String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  String(value ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 
-export default function MCQExamRoom() {
+export function MCQExamRoom() {
   const navigate = useNavigate();
   const location = useLocation();
   const { quizId: paramQuizId } = useParams();
@@ -66,7 +77,11 @@ export default function MCQExamRoom() {
   const isInitialRetake = Boolean(location.state?.retake);
 
   const initialStorageQuizId = useMemo(() => {
-    if (routeQuizId !== null && routeQuizId !== undefined && routeQuizId !== "") {
+    if (
+      routeQuizId !== null &&
+      routeQuizId !== undefined &&
+      routeQuizId !== ""
+    ) {
       return String(routeQuizId);
     }
     if (initialExamData) {
@@ -76,62 +91,75 @@ export default function MCQExamRoom() {
   }, [routeQuizId, initialExamData]);
 
   const initialSavedProgress = useMemo(() => {
-    if (!initialExamData || isInitialRetake || !initialStorageQuizId) return null;
+    if (!initialExamData || isInitialRetake || !initialStorageQuizId)
+      return null;
     return loadExamProgress(initialStorageQuizId);
   }, [initialExamData, isInitialRetake, initialStorageQuizId]);
 
   const { isLoggedIn } = useAuth();
 
   // Normalize incoming API payload (or fetch from `api.startQuiz(routeQuizId)`)
+  const [hasStarted, setHasStarted] = useState(false);
   const [rawExamData, setRawExamData] = useState(initialExamData);
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
   const pageFromUrl = Number.parseInt(searchParams.get("page") ?? "", 10);
-  const quizPage = Number.isInteger(pageFromUrl) && pageFromUrl > 0 ? pageFromUrl : 1;
+  const quizPage =
+    Number.isInteger(pageFromUrl) && pageFromUrl > 0 ? pageFromUrl : 1;
   const [quizSearch, setQuizSearch] = useState("");
   const [isLoading, setIsLoading] = useState(!initialExamData);
   const [loadError, setLoadError] = useState(null);
-  const isPickerMode = !initialExamData && (routeQuizId === null || routeQuizId === undefined || String(routeQuizId).trim() === "");
+  const isPickerMode =
+    !initialExamData &&
+    (routeQuizId === null ||
+      routeQuizId === undefined ||
+      String(routeQuizId).trim() === "");
   const [hydratedQuizId, setHydratedQuizId] = useState(() =>
-    initialExamData && !isInitialRetake ? initialStorageQuizId : null
+    initialExamData && !isInitialRetake ? initialStorageQuizId : null,
   );
   const [timerResetKey, setTimerResetKey] = useState(0);
 
   const [startedAt, setStartedAt] = useState(
-    () =>
-      initialSavedProgress?.startedAt ??
-      (initialExamData ? new Date().toISOString() : null)
-  );
+  () => initialSavedProgress?.startedAt ?? null,
+)
   const [currentQIndex, setCurrentQIndex] = useState(() =>
     clampQuestionIndex(
       initialSavedProgress?.currentQIndex ?? 0,
-      initialExamData ? normalizeExamData(initialExamData).questions.length : 0
-    )
+      initialExamData ? normalizeExamData(initialExamData).questions.length : 0,
+    ),
   );
-  const [answers, setAnswers] = useState(() => initialSavedProgress?.answers ?? {});
-  const [flagged, setFlagged] = useState(() => initialSavedProgress?.flagged ?? {});
-  const [checked, setChecked] = useState(() => initialSavedProgress?.checked ?? {});
+  const [answers, setAnswers] = useState(
+    () => initialSavedProgress?.answers ?? {},
+  );
+  const [flagged, setFlagged] = useState(
+    () => initialSavedProgress?.flagged ?? {},
+  );
+  const [checked, setChecked] = useState(
+    () => initialSavedProgress?.checked ?? {},
+  );
   const [streak, setStreak] = useState(() =>
-    Number.isFinite(initialSavedProgress?.streak) ? initialSavedProgress.streak : 0
+    Number.isFinite(initialSavedProgress?.streak)
+      ? initialSavedProgress.streak
+      : 0,
   );
   const [soundOn, setSoundOn] = useState(() =>
     typeof initialSavedProgress?.soundOn === "boolean"
       ? initialSavedProgress.soundOn
-      : true
+      : true,
   );
 
   const [isPaused, setIsPaused] = useState(() =>
     typeof initialSavedProgress?.isPaused === "boolean"
       ? initialSavedProgress.isPaused
-      : false
+      : false,
   );
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionInfo, setSubmissionInfo] = useState(
-    () => initialSavedProgress?.submissionInfo ?? null
+    () => initialSavedProgress?.submissionInfo ?? null,
   );
   const [examFinished, setExamFinished] = useState(
-    () => initialSavedProgress?.submitted === true
+    () => initialSavedProgress?.submitted === true,
   );
 
   const latestLocationRef = useRef(location);
@@ -165,20 +193,24 @@ export default function MCQExamRoom() {
         clearRetakeFromRouteState();
       } else {
         const saved = loadExamProgress(resolvedId);
-        setCurrentQIndex(clampQuestionIndex(saved?.currentQIndex ?? 0, totalCount));
+        setCurrentQIndex(
+          clampQuestionIndex(saved?.currentQIndex ?? 0, totalCount),
+        );
         setAnswers(saved?.answers ?? {});
         setFlagged(saved?.flagged ?? {});
         setChecked(saved?.checked ?? {});
         setStreak(Number.isFinite(saved?.streak) ? saved.streak : 0);
         setSoundOn(typeof saved?.soundOn === "boolean" ? saved.soundOn : true);
-        setIsPaused(typeof saved?.isPaused === "boolean" ? saved.isPaused : false);
+        setIsPaused(
+          typeof saved?.isPaused === "boolean" ? saved.isPaused : false,
+        );
         setSubmissionInfo(saved?.submissionInfo ?? null);
         setExamFinished(saved?.submitted === true);
-        setStartedAt(saved?.startedAt ?? new Date().toISOString());
+        setStartedAt(saved?.startedAt ?? null) 
       }
       setHydratedQuizId(resolvedId);
     },
-    [clearRetakeFromRouteState]
+    [clearRetakeFromRouteState],
   );
 
   const fetchAvailableQuizzes = useCallback(async () => {
@@ -189,12 +221,12 @@ export default function MCQExamRoom() {
       const list = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
-        ? res.data
-        : Array.isArray(res?.quizzes)
-        ? res.quizzes
-        : Array.isArray(res?.data?.quizzes)
-        ? res.data.quizzes
-        : [];
+          ? res.data
+          : Array.isArray(res?.quizzes)
+            ? res.quizzes
+            : Array.isArray(res?.data?.quizzes)
+              ? res.data.quizzes
+              : [];
       setAvailableQuizzes(list);
     } catch (error) {
       // The server answers "no mock exams live" with a 404 when a student has no exams yet.
@@ -231,13 +263,18 @@ export default function MCQExamRoom() {
   }, [routeQuizId, applyQuizState]);
 
   useEffect(() => {
+  if (hasStarted && !startedAt) {
+    setStartedAt(new Date().toISOString());
+  }
+}, [hasStarted, startedAt]);
+  useEffect(() => {
     if (!isLoggedIn) return;
     if (initialExamData) {
       if (isInitialRetake && initialStorageQuizId) {
         applyQuizState(
           initialStorageQuizId,
           normalizeExamData(initialExamData).questions.length,
-          true
+          true,
         );
       }
       return;
@@ -247,16 +284,25 @@ export default function MCQExamRoom() {
       return;
     }
     fetchQuiz();
-  }, [isLoggedIn, initialExamData, isInitialRetake, initialStorageQuizId, isPickerMode, applyQuizState, fetchAvailableQuizzes, fetchQuiz]);
+  }, [
+    isLoggedIn,
+    initialExamData,
+    isInitialRetake,
+    initialStorageQuizId,
+    isPickerMode,
+    applyQuizState,
+    fetchAvailableQuizzes,
+    fetchQuiz,
+  ]);
 
   // Search quizzes by title, description, medium, or ID
   const filteredQuizzes = useMemo(() => {
     const search = normalizeSearchText(quizSearch);
     if (!search) return availableQuizzes;
     return availableQuizzes.filter((quiz) =>
-      [quiz.title, quiz.description, quiz.id ?? quiz.quiz_id, quiz.medium].some((field) =>
-        normalizeSearchText(field).includes(search)
-      )
+      [quiz.title, quiz.description, quiz.id ?? quiz.quiz_id, quiz.medium].some(
+        (field) => normalizeSearchText(field).includes(search),
+      ),
     );
   }, [availableQuizzes, quizSearch]);
 
@@ -266,7 +312,11 @@ export default function MCQExamRoom() {
   }, [rawExamData]);
 
   const storageQuizId = useMemo(() => {
-    if (routeQuizId !== null && routeQuizId !== undefined && routeQuizId !== "") {
+    if (
+      routeQuizId !== null &&
+      routeQuizId !== undefined &&
+      routeQuizId !== ""
+    ) {
       return String(routeQuizId);
     }
     if (rawExamData) {
@@ -283,14 +333,20 @@ export default function MCQExamRoom() {
 
   const timeLeft = useExamTimer(
     examSeconds,
-    isPaused || isLoading || !isLoggedIn,
+    isPaused || isLoading || !isLoggedIn || !hasStarted,
     examFinished,
     storageQuizId ?? "default",
-    timerResetKey
+    timerResetKey,
   );
 
   useEffect(() => {
-    if (!isLoggedIn || isLoading || !rawExamData || !storageQuizId || hydratedQuizId !== storageQuizId) {
+    if (
+      !isLoggedIn ||
+      isLoading ||
+      !rawExamData ||
+      !storageQuizId ||
+      hydratedQuizId !== storageQuizId
+    ) {
       return;
     }
     saveExamProgress(storageQuizId, {
@@ -332,15 +388,22 @@ export default function MCQExamRoom() {
 
   const currentQuestion = questions[safeQIndex];
   const selectedId = currentQuestion ? answers[currentQuestion.id] : undefined;
-  const isChecked = currentQuestion ? checked[currentQuestion.id] === true : false;
+  const isChecked = currentQuestion
+    ? checked[currentQuestion.id] === true
+    : false;
   const isCorrect = isAnswerCorrect(currentQuestion, selectedId);
   const isLast = safeQIndex === totalQuestions - 1;
   const modalOpen = isPaused || showGrid || showConfirmSubmit || examFinished;
 
-  const answeredCount = displayQuestions.filter((q) => answers[q.id] !== undefined).length;
-  const answeredPercentage = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+  const answeredCount = displayQuestions.filter(
+    (q) => answers[q.id] !== undefined,
+  ).length;
+  const answeredPercentage =
+    totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
   const hasAnswerKeys = examHasAnswerKeys(displayExam);
-  const correctQuestions = displayQuestions.filter((q) => isAnswerCorrect(q, answers[q.id]));
+  const correctQuestions = displayQuestions.filter((q) =>
+    isAnswerCorrect(q, answers[q.id]),
+  );
   const correctCount = submissionInfo?.correctCount ?? correctQuestions.length;
   const earnedPoints =
     submissionInfo?.score ??
@@ -352,8 +415,6 @@ export default function MCQExamRoom() {
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionId }));
     playSound("select", soundOn);
   };
-
-  
 
   const handleCheck = () => {
     if (
@@ -375,7 +436,10 @@ export default function MCQExamRoom() {
 
   const toggleFlag = () => {
     if (!currentQuestion || modalOpen) return;
-    setFlagged((prev) => ({ ...prev, [currentQuestion.id]: !prev[currentQuestion.id] }));
+    setFlagged((prev) => ({
+      ...prev,
+      [currentQuestion.id]: !prev[currentQuestion.id],
+    }));
     playSound("flag", soundOn);
   };
 
@@ -414,7 +478,10 @@ export default function MCQExamRoom() {
         const payload = buildSubmissionPayload(exam, answers, startedAt);
         const submitRes = await api.submitQuiz(payload);
         const submittedId =
-          submitRes?.data?.id ?? submitRes?.id ?? submitRes?.submission_id ?? null;
+          submitRes?.data?.id ??
+          submitRes?.id ??
+          submitRes?.submission_id ??
+          null;
 
         let gradedSource = submitRes;
         try {
@@ -422,7 +489,7 @@ export default function MCQExamRoom() {
           const matchedSubmission = findMatchingSubmission(
             historyRes,
             exam.id,
-            submittedId
+            submittedId,
           );
           if (matchedSubmission) {
             gradedSource = matchedSubmission;
@@ -445,7 +512,7 @@ export default function MCQExamRoom() {
   };
 
   useExamKeyboard({
-    disabled: modalOpen || !currentQuestion,
+    disabled: !hasStarted || modalOpen || !currentQuestion,
     options: currentQuestion?.options ?? [],
     onSelect: handleOptionSelect,
     onEnter: () =>
@@ -454,7 +521,9 @@ export default function MCQExamRoom() {
           ? handleContinue()
           : handleCheck()
         : handleContinue(),
-    onNext: () => { if (!isChecked) handleNext(); },
+    onNext: () => {
+      if (!isChecked) handleNext();
+    },
     onPrev: handlePrev,
   });
 
@@ -485,7 +554,9 @@ export default function MCQExamRoom() {
     return (
       <LayoutWrapper isLoggedIn={isLoggedIn}>
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center text-brand-ink">
-          <h1 className="font-heading text-2xl font-extrabold mb-2">Unable to load exam</h1>
+          <h1 className="font-heading text-2xl font-extrabold mb-2">
+            Unable to load exam
+          </h1>
           <p className="text-sm text-brand-slate mb-5 max-w-md">{loadError}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
@@ -512,16 +583,28 @@ export default function MCQExamRoom() {
     if (availableQuizzes.length === 0) {
       return (
         <LayoutWrapper isLoggedIn={isLoggedIn}>
-          <QuizOverdueCard onRetry={fetchAvailableQuizzes} onBack={() => navigate("/dashboard")} />
+          <QuizOverdueCard
+            onRetry={fetchAvailableQuizzes}
+            onBack={() => navigate("/dashboard")}
+          />
         </LayoutWrapper>
       );
     }
 
-    const totalQuizPages = Math.max(1, Math.ceil(filteredQuizzes.length / QUIZZES_PER_PAGE));
+    const totalQuizPages = Math.max(
+      1,
+      Math.ceil(filteredQuizzes.length / QUIZZES_PER_PAGE),
+    );
     const safeQuizPage = Math.min(Math.max(1, quizPage), totalQuizPages);
     const quizStartIndex = (safeQuizPage - 1) * QUIZZES_PER_PAGE;
-    const paginatedQuizzes = filteredQuizzes.slice(quizStartIndex, quizStartIndex + QUIZZES_PER_PAGE);
-    const showingEnd = Math.min(quizStartIndex + QUIZZES_PER_PAGE, filteredQuizzes.length);
+    const paginatedQuizzes = filteredQuizzes.slice(
+      quizStartIndex,
+      quizStartIndex + QUIZZES_PER_PAGE,
+    );
+    const showingEnd = Math.min(
+      quizStartIndex + QUIZZES_PER_PAGE,
+      filteredQuizzes.length,
+    );
     const pageNumbers = getVisiblePageNumbers(safeQuizPage, totalQuizPages);
 
     // Page 1 keeps the address clean; other pages are kept as ?page=N so a reload or Back stays on that page
@@ -555,7 +638,8 @@ export default function MCQExamRoom() {
                 Choose an exam below when you are ready to begin.
                 {filteredQuizzes.length > QUIZZES_PER_PAGE && (
                   <span className="ml-1.5 font-semibold text-brand-ink/80">
-                    (Showing {quizStartIndex + 1}–{showingEnd} of {filteredQuizzes.length})
+                    (Showing {quizStartIndex + 1}–{showingEnd} of{" "}
+                    {filteredQuizzes.length})
                   </span>
                 )}
               </p>
@@ -588,7 +672,10 @@ export default function MCQExamRoom() {
           </div>
 
           {filteredQuizzes.length === 0 && (
-            <div role="status" className="bg-white border border-dashed border-[#C3C6D7] rounded-2xl px-5 py-12 text-center">
+            <div
+              role="status"
+              className="bg-white border border-dashed border-[#C3C6D7] rounded-2xl px-5 py-12 text-center"
+            >
               <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
                 <Search size={19} className="text-brand-slate" />
               </div>
@@ -596,7 +683,8 @@ export default function MCQExamRoom() {
                 No quizzes found
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-brand-slate">
-                We looked at the title, description, medium and ID of each exam. Try a different word.
+                We looked at the title, description, medium and ID of each exam.
+                Try a different word.
               </p>
             </div>
           )}
@@ -636,7 +724,10 @@ export default function MCQExamRoom() {
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-slate">
-                      <BookOpen size={13} className="text-sky-2 transition-transform duration-300 group-hover:scale-110" />
+                      <BookOpen
+                        size={13}
+                        className="text-sky-2 transition-transform duration-300 group-hover:scale-110"
+                      />
                       MCQ Practice
                     </span>
                     <div className="relative group/btn inline-block">
@@ -645,14 +736,21 @@ export default function MCQExamRoom() {
                         className="pointer-events-none opacity-0 translate-y-1 group-hover/btn:opacity-100 group-hover/btn:translate-y-0 transition-all duration-200 absolute bottom-full right-0 mb-2 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-brand-ink text-white text-[11px] font-semibold shadow-lg flex items-center gap-1.5 z-20"
                       >
                         <span className="relative flex h-2 w-2 flex-shrink-0">
-                          <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${Number(q.active_students ?? q.live_count ?? 0) > 0 ? 'animate-ping bg-emerald-400' : 'bg-slate-400'}`} />
-                          <span className={`relative inline-flex rounded-full h-2 w-2 ${Number(q.active_students ?? q.live_count ?? 0) > 0 ? 'bg-emerald-400' : 'bg-slate-400'}`} />
+                          <span
+                            className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${Number(q.active_students ?? q.live_count ?? 0) > 0 ? "animate-ping bg-emerald-400" : "bg-slate-400"}`}
+                          />
+                          <span
+                            className={`relative inline-flex rounded-full h-2 w-2 ${Number(q.active_students ?? q.live_count ?? 0) > 0 ? "bg-emerald-400" : "bg-slate-400"}`}
+                          />
                         </span>
                         <span>
                           {(() => {
-                            const activeCount = Number(q.active_students ?? q.live_count ?? 0);
-                            if (activeCount <= 0) return 'No students in exam room right now';
-                            return `${activeCount} ${activeCount === 1 ? 'student' : 'students'} currently trying`;
+                            const activeCount = Number(
+                              q.active_students ?? q.live_count ?? 0,
+                            );
+                            if (activeCount <= 0)
+                              return "No students in exam room right now";
+                            return `${activeCount} ${activeCount === 1 ? "student" : "students"} currently trying`;
                           })()}
                         </span>
                       </div>
@@ -662,7 +760,10 @@ export default function MCQExamRoom() {
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-ink hover:bg-sky-deep text-white text-xs font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer"
                       >
                         <span>Start Exam</span>
-                        <ArrowRight size={13} className="transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+                        <ArrowRight
+                          size={13}
+                          className="transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                        />
                       </button>
                     </div>
                   </div>
@@ -692,7 +793,10 @@ export default function MCQExamRoom() {
 
                 {pageNumbers.map((item) =>
                   typeof item === "string" ? (
-                    <span key={item} className="px-1.5 text-xs font-bold text-brand-slate">
+                    <span
+                      key={item}
+                      className="px-1.5 text-xs font-bold text-brand-slate"
+                    >
                       ...
                     </span>
                   ) : (
@@ -709,7 +813,7 @@ export default function MCQExamRoom() {
                     >
                       {item}
                     </button>
-                  )
+                  ),
                 )}
 
                 <button
@@ -728,13 +832,33 @@ export default function MCQExamRoom() {
       </LayoutWrapper>
     );
   }
-
+  if (!hasStarted & !examFinished) {
+   
+    return (
+      <>
+        <LayoutWrapper isLoggedIn={isLoggedIn}>
+          <QuizStartScreen
+            quiz={exam}
+            onBegin={() => {
+              setHasStarted(true)
+            }
+            }
+            onBack={() => navigate(-1)}
+          />
+        </LayoutWrapper>
+      </>
+    );
+  }
   if (totalQuestions === 0 || !currentQuestion) {
     return (
       <LayoutWrapper isLoggedIn={isLoggedIn}>
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center text-brand-ink">
-          <h1 className="font-heading text-2xl font-extrabold mb-2">{exam.title}</h1>
-          <p className="text-sm text-brand-slate mb-5">No questions are available in this exam yet.</p>
+          <h1 className="font-heading text-2xl font-extrabold mb-2">
+            {exam.title}
+          </h1>
+          <p className="text-sm text-brand-slate mb-5">
+            No questions are available in this exam yet.
+          </p>
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -855,5 +979,14 @@ export default function MCQExamRoom() {
 }
 
 const LayoutWrapper = ({ isLoggedIn, children }) => {
-  return isLoggedIn ? <SideBarLayout>{children}</SideBarLayout> : <>{children}</>;
+  return isLoggedIn ? (
+    <SideBarLayout>{children}</SideBarLayout>
+  ) : (
+    <>{children}</>
+  );
 };
+
+export default function MCQExamRoomRoute() {
+  const { quizId } = useParams();
+  return <MCQExamRoom key={quizId ?? "picker"} />;
+}
