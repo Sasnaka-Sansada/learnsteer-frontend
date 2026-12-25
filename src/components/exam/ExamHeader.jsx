@@ -46,21 +46,21 @@ export default function ExamHeader({
         <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-brand-navy/60 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-            {/* Row 1 on mobile: Close button + right controls */}
-            <div className="flex items-center gap-1.5 sm:contents">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
+            {/* Row 1 below lg: Close button + right controls */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 lg:contents">
               <button
                 type="button"
                 onClick={handleEndExam}
                 aria-label="End exam"
-                className={`w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 sm:w-10 sm:h-10 shrink-0 sm:order-1 flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-[#D9492F] border border-white/10 rounded-full transition-colors ${focusRing}`}
+                className={`w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 sm:w-10 sm:h-10 shrink-0 lg:order-1 flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-[#D9492F] border border-white/10 rounded-full transition-colors ${focusRing}`}
               >
                 <X className="w-4 h-4" strokeWidth={3} />
               </button>
 
-              <div className="flex-1 sm:hidden" />
+              <div className="flex-1 lg:hidden" />
 
-              <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 sm:order-5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0 lg:order-5">
                 <StreakBadge streak={streak} />
                 <TimerBadge timeLeft={timeLeft} />
 
@@ -73,9 +73,9 @@ export default function ExamHeader({
               </div>
             </div>
 
-            {/* Row 2 on mobile: Answered count + quiz title */}
-            <div className="flex items-center gap-2 min-w-0 sm:contents">
-              <div className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-md rounded-full pl-1.5 pr-2.5 sm:pl-2 sm:pr-3.5 py-1 sm:py-1.5 border border-white/10 sm:order-2">
+            {/* Row 2 below lg: Answered count + quiz title */}
+            <div className="flex items-center gap-2 min-w-0 lg:contents">
+              <div className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-md rounded-full pl-1.5 pr-2.5 sm:pl-2 sm:pr-3.5 py-1 sm:py-1.5 border border-white/10 lg:order-2">
                 <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
                   <Check size={11} className="text-white" strokeWidth={3} />
                 </div>
@@ -85,12 +85,12 @@ export default function ExamHeader({
               </div>
 
               {examTitle && (
-                <span className="min-w-0 flex-1 text-[11px] sm:text-xs font-bold text-white/75 truncate text-right sm:text-left sm:max-w-[280px] sm:order-3">
+                <span className="min-w-0 flex-1 text-[11px] sm:text-xs font-bold text-white/75 truncate text-right lg:text-left lg:max-w-[280px] lg:order-3">
                   {examTitle}
                 </span>
               )}
 
-              <div className="hidden sm:block sm:flex-1 sm:min-w-0 sm:order-4" />
+              <div className="hidden lg:block lg:flex-1 lg:min-w-0 lg:order-4" />
             </div>
           </div>
 
