@@ -59,7 +59,7 @@ const clearOwnSessionStorage = () => {
     }
 };
 
-const clearClientSessionCaches = () => {
+const clearClientSessionCaches = ({ preserveExamProgress = false } = {}) => {
     if (typeof window === 'undefined') return;
 
     try {
@@ -71,7 +71,9 @@ const clearClientSessionCaches = () => {
         // ignore storage errors
     }
 
-    clearAllExamProgress();
+    if (!preserveExamProgress) {
+        clearAllExamProgress();
+    }
 
     clearOwnSessionStorage();
 
@@ -114,28 +116,29 @@ const cachedFetch = async (cacheKey, ttlMs, fetcher) => {
     return promise;
 };
 
-// Helper to get headers with Token
-const getHeaders = () => {
-    const token = localStorage.getItem('sasnaka_token');
-    return {
-        'Content-Type': 'application/json',
-        ...(token && { 'Authorization': `Bearer ${token}` })
-    };
-};
-
 // Helper to handle API errors globally
-const handleResponse = async (response, { authenticated = false } = {}) => {
+const handleResponse = async (
+    response,
+    { authenticated = false, requestEpoch = sessionEpoch, requestToken = null } = {}
+) => {
     if (!response.ok) {
         // Try to parse the error JSON body
         const errorData = await response.json().catch(() => ({}));
 
         const message = errorData.message || errorData.error || errorData.detail || `Request failed with status ${response.status}`;
-        const invalidToken = /\b(?:invalid|expired|malformed|revoked)\b.*\btoken\b|\btoken\b.*\b(?:invalid|expired|malformed|revoked)\b/i.test(message);
-        if (authenticated && localStorage.getItem('sasnaka_token') && (response.status === 401 || invalidToken)) {
-            abortAllRequests();
-            clearClientSessionCaches();
-            if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-                window.location.replace('/login');
+        if (authenticated && response.status === 401) {
+            const currentToken = localStorage.getItem('sasnaka_token');
+            const isSameSession =
+                Boolean(currentToken) &&
+                requestEpoch === sessionEpoch &&
+                (requestToken === null || requestToken === currentToken);
+
+            if (isSameSession) {
+                abortAllRequests();
+                clearClientSessionCaches({ preserveExamProgress: true });
+                if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+                    window.location.replace('/login');
+                }
             }
         }
 
@@ -145,7 +148,21 @@ const handleResponse = async (response, { authenticated = false } = {}) => {
     return response.json();
 };
 
-const handleAuthenticatedResponse = (response) => handleResponse(response, { authenticated: true });
+const authenticatedFetchJson = async (url, options = {}) => {
+    const requestEpoch = sessionEpoch;
+    const requestToken = localStorage.getItem('sasnaka_token');
+    const headers = {
+        'Content-Type': 'application/json',
+        ...(requestToken && { 'Authorization': `Bearer ${requestToken}` }),
+        ...(options.headers || {}),
+    };
+    const response = await trackedFetch(url, { ...options, headers });
+    return handleResponse(response, {
+        authenticated: true,
+        requestEpoch,
+        requestToken,
+    });
+};
 
 export const api = {
     // 1. LOGIN
@@ -279,11 +296,9 @@ export const api = {
         return cachedFetch('me', 5 * 60 * 1000, async () => {
             const requestEpoch = sessionEpoch;
             try {
-                const response = await trackedFetch(`${BASE_URL}/auth/me`, {
+                const data = await authenticatedFetchJson(`${BASE_URL}/auth/me`, {
                     method: 'GET',
-                    headers: getHeaders(),
                 });
-                const data = await handleAuthenticatedResponse(response);
                 if (requestEpoch !== sessionEpoch || !localStorage.getItem('sasnaka_token')) {
                     return null;
                 }
@@ -361,12 +376,24 @@ export const api = {
         }
     },
 
+    // Clear an expired or invalidated client session without wiping saved exam progress
+    clearExpiredSession: () => {
+        abortAllRequests();
+        clearClientSessionCaches({ preserveExamProgress: true });
+    },
+
     // 1e. UPDATE PROFILE
     updateProfile: async (profileData) => {
         memCache.delete('me');
+        const requestEpoch = sessionEpoch;
+        const requestToken = localStorage.getItem('sasnaka_token');
+        const headers = {
+            'Content-Type': 'application/json',
+            ...(requestToken && { 'Authorization': `Bearer ${requestToken}` }),
+        };
         let response = await trackedFetch(`${BASE_URL}/auth/profile`, {
             method: 'PUT',
-            headers: getHeaders(),
+            headers,
             body: JSON.stringify(profileData),
         });
 
@@ -374,12 +401,16 @@ export const api = {
         if (response.status === 404) {
             response = await trackedFetch(`${BASE_URL}/auth/update-student`, {
                 method: 'PUT',
-                headers: getHeaders(),
+                headers,
                 body: JSON.stringify(profileData),
             });
         }
 
-        const res = await handleAuthenticatedResponse(response);
+        const res = await handleResponse(response, {
+            authenticated: true,
+            requestEpoch,
+            requestToken,
+        });
         // A stream/medium change returns a fresh token (the old one still has the
         // old stream/medium). Store it and the user exactly where login does, and
         // drop responses cached with the old token.
@@ -454,11 +485,9 @@ export const api = {
             memCache.delete('dashboard');
         }
         return cachedFetch('dashboard', 5 * 60 * 1000, async () => {
-            const response = await trackedFetch(`${BASE_URL}/dashboard`, {
+            return authenticatedFetchJson(`${BASE_URL}/dashboard`, {
                 method: 'GET',
-                headers: getHeaders(),
             });
-            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -469,25 +498,21 @@ export const api = {
             memCache.delete(key);
         }
         return cachedFetch(key, 2 * 60 * 1000, async () => {
-            const response = await trackedFetch(`${BASE_URL}/dashboard/leaderboard?limit=${limit}`, {
+            return authenticatedFetchJson(`${BASE_URL}/dashboard/leaderboard?limit=${limit}`, {
                 method: 'GET',
-                headers: getHeaders(),
             });
-            return handleAuthenticatedResponse(response);
         });
     },
-    
+
     // 2. GET QUIZZES (Dashboard & Quiz Availability - deduplicated & cached)
     getQuizzes: async ({ force = false } = {}) => {
         if (force) {
             memCache.delete('quizzes');
         }
         return cachedFetch('quizzes', 60 * 1000, async () => {
-            const response = await trackedFetch(`${BASE_URL}/quizzes?limit=100`, {
+            return authenticatedFetchJson(`${BASE_URL}/quizzes?limit=100`, {
                 method: 'GET',
-                headers: getHeaders(),
             });
-            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -497,12 +522,12 @@ export const api = {
         const availableQuizzes = Array.isArray(quizzesRes)
             ? quizzesRes
             : Array.isArray(quizzesRes?.data)
-            ? quizzesRes.data
-            : Array.isArray(quizzesRes?.quizzes)
-            ? quizzesRes.quizzes
-            : Array.isArray(quizzesRes?.data?.quizzes)
-            ? quizzesRes.data.quizzes
-            : [];
+                ? quizzesRes.data
+                : Array.isArray(quizzesRes?.quizzes)
+                    ? quizzesRes.quizzes
+                    : Array.isArray(quizzesRes?.data?.quizzes)
+                        ? quizzesRes.data.quizzes
+                        : [];
 
         if (availableQuizzes.length === 0) {
             throw new Error('Quiz not found');
@@ -527,11 +552,9 @@ export const api = {
         }
 
         return cachedFetch(`quiz_start_${targetId}`, 15000, async () => {
-            const response = await trackedFetch(`${BASE_URL}/quizzes/${targetId}/start`, {
+            return authenticatedFetchJson(`${BASE_URL}/quizzes/${targetId}/start`, {
                 method: 'GET',
-                headers: getHeaders(),
             });
-            return handleAuthenticatedResponse(response);
         });
     },
 
@@ -541,49 +564,39 @@ export const api = {
         if (typeof window !== 'undefined') {
             window.dispatchEvent(new Event('sasnaka_dashboard_invalidate'));
         }
-        const response = await trackedFetch(`${BASE_URL}/create_submission`, {
+        return authenticatedFetchJson(`${BASE_URL}/create_submission`, {
             method: 'POST',
-            headers: getHeaders(),
             body: JSON.stringify(submissionData),
         });
-        return handleAuthenticatedResponse(response);
     },
 
     getQuizHistory: async () => {
-        const response = await trackedFetch(`${BASE_URL}/get_submissions`, {
+        return authenticatedFetchJson(`${BASE_URL}/get_submissions`, {
             method: 'GET',
-            headers: getHeaders(),
         });
-        return handleAuthenticatedResponse(response);
     },
 
     // 5. Get Subjects for User (Cached for 30 seconds)
     subjects: async () => {
         return cachedFetch('subjects', 30000, async () => {
-            const response = await trackedFetch(`${BASE_URL}/subjects`, {
+            return authenticatedFetchJson(`${BASE_URL}/subjects`, {
                 method: 'GET',
-                headers: getHeaders(),
             });
-            return handleAuthenticatedResponse(response);
         });
     },
 
     // 7. Get Specific Subject Lessonlist 
     lessonListSpecificSubject: async (id) => {
-        const response = await trackedFetch(`${BASE_URL}/subjects/${id}/lessonlist`, {
+        return authenticatedFetchJson(`${BASE_URL}/subjects/${id}/lessonlist`, {
             method: 'GET',
-            headers: getHeaders(),
         });
-        return handleAuthenticatedResponse(response);
     },
 
     // 8. Get lessonById for lessonView Page
     lessonView: async (id) => {
-        const response = await trackedFetch(`${BASE_URL}/lessons/${id}`, {
+        return authenticatedFetchJson(`${BASE_URL}/lessons/${id}`, {
             method: 'GET',
-            headers: getHeaders(),
         });
-        return handleAuthenticatedResponse(response);
     },
 
     // ─── PLATFORM ADMIN APIs (Separate Auth System: sasnaka_admin_token) ──────
@@ -753,6 +766,6 @@ export const api = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
-        }).catch(() => {});
+        }).catch(() => { });
     },
 };

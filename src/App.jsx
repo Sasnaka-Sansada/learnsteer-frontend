@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { api } from './services/api';
 import { getToken, isTokenValid } from './utils/auth';
 
@@ -43,19 +43,22 @@ const RouteLoader = () => (
 );
 
 function App() {
-    const navigate = useNavigate();
-
     useEffect(() => {
         const checkTokenExpiration = () => {
             const token = getToken();
             if (token && !isTokenValid(token)) {
-                void api.logout();
-                navigate('/login', { replace: true });
+                api.clearExpiredSession();
             }
         };
 
         const handleStorage = (event) => {
-            if (event.key === 'sasnaka_token') checkTokenExpiration();
+            if (event.key === 'sasnaka_token' || event.key === null) {
+                if (!getToken()) {
+                    api.clearExpiredSession();
+                } else {
+                    checkTokenExpiration();
+                }
+            }
         };
 
         checkTokenExpiration();
@@ -68,7 +71,7 @@ function App() {
             window.removeEventListener('storage', handleStorage);
             document.removeEventListener('visibilitychange', checkTokenExpiration);
         };
-    }, [navigate]);
+    }, []);
 
     return (
         <>
