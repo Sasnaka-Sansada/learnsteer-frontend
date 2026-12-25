@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '../config/env';
 import { clearAllExamProgress } from '../utils/examProgressStorage';
+import { isProtectedRoute } from '../utils/auth';
 
 const BASE_URL = API_BASE_URL;
 
@@ -136,7 +137,10 @@ const handleResponse = async (
             if (isSameSession) {
                 abortAllRequests();
                 clearClientSessionCaches({ preserveExamProgress: true });
-                if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+                if (
+                    typeof window !== 'undefined' &&
+                    isProtectedRoute(window.location.pathname)
+                ) {
                     window.location.replace('/login');
                 }
             }

@@ -1,5 +1,15 @@
 const TOKEN_KEY = "sasnaka_token";
 const USER_KEY = "sasnaka_user";
+const PROTECTED_ROUTE_PATTERNS = [
+    /^\/(?:dashboard|dash|profile|studentdashboard|subjectlist|revision|pastpapers|progress|coming-soon)$/,
+    /^\/exam\/[^/]+$/,
+    /^\/subjecthub\/[^/]+(?:\/lessonlist(?:\/lessonview\/[^/]+)?)?$/,
+    /^\/mcq-exam(?:\/[^/]+)?$/,
+];
+
+export function isProtectedRoute(pathname) {
+    return PROTECTED_ROUTE_PATTERNS.some((route) => route.test(pathname));
+}
 
 export function getToken() {
     return localStorage.getItem(TOKEN_KEY);

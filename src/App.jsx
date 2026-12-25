@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './services/api';
-import { getToken, isTokenValid } from './utils/auth';
+import { getToken, isProtectedRoute, isTokenValid } from './utils/auth';
 
 // Layout Component
 import SideBarLayout from './components/SideBarLayout';
@@ -43,11 +43,17 @@ const RouteLoader = () => (
 );
 
 function App() {
+    const location = useLocation();
+    const navigate = useNavigate();
+
     useEffect(() => {
         const checkTokenExpiration = () => {
             const token = getToken();
             if (token && !isTokenValid(token)) {
                 api.clearExpiredSession();
+                if (isProtectedRoute(location.pathname)) {
+                    navigate('/login', { replace: true });
+                }
             }
         };
 
@@ -71,7 +77,7 @@ function App() {
             window.removeEventListener('storage', handleStorage);
             document.removeEventListener('visibilitychange', checkTokenExpiration);
         };
-    }, []);
+    }, [location.pathname, navigate]);
 
     return (
         <>
