@@ -946,7 +946,6 @@ export function MCQExamRoom() {
                 questions={questions}
                 answers={answers}
                 flagged={flagged}
-                checked={checked}
                 currentQIndex={safeQIndex}
                 answeredCount={answeredCount}
                 totalQuestions={totalQuestions}
