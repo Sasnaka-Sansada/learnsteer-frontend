@@ -699,10 +699,10 @@ export default function ResultScreen({
                     </button>
                   )}
                   <button
-                    onClick={() => navigate("/pastpapers")}
+                    onClick={() => navigate("/mcq-exam")}
                     className="inline-flex items-center justify-center gap-2 bg-white/12 hover:bg-white/20 text-white rounded-full py-2.5 sm:py-3 px-4 sm:px-5 font-bold text-xs sm:text-sm border border-white/20 backdrop-blur-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
                   >
-                    Back to past papers
+                    Back to quizzes
                   </button>
                 </div>
               )}

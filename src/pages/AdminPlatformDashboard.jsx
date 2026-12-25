@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import SriLankaHeatmap from '../components/SriLankaHeatmap';
+import learnsteerMark from '../assets/learnsteer-mark.png';
 import LogoutConfirmModal from '../components/LogoutConfirmModal';
 
 const ADMIN_FEATURES = [
@@ -601,15 +602,17 @@ const AdminPlatformDashboard = () => {
       <header className="bg-white border-b border-[#E2E8F0] sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-brand-ink text-white flex items-center justify-center">
-              <ShieldCheck size={18} />
-            </div>
+            <img
+              src={learnsteerMark}
+              alt="Learn-Steer"
+              className="w-9 h-9 rounded-xl object-contain bg-white border border-[#E2E8F0] p-1 flex-shrink-0"
+            />
             <div>
               <h1 className="font-heading text-base sm:text-lg font-extrabold text-brand-ink leading-tight">
-                LS Platform Usage & Analytics
+                Learnsteer SPOC
               </h1>
               <p className="text-[11px] font-medium text-brand-slate hidden sm:block">
-                Onboarding Intelligence, Next Feature Lab & Data Analysis
+                Single Point of Control
               </p>
             </div>
           </div>
@@ -686,12 +689,6 @@ const AdminPlatformDashboard = () => {
             {/* Highlighted Live Active Users Banner */}
             <div className="relative overflow-hidden bg-gradient-to-r from-brand-ink via-[#12263F] to-[#0E3A47] text-white rounded-2xl p-5 sm:p-6 shadow-pill-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/10">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center flex-shrink-0">
-                  <span className="relative flex h-3.5 w-3.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400" />
-                  </span>
-                </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold tracking-wider uppercase">

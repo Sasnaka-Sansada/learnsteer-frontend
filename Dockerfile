@@ -31,9 +31,10 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY docker/40-env-config.sh /docker-entrypoint.d/40-env-config.sh
+COPY docker/50-public-metrics-cache.sh /docker-entrypoint.d/50-public-metrics-cache.sh
 
-RUN sed -i 's/\r$//' /docker-entrypoint.d/40-env-config.sh && \
-    chmod +x /docker-entrypoint.d/40-env-config.sh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-env-config.sh /docker-entrypoint.d/50-public-metrics-cache.sh && \
+    chmod +x /docker-entrypoint.d/40-env-config.sh /docker-entrypoint.d/50-public-metrics-cache.sh
 
 EXPOSE 80
 

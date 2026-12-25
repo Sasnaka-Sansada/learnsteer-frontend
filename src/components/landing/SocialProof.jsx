@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 /*
  * HERO_PILL_ITEMS: the short messages that rotate in the pill above the hero
@@ -14,6 +14,11 @@ import React, { useEffect, useRef, useState } from 'react';
 const HERO_PILL_ITEMS = [
   { tone: 'live', before: 'Join ', strong: '1,000+', after: ' A/L students' },
   { tone: 'live', before: '', strong: 'Biological Science', after: ' is live' },
+  { tone: 'live', before: '', strong: '100% Free', after: ' A/L prep' },
+  { tone: 'live', before: 'Keep your ', strong: 'daily streak', after: ' alive' },
+  { tone: 'live', before: 'Climb the ', strong: 'island ranks', after: '' },
+  { tone: 'live', before: 'Master ', strong: 'MCQs', after: ' faster' },
+  { tone: 'live', before: 'Built by ', strong: 'A/L top rankers', after: '' },
   { tone: 'soon', before: '', strong: '2 more streams', after: ' coming soon' },
 ];
 
@@ -26,6 +31,33 @@ const plain = (m) => `${m.before}${m.strong}${m.after}`;
 
 export default function SocialProof() {
   const [active, setActive] = useState(0);
+  const [studentCount, setStudentCount] = useState(null);
+
+  // Read daily-cached Account Created ("signed_up") count served by the frontend container
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/public-metrics.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const count = Number(json?.data?.count);
+        if (!cancelled && Number.isFinite(count) && count > 0) {
+          setStudentCount(count);
+        }
+      })
+      .catch(() => {
+        // Keep fallback value when offline or unreachable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const pillItems = useMemo(() => {
+    const label = studentCount ? `${studentCount.toLocaleString()}+` : '1,000+';
+    return HERO_PILL_ITEMS.map((item, idx) =>
+      idx === 0 ? { ...item, strong: label } : item
+    );
+  }, [studentCount]);
   // Three independent reasons to pause; the interval reads the combination.
   const hover = useRef(false); // real mouse pointer over the pill
   const kbdFocus = useRef(false); // keyboard-originated focus (:focus-visible)
@@ -89,7 +121,7 @@ export default function SocialProof() {
       togglePinned();
     }
   };
-  const tone = HERO_PILL_ITEMS[active].tone;
+  const tone = pillItems[active].tone;
 
   return (
     <div
@@ -131,14 +163,14 @@ export default function SocialProof() {
           className={`ls-hero-pill-dot flex-none ${tone === 'live' ? 'is-live animate-soft-pulse' : 'is-soon'}`}
         />
         {/* Screen readers get every message once, as static text; no live region. */}
-        <span className="sr-only">{HERO_PILL_ITEMS.map(plain).join('. ')}</span>
+        <span className="sr-only">{pillItems.map(plain).join('. ')}</span>
         {/* Visual stack: all messages share one grid cell, so the pill keeps the
             width of the longest one and the headline never shifts. */}
         <span
           aria-hidden="true"
           className="ls-hero-pill-stack text-[11.5px] sm:text-[13px] font-semibold text-brand-slate whitespace-nowrap"
         >
-          {HERO_PILL_ITEMS.map((m, i) => (
+          {pillItems.map((m, i) => (
             <span
               key={plain(m)}
               className={`ls-hero-pill-msg ${i === active ? 'is-active' : i < active ? 'is-before' : ''}`}

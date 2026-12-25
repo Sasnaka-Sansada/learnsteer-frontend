@@ -1,6 +1,5 @@
 import { X, LayoutGrid } from "lucide-react";
 import ProgressTrack from "./ProgressTrack";
-import { isAnswerCorrect } from "../../utils/examHelpers";
 import { insetBox, focusRing, GRID_STYLES } from "../../styles/examTokens";
 
 const LegendItem = ({ boxClass, label, labelClass = "text-brand-slate" }) => (
@@ -15,9 +14,7 @@ const Legend = () => (
     <LegendItem boxClass="bg-sky-2" label="Answered" />
     <LegendItem boxClass="bg-white border border-[#C3C6D7]" label="Unanswered" />
     <LegendItem boxClass="bg-[#FFB25A]/[0.16] border border-[#B05E12]" label="Flagged" />
-    <LegendItem boxClass="bg-success-bg border border-success-fg" label="Correct" />
-    <LegendItem boxClass="bg-[#D9492F]/10 border border-[#D9492F]" label="Incorrect" />
-    <LegendItem boxClass="bg-white border-2 border-sky-2" label="Current" labelClass="text-sky-2" />
+    <LegendItem boxClass="bg-white border-2 border-success-bg" label="Current" labelClass="text-sky-2" />
   </div>
 );
 
@@ -34,12 +31,11 @@ const QuestionGridButton = ({ q, status, isCurrent, onSelect }) => (
 );
 
 export default function NavigatorSheet({
-  questions, answers, flagged, checked, currentQIndex,
+  questions, answers, flagged, currentQIndex,
   answeredCount, totalQuestions, answeredPercentage,
   onSelect, onClose,
 }) {
   const statusOf = (q) => {
-    if (checked[q.id]) return isAnswerCorrect(q, answers[q.id]) ? "correct" : "wrong";
     if (answers[q.id] !== undefined) return "answered";
     if (flagged[q.id]) return "flagged";
     return "unanswered";
