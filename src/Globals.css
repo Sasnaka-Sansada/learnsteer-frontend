@@ -347,6 +347,14 @@ body {
   -webkit-transform: translateY(-4px) scale(1.025) translateZ(0) !important;
 }
 
+@font-face {
+  font-family: 'Noto Sans Sinhala';
+  src: url('/fonts/NotoSansSinhala.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 .font-sinhala {
   font-family: 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif !important;
   line-height: 1.72;
