@@ -20,6 +20,7 @@ import {
   buildSubmissionPayload,
   findMatchingSubmission,
   applySubmissionResult,
+  sortByUnit,
 } from "../utils/examHelpers";
 import { playSound } from "../utils/sounds";
 import useExamTimer from "../hooks/useExamTimer";
@@ -227,7 +228,9 @@ export function MCQExamRoom() {
             : Array.isArray(res?.data?.quizzes)
               ? res.data.quizzes
               : [];
-      setAvailableQuizzes(list);
+              const sorted = sortByUnit(list)
+      setAvailableQuizzes(sorted);
+      console.log("quizes",sorted);
     } catch (error) {
       // The server answers "no mock exams live" with a 404 when a student has no exams yet.
       // That is an empty list, not a failure, so it gets the same screen as an empty list.
