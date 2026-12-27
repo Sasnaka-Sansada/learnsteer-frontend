@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { GraduationCap, ChevronDown, AlertCircle, LogOut, ArrowRight } from 'lucide-react';
+import { GraduationCap, ChevronDown, AlertCircle, LogOut, ArrowRight, IdCard } from 'lucide-react';
 import { api } from '../services/api';
 import { selectCurrentUser, setUser } from '../store/authSlice';
 import {
@@ -11,6 +11,10 @@ import {
   hasPendingStreamSelection,
   markStreamConfirmed,
   setPendingStreamSelection,
+  isStreamMissing,
+  isNicMissing,
+  isValidSriLankanNic,
+  normalizeNic,
 } from '../utils/streamOnboarding';
 
 export default function StreamOnboardingGate() {
@@ -22,6 +26,7 @@ export default function StreamOnboardingGate() {
   const [isOpen, setIsOpen] = useState(() => hasPendingStreamSelection());
   const [selectedStream, setSelectedStream] = useState('');
   const [selectedMedium, setSelectedMedium] = useState('Sinhala');
+  const [nic, setNic] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,8 +37,14 @@ export default function StreamOnboardingGate() {
       if (pending) {
         try {
           const cached = JSON.parse(localStorage.getItem('sasnaka_user') || '{}');
+          if (cached?.stream && !isStreamMissing(cached.stream)) {
+            setSelectedStream(cached.stream);
+          }
           if (cached?.medium && MEDIUM_OPTIONS.some((m) => m.value === cached.medium)) {
             setSelectedMedium(cached.medium);
+          }
+          if (cached?.nic && !isNicMissing(cached.nic)) {
+            setNic(normalizeNic(cached.nic));
           }
         } catch {
           // ignore
@@ -83,8 +94,24 @@ export default function StreamOnboardingGate() {
     cachedUser?.nickname ||
     'Student';
 
+  const hasRealNicOnRecord = Boolean(cachedUser?.nic) && !isNicMissing(cachedUser.nic);
+  const needsNic = !hasRealNicOnRecord;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const cleanedNic = normalizeNic(nic);
+
+    if (needsNic) {
+      if (!cleanedNic) {
+        setError('Please enter your NIC number to continue.');
+        return;
+      }
+      if (!isValidSriLankanNic(cleanedNic)) {
+        setError('Please enter a valid Sri Lankan NIC (e.g. 200512345678 or 991234567V).');
+        return;
+      }
+    }
+
     if (!selectedStream) {
       setError('Please select your A/L subject stream to continue.');
       return;
@@ -103,6 +130,7 @@ export default function StreamOnboardingGate() {
               whatsapp_number: cachedUser.whatsapp_number || cachedUser.phone,
             }
           : {}),
+        ...(needsNic ? { nic: cleanedNic } : {}),
         stream: selectedStream,
         medium: selectedMedium,
       };
@@ -114,6 +142,7 @@ export default function StreamOnboardingGate() {
       const mergedUser = {
         ...cachedUser,
         ...(typeof updatedFromServer === 'object' ? updatedFromServer : {}),
+        ...(needsNic ? { nic: cleanedNic } : {}),
         stream: selectedStream,
         medium: selectedMedium,
       };
@@ -129,8 +158,8 @@ export default function StreamOnboardingGate() {
         navigate('/dashboard', { replace: true });
       }
     } catch (err) {
-      console.error('Stream update error:', err);
-      setError(err?.message || 'Could not save your stream. Please try again.');
+      console.error('Onboarding update error:', err);
+      setError(err?.message || 'Could not save your details. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -171,10 +200,10 @@ export default function StreamOnboardingGate() {
               id="stream-onboarding-title"
               className="font-heading text-xl sm:text-2xl font-extrabold text-brand-ink tracking-tight leading-tight"
             >
-              Welcome, {firstName}! Choose your A/L Stream
+              Welcome, {firstName}! Complete your profile
             </h2>
             <p className="text-xs sm:text-[13px] text-brand-slate mt-1 leading-relaxed">
-              Select your subject stream and study medium to unlock the right past papers, quizzes, and rankings.
+              Enter your NIC number, subject stream, and study medium to unlock the right past papers, quizzes, and rankings.
             </p>
           </div>
         </div>
@@ -187,6 +216,43 @@ export default function StreamOnboardingGate() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* NIC Number */}
+          <div>
+            <label
+              htmlFor="onboarding-nic"
+              className="block text-xs font-bold uppercase tracking-wider text-brand-slate mb-1.5"
+            >
+              NIC Number <span className="text-error">*</span>
+            </label>
+            <div className="relative">
+              <IdCard
+                className="w-4 h-4 text-brand-slate pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
+                aria-hidden="true"
+              />
+              <input
+                id="onboarding-nic"
+                name="nic"
+                type="text"
+                value={hasRealNicOnRecord ? normalizeNic(cachedUser.nic) : nic}
+                onChange={(e) => {
+                  setNic(e.target.value.replace(/\s+/g, '').toUpperCase());
+                  if (error) setError('');
+                }}
+                disabled={hasRealNicOnRecord}
+                required={needsNic}
+                maxLength={12}
+                autoComplete="off"
+                placeholder="e.g. 200512345678 or 991234567V"
+                className="w-full pl-10 pr-3.5 sm:pr-4 py-2.5 rounded-xl border border-[#C3C6D7] hover:border-slate-400 text-base sm:text-sm font-medium text-brand-ink placeholder:text-brand-slate/50 bg-white transition-all duration-200 outline-none focus:ring-2 focus:ring-sky-1/25 focus:border-sky-2 disabled:bg-slate-50 disabled:text-brand-slate disabled:cursor-not-allowed"
+              />
+            </div>
+            <p className="text-[11px] text-brand-slate/80 mt-1">
+              {hasRealNicOnRecord
+                ? 'Your NIC is already linked to this account.'
+                : 'Enter your 12-digit new NIC or 9 digits followed by V / X.'}
+            </p>
+          </div>
+
           {/* A/L Subject Stream Dropdown */}
           <div>
             <label
@@ -261,7 +327,7 @@ export default function StreamOnboardingGate() {
           <div className="pt-2 flex flex-col gap-2.5">
             <button
               type="submit"
-              disabled={!selectedStream || submitting}
+              disabled={!selectedStream || (needsNic && !nic.trim()) || submitting}
               className="w-full min-h-[46px] py-3 px-5 rounded-full bg-brand-ink hover:bg-brand-navy text-white font-bold text-sm flex items-center justify-center gap-2 shadow-pill-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? (

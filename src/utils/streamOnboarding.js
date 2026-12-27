@@ -37,7 +37,25 @@ export const MEDIUM_OPTIONS = [
 ];
 
 const PLACEHOLDER_STREAM_RE = /^(?:n\/a|na|none|null|undefined|unset|not\s*set|pending|-)$/i;
+const PLACEHOLDER_GOOGLE_NIC_RE = /^G-[0-9a-f]{18}$/i;
+const SRI_LANKAN_NIC_RE = /^(?:\d{9}[VX]|\d{12})$/;
 const NEW_ACCOUNT_WINDOW_MS = 2 * 60 * 1000;
+
+export function normalizeNic(value) {
+  if (!value || typeof value !== 'string') return '';
+  return value.replace(/\s+/g, '').toUpperCase();
+}
+
+export function isValidSriLankanNic(value) {
+  return SRI_LANKAN_NIC_RE.test(normalizeNic(value));
+}
+
+export function isNicMissing(nicValue) {
+  if (!nicValue || typeof nicValue !== 'string') return true;
+  const trimmed = nicValue.trim();
+  if (!trimmed || PLACEHOLDER_STREAM_RE.test(trimmed)) return true;
+  return PLACEHOLDER_GOOGLE_NIC_RE.test(trimmed);
+}
 
 function decodeJwtPayload(token) {
   if (!token || typeof token !== 'string') return null;
@@ -117,15 +135,21 @@ export function isStreamMissing(streamValue) {
 }
 
 /**
- * Determines whether a Google login response belongs to a brand-new student
- * who still needs to select their A/L Subject Stream.
+ * Determines whether a Google login response belongs to a student who still
+ * needs to complete onboarding (A/L Subject Stream and/or real NIC number).
  */
 export function shouldPromptStreamSelection(authResponse, user, token) {
+  const dataNode = authResponse?.data || {};
+  const resolvedNic = user?.nic ?? dataNode?.nic;
+
+  // Existing Google users with a G-<hash> placeholder NIC must still add a real NIC
+  if (resolvedNic !== undefined && isNicMissing(resolvedNic)) {
+    return true;
+  }
+
   if (isStreamConfirmedForUser(user, token)) {
     return false;
   }
-
-  const dataNode = authResponse?.data || {};
   const explicitNew = Boolean(
     authResponse?.is_new_user ??
       authResponse?.isNewUser ??

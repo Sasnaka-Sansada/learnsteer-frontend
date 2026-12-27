@@ -35,9 +35,10 @@ const Login = () => {
       if (!token) throw new Error('No authentication token received from server');
       localStorage.setItem('sasnaka_token', token);
       let user = data.user || data.data?.user || (data.data && typeof data.data === 'object' && data.data.email ? data.data : null);
-      if (!user) {
+      if (!user || user.nic === undefined) {
         try {
-          user = await api.getMe({ force: true });
+          const me = await api.getMe({ force: true });
+          if (me) user = { ...(user || {}), ...me };
         } catch {
           // proceed with token payload if getMe fails
         }
