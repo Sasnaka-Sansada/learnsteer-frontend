@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test src/utils/sentryScrub.test.js src/instrument.test.js"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -19,6 +20,7 @@
     "@fortawesome/react-fontawesome": "^3.3.1",
     "@mui/material": "^9.1.2",
     "@reduxjs/toolkit": "^2.16.0",
+    "@sentry/react": "^11.29.0",
     "axios": "^1.20.0",
     "katex": "^0.18.2",
     "lottie-web": "^5.13.0",
