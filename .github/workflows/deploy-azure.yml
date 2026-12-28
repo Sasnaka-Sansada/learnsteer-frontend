@@ -78,6 +78,9 @@ jobs:
             VITE_API_BASE_URL=${{ env.RESOLVED_API_BASE_URL }}
             VITE_GOOGLE_CLIENT_ID=${{ env.RESOLVED_GOOGLE_CLIENT_ID }}
             VITE_WAITLIST_WEBHOOK_URL=${{ env.RESOLVED_WAITLIST_WEBHOOK_URL }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            VITE_SENTRY_ENV=production
+            VITE_SENTRY_RELEASE=${{ github.sha }}
 
       # OIDC login: no stored password. The federated credential on the Entra app
       # trusts this repo's main branch only.
