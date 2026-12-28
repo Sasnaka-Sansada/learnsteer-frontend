@@ -91,8 +91,6 @@ export async function getAchievements() {
 
     const url = `${SHEET_URL}${separator}_=${Date.now()}`;
 
-    
-
     const response = await fetch(url, {
       method: "GET",
       cache: "no-store",
