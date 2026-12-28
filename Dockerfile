@@ -1,5 +1,5 @@
 # ─── Stage 1: Build Vite React SPA ───────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
@@ -10,10 +10,17 @@ COPY . .
 ARG VITE_API_BASE_URL=https://lsapi-1ba493.sasnaka.org/api/v1
 ARG VITE_GOOGLE_CLIENT_ID=1024151991715-88jsidl68p1u2qbam53m0df5nhpul6k9.apps.googleusercontent.com
 ARG VITE_WAITLIST_WEBHOOK_URL=
+# Sentry (build-time only). An empty DSN keeps Sentry off; see docs/error-monitoring.md.
+ARG VITE_SENTRY_DSN=
+ARG VITE_SENTRY_ENV=production
+ARG VITE_SENTRY_RELEASE=
 
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID \
-    VITE_WAITLIST_WEBHOOK_URL=$VITE_WAITLIST_WEBHOOK_URL
+    VITE_WAITLIST_WEBHOOK_URL=$VITE_WAITLIST_WEBHOOK_URL \
+    VITE_SENTRY_DSN=$VITE_SENTRY_DSN \
+    VITE_SENTRY_ENV=$VITE_SENTRY_ENV \
+    VITE_SENTRY_RELEASE=$VITE_SENTRY_RELEASE
 
 RUN npm run build
 
