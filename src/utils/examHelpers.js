@@ -364,3 +364,12 @@ export const formatTime = (seconds) => {
   const s = safe % 60;
   return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
+
+export const sortByUnit = (quizzes) => {
+    function getUnit(quiz) {
+    const match = quiz.title.match(/\d+/);
+    return match ? Number(match[0]) : Infinity;
+  }
+
+  return [...quizzes].sort((a, b) => getUnit(a) - getUnit(b));
+}
