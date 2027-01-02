@@ -34,32 +34,13 @@ const HEADER_ANIMATIONS = [
   { id: "sunglaz", loader: () => import("../assets/lottie/sun_glaz.json"), title: "Exam Mastery & Vision", badge: "Smart Focus" },
 ];
 
-// ─── Circular Progress ────────────────────────────────────────────────────────
-const CircularProgress = ({ pct = 68, color = "#10b981", trackColor = "#EEF1F5", size = 68 }) => {
-  const r = 28;
-  const circ = 2 * Math.PI * r;
-  const offset = circ - (pct / 100) * circ;
-  return (
-    <div className="relative flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox="0 0 76 76" className="-rotate-90">
-        <circle cx="38" cy="38" r={r} fill="none" stroke={trackColor} strokeWidth="6" />
-        <circle
-          cx="38"
-          cy="38"
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth="6"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          className="transition-all duration-1000 ease-out"
-        />
-      </svg>
-      <span className="absolute text-[13.5px] font-extrabold text-brand-ink">{pct}%</span>
-    </div>
-  );
-};
+// ─── Coming Soon Badge (matches Navbar_2 & StreamSelector) ──────────────────
+const ComingSoonBadge = () => (
+  <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-soft-pulse" />
+    Coming Soon
+  </span>
+);
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 const Avatar = ({ name = "Student User", picture, size = "w-8 h-8", textSize = "text-xs", bg = "bg-sky-2/15 text-sky-2" }) => {
@@ -235,115 +216,106 @@ const DashboardHeaderCard = ({ user }) => {
   );
 };
 
-// ─── Syllabus Card (ModuleCard Theme) ─────────────────────────────────────────
-const SyllabusCard = ({ coverage, stream }) => {
-  const pct = Number.isFinite(coverage?.percentage) ? coverage.percentage : 0;
-  const completed = coverage?.completed_lessons ?? 0;
-  const total = coverage?.total_lessons ?? 0;
+// ─── Syllabus Card (Coming Soon) ──────────────────────────────────────────────
+const SyllabusCard = ({ stream }) => {
   const streamLabel = stream || "A/L";
 
   return (
     <div
       style={{ borderTopColor: "#10B981" }}
-      className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
+      className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm transition-all duration-300"
     >
       <div>
-        <div className="flex items-start justify-between mb-3.5 sm:mb-4">
+        <div className="flex items-start justify-between gap-2 mb-3.5 sm:mb-4">
           <div
-            className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 group-hover:scale-110 transition-transform duration-300"
+            className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 opacity-80"
             style={{ backgroundColor: "#10B98126" }}
           >
             <CheckCircle2 size={22} style={{ color: "#10B981" }} />
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
-            {streamLabel}
-          </span>
+          <ComingSoonBadge />
         </div>
 
         <h3 className="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
           Syllabus Coverage
         </h3>
         <p className="text-xs sm:text-[13.5px] font-medium text-brand-slate leading-relaxed mb-3.5 sm:mb-4">
-          {total > 0
-            ? `You have completed ${completed} of ${total} lessons across your ${streamLabel} syllabus.`
-            : `Track your lesson mastery across your ${streamLabel} syllabus units.`}
+          Track your lesson mastery and progress across your {streamLabel} syllabus units. Launching soon.
         </p>
 
-        <div className="flex items-center justify-between bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3 sm:p-3.5 border border-[#E2E8F0] mb-4 sm:mb-5">
-          <div>
-            <p className="text-xl sm:text-2xl font-extrabold text-brand-ink leading-none">{pct}%</p>
-            <p className="text-[11.5px] sm:text-[12px] font-bold text-brand-slate mt-1">
-              {total > 0 ? `${completed}/${total} Lessons Done` : "Syllabus Progress"}
+        <div className="flex items-center justify-between gap-3 bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3 sm:p-3.5 border border-dashed border-[#C3C6D7] mb-4 sm:mb-5">
+          <div className="min-w-0">
+            <p className="text-sm sm:text-[15px] font-extrabold text-brand-ink leading-tight">
+              In Development
+            </p>
+            <p className="text-[11.5px] sm:text-[12px] font-semibold text-brand-slate mt-1">
+              {streamLabel} lesson tracker
             </p>
           </div>
-          <CircularProgress pct={pct} color="#10B981" size={62} />
+          <div className="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-full border-2 border-dashed border-[#C3C6D7] flex items-center justify-center flex-shrink-0 text-brand-slate">
+            <Clock size={20} style={{ color: "#10B981" }} />
+          </div>
         </div>
       </div>
 
-      <Link to="/subjectlist" className="block w-full mt-auto">
-        <button className="w-full bg-brand-ink hover:bg-brand-navy text-white rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
-          <span>View Subjects</span>
-          <ArrowRight size={14} />
-        </button>
-      </Link>
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        className="w-full mt-auto bg-slate-100 text-brand-slate border border-[#E2E8F0] rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed"
+      >
+        <Clock size={14} />
+        <span>Coming Soon</span>
+      </button>
     </div>
   );
 };
 
-// ─── Mock Exam Card (ModuleCard Theme) ────────────────────────────────────────
-const MockExamCard = ({ nextMock }) => {
-  const examNumber = nextMock?.exam_number || "Next Mock Exam";
-  const title = nextMock?.title || "Timed A/L Practice Paper";
-  const priority = nextMock?.priority || "Recommended";
-  const unitsProgress = nextMock?.units_progress || "Ready to attempt";
-  const progressPct = Number.isFinite(nextMock?.progress_pct) ? Math.min(100, Math.max(0, nextMock.progress_pct)) : 0;
-  const durationMin = nextMock?.duration_min || 0;
-  const targetPath = "/mcq-exam";
-
+// ─── Mock Exam Card (Coming Soon) ─────────────────────────────────────────────
+const MockExamCard = () => {
   return (
     <div
       style={{ borderTopColor: "#8B5CF6" }}
-      className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-1 transition-all duration-300 group"
+      className="module-card rounded-2xl sm:rounded-[26px] p-5 sm:p-6 border-t-4 flex flex-col justify-between h-full bg-white border border-[#C3C6D7] shadow-pill-sm transition-all duration-300"
     >
       <div>
-        <div className="flex items-start justify-between mb-3.5 sm:mb-4">
+        <div className="flex items-start justify-between gap-2 mb-3.5 sm:mb-4">
           <div
-            className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 group-hover:scale-110 transition-transform duration-300"
+            className="icon rounded-[13px] flex justify-center items-center h-11 w-11 sm:h-12 sm:w-12 opacity-80"
             style={{ backgroundColor: "#8B5CF626" }}
           >
             <GraduationCap size={22} style={{ color: "#8B5CF6" }} />
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[1.2px] text-[#B05E12] bg-[#FF8A6518] px-2.5 py-1 rounded-full border border-coral/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-coral animate-soft-pulse" />
-            {priority}
-          </span>
+          <ComingSoonBadge />
         </div>
 
         <h3 className="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.02em] text-brand-ink mb-1.5 leading-tight">
-          {examNumber}
+          Mock Exams
         </h3>
         <p className="text-xs sm:text-[13.5px] font-medium text-brand-slate leading-relaxed mb-3.5 sm:mb-4">
-          <span className="font-semibold text-brand-ink">{title}</span>
-          {durationMin > 0 ? ` · ${durationMin} min timed session.` : ". Test your speed and accuracy."}
+          Timed A/L model papers and exam readiness tracking are being finalized for your stream. Launching soon.
         </p>
 
-        <div className="bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-[#E2E8F0] mb-4 sm:mb-5">
+        <div className="bg-[#F8FAFC] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-dashed border-[#C3C6D7] mb-4 sm:mb-5">
           <div className="flex justify-between items-center text-xs font-bold text-brand-ink mb-2">
-            <span>Readiness</span>
-            <span className="text-[#8B5CF6]">{unitsProgress}</span>
+            <span>Readiness Tracker</span>
+            <span className="text-[#8B5CF6]">In Development</span>
           </div>
           <div className="w-full bg-[#E2E8F0] rounded-full h-2 overflow-hidden">
-            <div className="bg-[#8B5CF6] h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${progressPct}%` }} />
+            <div className="bg-[#8B5CF6]/30 h-full rounded-full w-1/3" />
           </div>
         </div>
       </div>
 
-      <Link to={targetPath} className="block w-full mt-auto">
-        <button className="w-full bg-brand-ink hover:bg-brand-navy text-white rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm shadow-pill-sm hover:shadow-pill-sm-hover hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
-          <span>Take Mock Paper</span>
-          <ArrowRight size={14} />
-        </button>
-      </Link>
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        className="w-full mt-auto bg-slate-100 text-brand-slate border border-[#E2E8F0] rounded-full py-2.5 sm:py-3 px-4 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed"
+      >
+        <Clock size={14} />
+        <span>Coming Soon</span>
+      </button>
     </div>
   );
 };
@@ -793,10 +765,9 @@ export default function Dashboard() {
               {/* Stat / Module Cards Row */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 <SyllabusCard
-                  coverage={dashboardResponse?.data?.syllabus_coverage}
                   stream={dashboardResponse?.data?.user?.stream || user?.stream}
                 />
-                <MockExamCard nextMock={dashboardResponse?.data?.next_mock_exam} />
+                <MockExamCard />
                 <StudyTargetCard stats={dashboardResponse?.data?.user} />
               </div>
 
